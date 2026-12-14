@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { fetchIngredients, createIngredient, updateRecipe } from '../../services/cocktailsApi';
-import type { Recipe, Ingredient, GlassType } from '../../types/cocktails';
+import type { Recipe, Ingredient, GlassType, Unit } from '../../types/cocktails';
 import { GLASS_OPTIONS } from '../../types/cocktails';
 import Button from '../ui/Button';
 import './RecipeDrawer.css';
@@ -147,7 +147,7 @@ export default function EditRecipeDrawer({ recipe, onClose, onSaved }: Props) {
             id: 0,
             ingredient: ingredients.find(i => i.id === r.ingredient_id)!,
             amount: parseFloat(r.amount),
-            unit: r.unit as any,
+            unit: r.unit as Unit,
           })),
       });
       onSaved(updated);

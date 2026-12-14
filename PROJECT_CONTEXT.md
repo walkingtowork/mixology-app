@@ -393,8 +393,8 @@ menu visual polish — SVG decorations, QR code modal, drag-and-drop menu planni
 - **`security.W021` is silenced in `settings.py`**, which is what lets `check --deploy` run at
   `--fail-level WARNING`. Silencing the single warning we consciously accepted turns that step
   from a log line into a real gate on any *new* deployment warning.
-- **Lint has a standing baseline of 8 problems** (7 errors, 1 warning) — pre-existing
-  `no-explicit-any` and `set-state-in-effect` issues. Now enforced by
+- **Lint has a standing baseline of 7 problems** (6 errors, 1 warning) — pre-existing
+  `set-state-in-effect` and `exhaustive-deps` issues. Now enforced by
   `frontend/scripts/check-lint-baseline.mjs`: the build fails only when the count goes *up*,
   since a bare `eslint .` exits non-zero on any error and could never gate anything here.
   Fix some and lower `BASELINE` in that file — it should only ratchet downwards.
