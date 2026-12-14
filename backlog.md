@@ -44,12 +44,8 @@ are live. → `tasks/tasks-multi-user-accounts.md`, decisions in `PROJECT_CONTEX
 
 ## 3. Housekeeping after multi-user ships
 
-- [ ] **Rebuild `backend/venv` on Python 3.12** (1) — it is Python 3.9.6 (the macOS system
-      Python), while `requirements.txt` says 3.12+, CI runs 3.12, and the venv is missing
-      `psycopg2-binary` and `gunicorn` — `psycopg2-binary` will not build on 3.9 here at all.
-      `/opt/homebrew/bin/python3.12` is already installed: delete `backend/venv`,
-      `python3.12 -m venv venv`, `pip install -r requirements.txt`, run the tests.
-      Prioritised by the user 2026-10-13.
+- [x] **Rebuild `backend/venv` on Python 3.12** (1) — done 2026-12-14: Python 3.12.16, all of
+      `requirements.txt` installed, tests pass on SQLite and on local Postgres 18.
 - [ ] **Signing in after a log out should land on the home page** (3) — it still returns to
       the page you were on. Reported in production 2026-10-14, after PR #26 shipped a fix
       (`returnAfterLogin` in the auth context) that passed the tests and a headless-Chrome
