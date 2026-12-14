@@ -407,8 +407,8 @@ menu visual polish — SVG decorations, QR code modal, drag-and-drop menu planni
   exactly — no version-skew risk. Take a dump **periodically, and always immediately before
   any schema or data migration**:
   ```bash
-  pg_dump "<DATABASE_PUBLIC_URL>" -Fc -f ~/mixology-$(date +%F).dump
-  pg_restore -l ~/mixology-<date>.dump | grep -c "TABLE DATA"   # expect ~18
+  pg_dump "<DATABASE_PUBLIC_URL>" -Fc -f ~/backups/mixology/mixology-$(date +%F).dump
+  pg_restore -l ~/backups/mixology/mixology-<date>.dump | grep -c "TABLE DATA"   # expect ~18
   ```
   `DATABASE_PUBLIC_URL` is in the Postgres service's Variables tab — the `*.proxy.rlwy.net`
   host, not `postgres.railway.internal`, which does not resolve off-platform. Use

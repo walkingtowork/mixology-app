@@ -112,7 +112,7 @@ Put these checkboxes in the PR description (see the PR handoff format):
 
 - [ ] **Before merging:** take a fresh production dump. Backups are manual, and this Railway
   plan has none:
-  `pg_dump "<DATABASE_PUBLIC_URL>" -Fc -f ~/mixology-$(date +%F).dump`, then
+  `pg_dump "<DATABASE_PUBLIC_URL>" -Fc -f ~/backups/mixology/mixology-$(date +%F).dump`, then
   `pg_restore -l <file> | grep -c "TABLE DATA"` should give roughly 18. Use the
   `*.proxy.rlwy.net` host from the Postgres service's Variables tab.
 - [ ] **After deploy:** confirm Railway shows the deployment as active (gunicorn booted),
