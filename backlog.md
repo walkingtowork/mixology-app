@@ -163,8 +163,9 @@ throttling is deferred until there is a reason.
       that a red check still offers a green merge button
 - [ ] **Deploys wait for CI** (3) — Railway and Vercel both build from `main` on push,
       independently of the workflow, so a red build on `main` has already shipped
-- [ ] **Pin Python on Railway** (1) — no `runtime.txt`, `.python-version` or nixpacks config,
-      so Railway picks. Django 4.2 does not support 3.13+. Verify which file Railway honours
+- [x] **Pin Python on Railway** (1) — `backend/.python-version`, which Railway's builder
+      (Railpack) reads. Unpinned, production had drifted to 3.13, which Django 4.2 does not
+      support. CI sets its own version in `ci.yml`: change both together
 - [ ] **Decide how long a login lasts** (1) — Django's default two weeks, kept 2026-10-14 as
       "fine for now". Options: a longer `SESSION_COOKIE_AGE`, or `SESSION_SAVE_EVERY_REQUEST`
 - [ ] **"New code" should revoke the previous QR invite** (1) — a skipped code stays valid
