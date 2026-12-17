@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { fetchMenuStats, fetchRecipe } from '../../services/cocktailsApi';
 import type { MenuStats as MenuStatsData, GuestStat, DrinkStat, Recipe } from '../../types/cocktails';
@@ -161,20 +161,21 @@ export default function MenuStats() {
 
   // Refreshing swaps the data in place rather than dropping back to the
   // spinner, so a mid-party refresh doesn't lose your scroll position.
-  const load = useCallback(async () => {
-    setRefreshing(true);
-    try {
-      setStats(await fetchMenuStats(menuId));
-      setError(null);
-    } catch {
-      setError('Failed to load stats.');
-    } finally {
-      setRefreshing(false);
-      setLoading(false);
-    }
-  }, [menuId]);
+  const [reloadKey, setReloadKey] = useState(0);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    let ignore = false;
+    fetchMenuStats(menuId)
+      .then((data) => { if (!ignore) { setStats(data); setError(null); } })
+      .catch(() => { if (!ignore) setError('Failed to load stats.'); })
+      .finally(() => { if (!ignore) { setRefreshing(false); setLoading(false); } });
+    return () => { ignore = true; };
+  }, [menuId, reloadKey]);
+
+  const refresh = () => {
+    setRefreshing(true);
+    setReloadKey((k) => k + 1);
+  };
 
   if (loading) return <LoadingSpinner />;
   if (error || !stats) {
@@ -196,7 +197,7 @@ export default function MenuStats() {
         <Link to={`/menus/${menuId}`} className="recipe-form-back">← {stats.menu_name}</Link>
         <div className="menu-stats-title-row">
           <h1 className="menu-stats-title">Stats</h1>
-          <button type="button" className="orders-refresh-btn" onClick={load} disabled={refreshing}>
+          <button type="button" className="orders-refresh-btn" onClick={refresh} disabled={refreshing}>
             ↻ Refresh
           </button>
         </div>

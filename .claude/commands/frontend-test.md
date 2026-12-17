@@ -128,5 +128,5 @@ npm run build     # type check including test files
 npx eslint . -f json -o eslint-report.json; node scripts/check-lint-baseline.mjs
 ```
 
-The last line is CI's lint check. `npm run lint` on its own always exits non-zero because of
-standing problems. The check fails only if your change adds new ones.
+The last line is CI's lint check. The baseline is 0, so `npm run lint` on its own should
+pass too. Fix any problem it reports rather than raising the baseline.

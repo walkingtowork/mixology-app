@@ -6,13 +6,17 @@ import LoadingSpinner from './ui/LoadingSpinner';
 import './RecipeList.css';
 
 export default function RecipeList() {
-  const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [ingredients, setIngredients] = useState<Ingredient[]>([]);
   const [categories, setCategories] = useState<IngredientCategory[]>([]);
   const [selectedIngredientId, setSelectedIngredientId] = useState<number | undefined>();
   const [selectedCategoryId, setSelectedCategoryId] = useState<number | undefined>();
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  // The latest response, tagged with the filters it answers. Loading is derived from that tag,
+  // so a filter change shows the spinner without any state being set in the effect.
+  const filterKey = `${selectedIngredientId ?? ''}|${selectedCategoryId ?? ''}`;
+  const [result, setResult] = useState<{ key: string; recipes: Recipe[]; error: string | null } | null>(null);
+  const loading = result?.key !== filterKey;
+  const recipes = !loading ? result.recipes : [];
+  const error = !loading ? result.error : null;
 
   useEffect(() => {
     Promise.all([fetchIngredients(), fetchCategories()])
@@ -21,13 +25,14 @@ export default function RecipeList() {
   }, []);
 
   useEffect(() => {
-    setLoading(true);
-    setError(null);
+    let ignore = false;
     fetchRecipes(selectedIngredientId, selectedCategoryId)
-      .then(setRecipes)
-      .catch((err) => setError(err instanceof Error ? err.message : 'Failed to load recipes'))
-      .finally(() => setLoading(false));
-  }, [selectedIngredientId, selectedCategoryId]);
+      .then((data) => { if (!ignore) setResult({ key: filterKey, recipes: data, error: null }); })
+      .catch((err) => {
+        if (!ignore) setResult({ key: filterKey, recipes: [], error: err instanceof Error ? err.message : 'Failed to load recipes' });
+      });
+    return () => { ignore = true; };
+  }, [selectedIngredientId, selectedCategoryId, filterKey]);
 
   const handleIngredientChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const val = e.target.value;

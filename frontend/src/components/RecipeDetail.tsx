@@ -16,12 +16,14 @@ export default function RecipeDetail() {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
+  // The route remounts this per recipe id (key in App.tsx), so loading starts true each time.
   useEffect(() => {
-    setLoading(true);
+    let ignore = false;
     fetchRecipe(recipeId)
-      .then(setRecipe)
-      .catch((err) => setError(err instanceof Error ? err.message : 'Failed to load recipe'))
-      .finally(() => setLoading(false));
+      .then((data) => { if (!ignore) setRecipe(data); })
+      .catch((err) => { if (!ignore) setError(err instanceof Error ? err.message : 'Failed to load recipe'); })
+      .finally(() => { if (!ignore) setLoading(false); });
+    return () => { ignore = true; };
   }, [recipeId]);
 
   const handleDelete = async () => {

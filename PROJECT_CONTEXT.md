@@ -393,11 +393,10 @@ menu visual polish — SVG decorations, QR code modal, drag-and-drop menu planni
 - **`security.W021` is silenced in `settings.py`**, which is what lets `check --deploy` run at
   `--fail-level WARNING`. Silencing the single warning we consciously accepted turns that step
   from a log line into a real gate on any *new* deployment warning.
-- **Lint has a standing baseline of 7 problems** (6 errors, 1 warning) — pre-existing
-  `set-state-in-effect` and `exhaustive-deps` issues. Now enforced by
-  `frontend/scripts/check-lint-baseline.mjs`: the build fails only when the count goes *up*,
-  since a bare `eslint .` exits non-zero on any error and could never gate anything here.
-  Fix some and lower `BASELINE` in that file — it should only ratchet downwards.
+- **Lint baseline is 0** (since 2026-12-17) — the standing `no-explicit-any`,
+  `set-state-in-effect` and `exhaustive-deps` problems are all fixed. Enforced by
+  `frontend/scripts/check-lint-baseline.mjs`, which fails the build when the count goes above
+  `BASELINE`. Fix new problems rather than raising it.
 - **Backups are entirely manual — this Railway plan has no automatic backups** (confirmed
   2026-10-12). Nothing is backing up production unless you run it yourself.
   **A Django fixture is NOT a backup**: the old `backend/data.json` (deleted 2026-10-13) was

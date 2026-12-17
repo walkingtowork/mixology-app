@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Routes, Route, NavLink, Link } from 'react-router-dom';
+import { Routes, Route, NavLink, Link, useParams } from 'react-router-dom';
 import IngredientList from './components/IngredientList';
 import IngredientDetail from './components/IngredientDetail';
 import RecipeList from './components/RecipeList';
@@ -24,7 +24,7 @@ import RequireAuth from './auth/RequireAuth';
 import { fetchOrders } from './services/cocktailsApi';
 import './App.css';
 
-const RecipeDetailWrapper = () => <RecipeDetail />;
+const RecipeDetailWrapper = () => <RecipeDetail key={useParams().id} />;
 const RecipeFormWrapper = () => <RecipeForm />;
 const IngredientDetailWrapper = () => <IngredientDetail />;
 

@@ -14,18 +14,22 @@ export default function CategoryList() {
   const [editing, setEditing] = useState<IngredientCategory | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
 
-  const load = async () => {
-    setLoading(true);
-    try {
-      setCategories(await fetchCategories());
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load categories');
-    } finally {
-      setLoading(false);
-    }
-  };
+  // Bumping this refetches. The effect owns the request, so a stale response is ignored.
+  const [reloadKey, setReloadKey] = useState(0);
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    let ignore = false;
+    fetchCategories()
+      .then((data) => { if (!ignore) { setCategories(data); setError(null); } })
+      .catch((err) => { if (!ignore) setError(err instanceof Error ? err.message : 'Failed to load categories'); })
+      .finally(() => { if (!ignore) setLoading(false); });
+    return () => { ignore = true; };
+  }, [reloadKey]);
+
+  const load = () => {
+    setLoading(true);
+    setReloadKey((k) => k + 1);
+  };
 
   const handleEdit = (cat: IngredientCategory) => {
     setEditing(cat);

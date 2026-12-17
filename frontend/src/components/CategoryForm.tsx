@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { createCategory, updateCategory } from '../services/cocktailsApi';
 import type { IngredientCategory } from '../types/cocktails';
 import Button from './ui/Button';
@@ -12,18 +12,12 @@ interface CategoryFormProps {
 }
 
 export default function CategoryForm({ category, onClose, onSave }: CategoryFormProps) {
-  const [name, setName] = useState('');
-  const [notes, setNotes] = useState('');
+  // CategoryList mounts this form fresh each time it opens, so props only seed the fields.
+  const [name, setName] = useState(category?.name ?? '');
+  const [notes, setNotes] = useState(category?.notes || '');
   const [createGenericIngredient, setCreateGenericIngredient] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (category) {
-      setName(category.name);
-      setNotes(category.notes || '');
-    }
-  }, [category]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
