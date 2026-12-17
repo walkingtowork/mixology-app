@@ -100,6 +100,12 @@ Note from the user, 2026-10-21 (after using Personal Info on desktop):
   `max-width: 600px`), which is right on mobile but leaves a lot of empty side space on a
   desktop. The redesign should give desktop its own layout rather than a centred phone column.
 
+Note from the user, 2026-12-17 (Orders page):
+- **Pages shouldn't change width with their content.** "Show history" / "Hide history" on Orders
+  resizes the page, and other pages do the same. `<main>` is a flex column and pages centre
+  with `margin: 0 auto` + `max-width` but no `width`, so they shrink to fit their content.
+  Give page containers a definite width. Also item 7 in `design/redesign-handoff/redesign-brief.md`.
+
 ## 6. Marketing homepage
 
 - [ ] **Public homepage explaining the app** (5) — the app requires a login, so a signed-out

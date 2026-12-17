@@ -51,6 +51,13 @@ Playfair Display + Inter pairing) but plain, and has known problems:
 5. **The account chip** (warm grey pill, white disc with the avatar) shipped as "good enough
    for now", not a final look.
 6. Buttons, chips and cards vary page to page; there is no shared spec for them.
+7. **Pages change width when their content does.** Seen by the owner on Orders (2026-12-17):
+   toggling "Show history" / "Hide history" makes the whole page slightly narrower or wider.
+   Cause: `<main>` is a flex column, and pages centre themselves with `margin: 0 auto` plus a
+   `max-width` but no `width`. Auto margins on a flex item turn off stretching, so the page
+   shrinks to fit its content, capped by `max-width`, and any text change reflows it. Most
+   pages share the pattern. The new layout should give page containers a definite width
+   (`width: 100%` with a `max-width`, or a grid) so content never sets it.
 
 ## Scope (from the backlog, epic ~39 points)
 
