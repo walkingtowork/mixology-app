@@ -20,20 +20,28 @@ export default function OrdersPage() {
   const [showHistory, setShowHistory] = useState(false);
   const [expandedId, setExpandedId] = useState<number | null>(null);
 
-  const load = async () => {
+  const [reloadKey, setReloadKey] = useState(0);
+
+  useEffect(() => {
+    let ignore = false;
+    fetchOrders({
+      today: true,
+      ...(showHistory ? {} : { fulfilled: false }),
+    })
+      .then((data) => { if (!ignore) setOrders(data); })
+      .finally(() => { if (!ignore) setLoading(false); });
+    return () => { ignore = true; };
+  }, [showHistory, reloadKey]);
+
+  const load = () => {
     setLoading(true);
-    try {
-      const data = await fetchOrders({
-        today: true,
-        ...(showHistory ? {} : { fulfilled: false }),
-      });
-      setOrders(data);
-    } finally {
-      setLoading(false);
-    }
+    setReloadKey((k) => k + 1);
   };
 
-  useEffect(() => { load(); }, [showHistory]);
+  const toggleHistory = () => {
+    setLoading(true);
+    setShowHistory((h) => !h);
+  };
 
   const handleServed = async (id: number) => {
     await fulfillOrder(id);
@@ -59,7 +67,7 @@ export default function OrdersPage() {
         <div className="orders-header-actions">
           <button
             className={`orders-history-toggle${showHistory ? ' active' : ''}`}
-            onClick={() => setShowHistory(h => !h)}
+            onClick={toggleHistory}
           >
             {showHistory ? 'Hide history' : 'Show history'}
           </button>

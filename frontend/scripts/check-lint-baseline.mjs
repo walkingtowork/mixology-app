@@ -1,14 +1,11 @@
-// Compares an ESLint JSON report against a standing baseline of known problems.
+// Compares an ESLint JSON report against a baseline count of known problems.
 //
-// This repo carries 8 pre-existing problems (7 errors, 1 warning) -- `no-explicit-any`
-// and `set-state-in-effect` issues that predate CI. A plain `eslint .` exits non-zero on
-// any error, so it could never gate anything here. This script instead fails only when
-// the count goes UP, which is the thing worth catching.
-//
-// When you fix some, lower BASELINE. It should only ever ratchet downwards.
+// The baseline is 0: every problem that predated CI was fixed in December 2026. A count
+// rather than a bare `eslint .` keeps the door open for a deliberate, documented exception,
+// but new problems should be fixed, not added to the baseline.
 import { readFileSync } from 'node:fs';
 
-const BASELINE = 8;
+const BASELINE = 0;
 const report = JSON.parse(readFileSync('eslint-report.json', 'utf8'));
 
 const errors = report.reduce((n, file) => n + file.errorCount, 0);

@@ -122,7 +122,7 @@ export async function updateIngredient(
   id: number,
   ingredient: { name?: string; category_id?: number | null; stock_level?: StockLevel }
 ): Promise<Ingredient> {
-  const ingredientData: any = {};
+  const ingredientData: Record<string, unknown> = {};
   if (ingredient.name !== undefined) ingredientData.name = ingredient.name;
   if (ingredient.category_id !== undefined) ingredientData.category_id = ingredient.category_id;
   if (ingredient.stock_level !== undefined) ingredientData.stock_level = ingredient.stock_level;
@@ -232,7 +232,7 @@ export async function createRecipe(recipe: Omit<Recipe, 'id'>): Promise<Recipe> 
  */
 export async function updateRecipe(id: number, recipe: Partial<Recipe>): Promise<Recipe> {
   // Transform the recipe data to match API expectations
-  const recipeData: any = {};
+  const recipeData: Record<string, unknown> = {};
 
   if (recipe.name !== undefined) recipeData.name = recipe.name;
   if (recipe.description !== undefined) recipeData.description = recipe.description || '';
@@ -337,7 +337,7 @@ export async function updateCategory(
   id: number,
   category: Partial<Omit<IngredientCategory, 'id' | 'ingredients' | 'generic_ingredient'>>
 ): Promise<IngredientCategory> {
-  const categoryData: any = {};
+  const categoryData: Record<string, unknown> = {};
 
   if (category.name !== undefined) categoryData.name = category.name;
   if (category.notes !== undefined) categoryData.notes = category.notes || '';
