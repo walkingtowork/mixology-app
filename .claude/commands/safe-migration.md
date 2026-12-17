@@ -94,10 +94,11 @@ The local setup:
 - The `mixology` database is a pristine restore. Make a scratch copy with
   `create database <name> template mixology` and migrate the copy.
 - `psql`, `pg_dump` and `pg_restore` are in `/opt/homebrew/opt/libpq/bin`, not on `PATH`.
-- `backend/venv` is Python 3.9 and cannot install `psycopg2-binary`. Make a throwaway
-  Python 3.12 venv in the scratchpad (`/opt/homebrew/bin/python3.12 -m venv ...`, then
-  `pip install -r backend/requirements.txt`) and run
-  `DATABASE_URL=postgres://postgres:localonly@127.0.0.1:5433/<copy> python manage.py migrate`.
+- `backend/venv` (Python 3.12, with `psycopg2`) connects directly: from `backend/`, run
+  `DATABASE_URL=postgres://postgres:localonly@127.0.0.1:5433/<copy> venv/bin/python manage.py migrate`.
+- The `mixology` template is an October 2026 restore. For anything recent, restore the newest
+  dump from `~/backups/mixology/` into a fresh database instead (`pg_restore --no-owner
+  --no-acl -d <new db> <dump>`).
 - Also force the failure case on a copy, such as a clashing row, and confirm it stops with
   your message and leaves nothing half-applied.
 
@@ -112,9 +113,11 @@ Put these checkboxes in the PR description (see the PR handoff format):
 
 - [ ] **Before merging:** take a fresh production dump. Backups are manual, and this Railway
   plan has none:
-  `pg_dump "<DATABASE_PUBLIC_URL>" -Fc -f ~/backups/mixology/mixology-$(date +%F).dump`, then
-  `pg_restore -l <file> | grep -c "TABLE DATA"` should give roughly 18. Use the
-  `*.proxy.rlwy.net` host from the Postgres service's Variables tab.
+  `/opt/homebrew/opt/libpq/bin/pg_dump "<DATABASE_PUBLIC_URL>" -Fc -f ~/backups/mixology/mixology-$(date +%F).dump`,
+  then `/opt/homebrew/opt/libpq/bin/pg_restore -l ~/backups/mixology/mixology-$(date +%F).dump | grep -c "TABLE DATA"`
+  should give about 22. The URL is `DATABASE_PUBLIC_URL` in the Postgres service's Variables tab
+  (the `*.proxy.rlwy.net` host). In the PR description, give both commands ready to paste
+  apart from the URL: a literal `<file>` is a shell parse error in zsh.
 - [ ] **After deploy:** confirm Railway shows the deployment as active (gunicorn booted),
   and check something only the new schema makes possible.
 - [ ] Phased change: say which phase this PR is, and that the next phase waits for this one
