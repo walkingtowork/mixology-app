@@ -1,8 +1,7 @@
 export type Unit = 'oz' | 'ml' | 'tsp' | 'tbsp' | 'barspoon' | 'dash' | 'drops' | 'spritz' | 'rinse' | 'pinch';
 
-export type GlassType = 'rocks' | 'old_fashioned' | 'martini' | 'coupe' | 'champagne_flute' | 'collins' | 'shot' | 'glencairn' | 'hurricane' | 'tiki_mug';
-
-export const GLASS_OPTIONS: { value: GlassType; label: string }[] = [
+/** Every glass the app knows, in display order. The one place a glass is named. */
+export const GLASSES = [
   { value: 'rocks', label: 'Rocks' },
   { value: 'old_fashioned', label: 'Old Fashioned' },
   { value: 'martini', label: 'Martini' },
@@ -13,7 +12,14 @@ export const GLASS_OPTIONS: { value: GlassType; label: string }[] = [
   { value: 'glencairn', label: 'Glencairn' },
   { value: 'hurricane', label: 'Hurricane' },
   { value: 'tiki_mug', label: 'Tiki Mug' },
-];
+] as const;
+
+export type GlassType = (typeof GLASSES)[number]['value'];
+
+/** For dropdowns and pickers. */
+export const GLASS_OPTIONS: readonly { value: GlassType; label: string }[] = GLASSES;
+
+export const GLASS_LABELS = Object.fromEntries(GLASSES.map(g => [g.value, g.label])) as Record<GlassType, string>;
 
 export type StockLevel = 0 | 25 | 50 | 75 | 100;
 

@@ -1,8 +1,13 @@
 import { useState, useEffect } from 'react';
 import { fetchRecipes, fetchIngredients, fetchCategories } from '../services/cocktailsApi';
+import type { GlassType } from '../types/cocktails';
 import GlassIcon from './ui/GlassIcon';
 import StatCard from './ui/StatCard';
 import './HomePage.css';
+
+/** Decoration only: the glasses beside the greeting, and the row under the counts. */
+const HERO_GLASSES: [GlassType, GlassType] = ['martini', 'coupe'];
+const FOOTER_GLASSES: GlassType[] = ['rocks', 'collins', 'champagne_flute', 'hurricane', 'old_fashioned'];
 
 export default function HomePage() {
   const [counts, setCounts] = useState<{ recipes: number; ingredients: number; categories: number } | null>(null);
@@ -19,9 +24,9 @@ export default function HomePage() {
     <div className="home-page">
       <div className="home-hero">
         <div className="home-title-row">
-          <span className="home-halo"><GlassIcon glass="martini" size={48} tooltip={false} /></span>
+          <span className="home-halo"><GlassIcon glass={HERO_GLASSES[0]} size={48} tooltip={false} /></span>
           <h1 className="home-title">What are we making tonight?</h1>
-          <span className="home-halo"><GlassIcon glass="coupe" size={48} tooltip={false} /></span>
+          <span className="home-halo"><GlassIcon glass={HERO_GLASSES[1]} size={48} tooltip={false} /></span>
         </div>
       </div>
 
@@ -32,7 +37,7 @@ export default function HomePage() {
       </div>
 
       <div className="home-glasses" aria-hidden="true">
-        {(['rocks', 'collins', 'champagne_flute', 'hurricane', 'old_fashioned'] as const).map(g => (
+        {FOOTER_GLASSES.map(g => (
           <GlassIcon key={g} glass={g} size={44} tooltip={false} />
         ))}
       </div>

@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap');
 @import './styles/theme.css';
 @import './styles/components.css';
 
@@ -159,7 +158,8 @@ input::placeholder {
   color: var(--text-placeholder);
 }
 
-/* Native selects that remain until their page is rebuilt: drawn to match, not the OS default. */
+/* Native selects that remain until their page is rebuilt: drawn to match, not the OS default.
+   The chevron's colour is --text-muted written out, as a data URI can't read a variable. */
 select,
 .form-select {
   appearance: none;
@@ -190,7 +190,7 @@ select:focus {
   max-width: 720px;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 767px) { /* PHONE_QUERY in hooks/useMediaQuery.ts */
   .page {
     padding: 20px 16px 32px;
   }

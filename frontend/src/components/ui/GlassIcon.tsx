@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { GlassType } from '../../types/cocktails';
+import { GLASS_LABELS, type GlassType } from '../../types/cocktails';
 import './GlassIcon.css';
 
 /*
@@ -8,7 +8,8 @@ import './GlassIcon.css';
  * No gradients and no drop shadow. Each glass sits roughly between y=4 and y=36, so any of
  * them centres in a circle or tile without per-glass nudging.
  *
- * Colours come from theme tokens (--glass-ink, --glass-liquid, --glass-clay); a caller can
+ * Colours come from theme tokens (--glass-ink, --glass-liquid, --glass-clay, --glass-ice,
+ * --glass-garnish); a caller can
  * pass `liquid` to tint one drink.
  */
 
@@ -17,15 +18,17 @@ interface Shape {
   liquid: string;
   /** Outline strokes: the body, then the rim across the top, then stems and feet. */
   lines: string[];
-  /** Anything else: ice, a garnish, a ceramic body. */
-  extra?: (liquid: string) => ReactNode;
+  /** Anything else: ice, a garnish, a face. */
+  extra?: () => ReactNode;
+  /** A fixed body colour for an opaque glass, ignoring the drink's colour. */
+  body?: string;
 }
 
 const ICE = (x: number, y: number, r = 0) => (
   <rect
     key={`${x}-${y}`} x={x} y={y} width="6.5" height="6.5" rx="1.4"
     transform={`rotate(${r} ${x + 3.25} ${y + 3.25})`}
-    fill="#fff" fillOpacity="0.75" stroke="var(--glass-ink)" strokeWidth="1"
+    fill="var(--glass-ice)" stroke="var(--glass-ink)" strokeWidth="1"
   />
 );
 
@@ -43,7 +46,7 @@ const SHAPES: Record<GlassType, Shape> = {
   martini: {
     liquid: 'M10.5 11.5 L20 21 L29.5 11.5 Z',
     lines: ['M7 8 L20 21.5 L33 8', 'M7 8 L33 8', 'M20 21.5 L20 33', 'M13 34 L27 34'],
-    extra: () => <circle cx="23" cy="13.5" r="2" fill="#9DBF5E" stroke="var(--glass-ink)" strokeWidth="1" />,
+    extra: () => <circle cx="23" cy="13.5" r="2" fill="var(--glass-garnish)" stroke="var(--glass-ink)" strokeWidth="1" />,
   },
   coupe: {
     liquid: 'M8.3 14.5 Q9.8 21.8 20 21.8 Q30.2 21.8 31.7 14.5 Z',
@@ -78,6 +81,7 @@ const SHAPES: Record<GlassType, Shape> = {
   },
   tiki_mug: {
     // Opaque ceramic: the body is glazed clay rather than a drink behind glass.
+    body: 'var(--glass-clay)',
     liquid: 'M12.8 6.4 C11.5 14.4 11.5 28.8 12.8 36.8 L27.2 36.8 C28.5 28.8 28.5 14.4 27.2 6.4 Z',
     lines: [
       'M12.8 6.4 C11.5 14.4 11.5 28.8 12.8 36.8 L27.2 36.8 C28.5 28.8 28.5 14.4 27.2 6.4',
@@ -95,19 +99,6 @@ const SHAPES: Record<GlassType, Shape> = {
   },
 };
 
-const GLASS_LABELS: Record<GlassType, string> = {
-  rocks: 'Rocks',
-  old_fashioned: 'Old Fashioned',
-  martini: 'Martini',
-  coupe: 'Coupe',
-  champagne_flute: 'Champagne Flute',
-  collins: 'Collins',
-  shot: 'Shot',
-  glencairn: 'Glencairn',
-  hurricane: 'Hurricane',
-  tiki_mug: 'Tiki Mug',
-};
-
 interface GlassIconProps {
   glass: GlassType | null | undefined;
   /** Rendered width and height in px. */
@@ -122,13 +113,13 @@ export default function GlassIcon({ glass, size = 50, tooltip = true, liquid }: 
   if (!glass) return null;
   const shape = SHAPES[glass];
   if (!shape) return null;
-  const fill = glass === 'tiki_mug' ? 'var(--glass-clay)' : (liquid ?? 'var(--glass-liquid)');
+  const fill = shape.body ?? liquid ?? 'var(--glass-liquid)';
   const title = tooltip ? GLASS_LABELS[glass] : undefined;
   return (
     <span className="glass-icon" title={title} style={{ width: size, height: size }}>
       <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true" focusable="false">
         <path d={shape.liquid} fill={fill} />
-        {shape.extra?.(fill)}
+        {shape.extra?.()}
         <g fill="none" stroke="var(--glass-ink)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           {shape.lines.map(d => <path key={d} d={d} />)}
         </g>

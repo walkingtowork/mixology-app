@@ -49,6 +49,12 @@ export default function Select<T extends string>({
     return () => document.removeEventListener('pointerdown', onPointerDown);
   }, [open]);
 
+  // Keep the highlighted option in view as the arrow keys move through a long list.
+  useEffect(() => {
+    if (!open) return;
+    document.getElementById(`${listId}-${active}`)?.scrollIntoView?.({ block: 'nearest' });
+  }, [open, active, listId]);
+
   const openList = () => {
     setActive(Math.max(0, options.findIndex(o => o.value === value)));
     setOpen(true);
@@ -84,7 +90,7 @@ export default function Select<T extends string>({
   };
 
   return (
-    <div className={`select ${open ? 'select--open' : ''} ${className}`} ref={root}>
+    <div className={['select', open && 'select--open', className].filter(Boolean).join(' ')} ref={root}>
       <button
         ref={button}
         id={id}

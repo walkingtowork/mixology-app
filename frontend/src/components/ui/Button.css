@@ -78,7 +78,7 @@
   box-shadow: var(--lip);
 }
 .btn-secondary:hover:not(:disabled) {
-  background-color: #fff;
+  background-color: var(--surface-raised);
 }
 .btn-secondary:active:not(:disabled) {
   box-shadow: 0 1px 0 var(--line-strong);
@@ -96,7 +96,7 @@
 .btn-danger:hover:not(:disabled) {
   background-color: var(--danger);
   border-color: var(--danger);
-  color: #fff;
+  color: var(--on-danger);
   box-shadow: 0 3px 0 var(--danger-hover);
 }
 

@@ -1,5 +1,6 @@
 /*
- * The app shell (design/redesign-spec.md, Layout):
+ * The app shell (design/redesign-spec.md, Layout). The phone breakpoint must match
+ * PHONE_QUERY in hooks/useMediaQuery.ts, which picks the phone chrome in AppShell.tsx:
  *   ≥ 1100px  sidebar nav, content beside it
  *   768–1099  the sidebar narrows to an icon rail
  *   < 768     a top bar and a bottom tab bar
@@ -30,7 +31,7 @@
   overflow-y: auto;
 }
 
-.sidebar-brand {
+.brand {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -39,11 +40,11 @@
   text-decoration: none;
 }
 
-.sidebar-brand:hover {
+.brand:hover {
   text-decoration: none;
 }
 
-.sidebar-wordmark {
+.brand-wordmark {
   font-family: var(--font-display);
   font-weight: 600;
   font-size: 1.35rem;
@@ -120,7 +121,7 @@
   padding: 0 7px;
   border-radius: 12px;
   background: var(--danger);
-  color: #fff;
+  color: var(--on-danger);
   font-size: 0.8rem;
   font-weight: 800;
   line-height: 24px;
@@ -136,12 +137,6 @@
   border-top: 2px dotted var(--line-dotted);
 }
 
-/* ── Phone chrome (hidden on wider screens) ──────────────────── */
-.topbar,
-.tabbar {
-  display: none;
-}
-
 /* ── Tablet: icon rail ───────────────────────────────────────── */
 @media (max-width: 1099px) and (min-width: 768px) {
   .app {
@@ -153,13 +148,13 @@
     padding: 20px 10px;
   }
 
-  .sidebar-wordmark,
+  .brand-wordmark,
   .sidebar .nav-label,
   .sidebar .account-name {
     display: none;
   }
 
-  .sidebar-brand {
+  .brand {
     padding: 0 0 12px;
   }
 
@@ -190,14 +185,10 @@
 }
 
 /* ── Phone: top bar + bottom tab bar ─────────────────────────── */
-@media (max-width: 767px) {
+@media (max-width: 767px) { /* PHONE_QUERY */
   .app {
     display: block;
     padding-bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom));
-  }
-
-  .sidebar {
-    display: none;
   }
 
   .topbar {
@@ -212,7 +203,7 @@
     border-bottom: 2px dashed var(--line);
   }
 
-  .topbar .sidebar-brand {
+  .topbar .brand {
     padding: 0;
   }
 

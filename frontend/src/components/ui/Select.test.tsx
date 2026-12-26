@@ -71,6 +71,22 @@ describe('Select', () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 
+  it('scrolls the highlighted option into view as the keys move through a long list', async () => {
+    // jsdom doesn't lay anything out, so it has no scrollIntoView: record the calls instead.
+    const scrolled: string[] = [];
+    Element.prototype.scrollIntoView = function (this: Element) {
+      scrolled.push(this.textContent ?? '');
+    };
+    try {
+      const { user } = renderAt('/', <Harness />);
+      screen.getByRole('combobox', { name: 'Unit' }).focus();
+      await user.keyboard('{Enter}{End}');
+      expect(scrolled.at(-1)).toBe('dash');
+    } finally {
+      delete (Element.prototype as Partial<Element>).scrollIntoView;
+    }
+  });
+
   it('shows the placeholder when nothing is chosen', () => {
     renderAt('/', <Select label="Glass" value="" options={UNITS} onChange={vi.fn()} placeholder="No glass" />);
     expect(screen.getByRole('combobox', { name: 'Glass' })).toHaveTextContent('No glass');

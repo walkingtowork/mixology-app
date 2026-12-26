@@ -9,6 +9,7 @@
   --bg: #FBF6E9;
   --surface: #FFFDF7;
   --surface-sunken: #F6EFDD;
+  --surface-raised: #FFFFFF; /* popovers and hover lifts, a step above --surface */
   --line: #E9DFC7;
   --line-strong: #E3D5B5;
   --line-dotted: #EFE6D2;
@@ -33,6 +34,7 @@
   --on-warm-soft: #8A4A17;
   --danger: #B9472A;
   --danger-hover: #9E3B22;
+  --on-danger: #FFFFFF;
   --danger-soft: #FCE3D9;
   --on-danger-soft: #9A3A1E;
 
@@ -45,6 +47,8 @@
   --glass-ink: #2B2118;
   --glass-liquid: #F3C88B;
   --glass-clay: #D9895B;
+  --glass-ice: rgba(255, 255, 255, 0.75);
+  --glass-garnish: #9DBF5E;
 
   /* Type */
   --font-display: 'Fredoka', 'Nunito', system-ui, sans-serif;
