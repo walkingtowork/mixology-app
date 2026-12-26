@@ -183,12 +183,13 @@ throttling is deferred until there is a reason.
       and django-axes 9, which both need 5.2. No migrations. Python stays 3.12 for now;
       5.2 also supports 3.13 and 3.14, so moving means changing `backend/.python-version`
       and `ci.yml` together
-- [ ] **Duplicate ingredient in a recipe wipes the recipe's ingredients** (2) — found
+- [x] **Duplicate ingredient in a recipe wipes the recipe's ingredients** (2) — found
       2026-12-26. Sending the same ingredient twice is a 500 (unique constraint), and
       `RecipeSerializer` is not in a transaction: on edit it has already deleted every
       ingredient row, so the recipe is saved with only the ones before the duplicate.
-      Neither form stops you picking an ingredient twice. Fix: validate duplicates in the
-      serializer (a 400) and wrap `create`/`update` in `transaction.atomic()`
+      Neither form stopped you picking an ingredient twice. Fixed: the serializer refuses a
+      duplicate with a 400 and saves inside `transaction.atomic()`; all three forms hide the
+      ingredients other rows already use
 - [ ] **Per-row ingredient errors show a useless message** (1) — `cocktailsApi` reads
       `data.ingredients?.[0]` as a string, but a bad row's error is an object (a dict keyed
       by row index since DRF 3.18). Rare while the form's pickers prevent bad rows

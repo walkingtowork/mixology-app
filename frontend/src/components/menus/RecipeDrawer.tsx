@@ -1,8 +1,9 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import { fetchRecipes, addMenuItem, createRecipe, fetchIngredients, createIngredient } from '../../services/cocktailsApi';
 import type { Recipe, Ingredient, GlassType, Unit } from '../../types/cocktails';
 import { GLASS_OPTIONS } from '../../types/cocktails';
 import Button from '../ui/Button';
+import IngredientCombobox from './IngredientCombobox';
 import './RecipeDrawer.css';
 
 const UNITS = ['oz', 'ml', 'tsp', 'tbsp', 'barspoon', 'dash', 'drops', 'spritz', 'rinse', 'pinch'] as const;
@@ -31,63 +32,6 @@ function maybeAppendRow(rows: IngredientRow[], changedIndex: number): Ingredient
     return [...rows, { ...EMPTY_ROW }];
   }
   return rows;
-}
-
-interface ComboboxProps {
-  ingredients: Ingredient[];
-  ingredientId: number;
-  query: string;
-  onChange: (id: number, name: string) => void;
-  onAddNew: (name: string) => void;
-}
-
-function IngredientCombobox({ ingredients, ingredientId, query, onChange, onAddNew }: ComboboxProps) {
-  const [open, setOpen] = useState(false);
-
-  const filtered = useMemo(() => {
-    if (!query) return ingredients.slice(0, 8);
-    return ingredients
-      .filter(i => i.name.toLowerCase().includes(query.toLowerCase()))
-      .slice(0, 8);
-  }, [query, ingredients]);
-
-  const hasExactMatch = ingredients.some(i => i.name.toLowerCase() === query.toLowerCase());
-
-  return (
-    <div className="ingredient-combobox">
-      <input
-        type="text"
-        className="form-input"
-        value={query}
-        placeholder="Ingredient…"
-        autoComplete="off"
-        onChange={e => { onChange(0, e.target.value); setOpen(true); }}
-        onFocus={() => setOpen(true)}
-        onBlur={() => setTimeout(() => setOpen(false), 150)}
-      />
-      {open && (filtered.length > 0 || (query.trim() && !hasExactMatch)) && (
-        <ul className="ingredient-combobox-dropdown">
-          {filtered.map(ing => (
-            <li
-              key={ing.id}
-              className={`ingredient-combobox-option${ing.id === ingredientId ? ' selected' : ''}`}
-              onMouseDown={() => { onChange(ing.id, ing.name); setOpen(false); }}
-            >
-              {ing.name}
-            </li>
-          ))}
-          {query.trim() && !hasExactMatch && (
-            <li
-              className="ingredient-combobox-option ingredient-combobox-add"
-              onMouseDown={() => { onAddNew(query.trim()); setOpen(false); }}
-            >
-              + Add "{query.trim()}"
-            </li>
-          )}
-        </ul>
-      )}
-    </div>
-  );
 }
 
 export default function RecipeDrawer({ menuId, onClose, onAdded }: Props) {
@@ -313,6 +257,8 @@ export default function RecipeDrawer({ menuId, onClose, onAdded }: Props) {
                     <div key={i} className="drawer-ingredient-row">
                       <IngredientCombobox
                         ingredients={ingredients}
+                        usedElsewhere={new Set(newRows.filter((r, j) => j !== i && r.ingredient_id).map(r => r.ingredient_id))}
+                        label={`Ingredient ${i + 1}`}
                         ingredientId={row.ingredient_id}
                         query={row.ingredient_search}
                         onChange={(id, name) => {
