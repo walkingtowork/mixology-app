@@ -96,6 +96,16 @@ like it has two selected items). Both are fixed by step 1: semantic tokens in
 - [ ] **Orders and account screens** (5)
 - [ ] **Mobile polish** (5)
 - [ ] **Paste a recipe to import** (5) — built-in reader shared with ingredient entry
+- [ ] **Reorder a recipe's ingredients** (5) — the editor spec has a drag handle, left out
+      of step 3 because the backend doesn't store ingredient order (rows come back in
+      creation order). Needs a `position` on `RecipeIngredient` (additive migration, see
+      `safe-migration`), the serializer to read and write it, then drag (and a keyboard
+      alternative) in `IngredientLines`
+- [ ] **Warn before leaving the editor by an in-app link** (3) — step 3 only warns on
+      closing or reloading the tab (`beforeunload`). Following a nav link or the back link
+      with unsaved changes loses them silently. React Router's `useBlocker` needs a data
+      router, so this means moving `App.tsx` from `BrowserRouter` to `createBrowserRouter`
+      first; then the same guard can cover the menu and category forms
 - [ ] **Full-background menu theming** (3) — palette per decoration set
 - [ ] **Theme switcher** (later) — add B or C as another `[data-theme]`
 
