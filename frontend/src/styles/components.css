@@ -1,0 +1,71 @@
+/* Shared building blocks (design/redesign-spec.md, Components). */
+
+.card {
+  background: var(--surface);
+  border-radius: var(--radius-card);
+  box-shadow: var(--lip-card);
+  padding: 24px 26px;
+}
+
+.card--sm {
+  border-radius: var(--radius-card-sm);
+  padding: 14px 16px;
+}
+
+/* Filter chips: pills that toggle. Selected = dark fill. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 14px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.875rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.chip[aria-pressed='true'] {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--surface);
+}
+
+/* Status tags: a soft fill and the dark text that reads on it. */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: var(--radius-chip);
+  font-size: 0.75rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.tag--ok { background: var(--primary-soft); color: var(--on-primary-soft); }
+.tag--info { background: var(--info-soft); color: var(--on-info-soft); }
+.tag--warm { background: var(--warm-soft); color: var(--on-warm-soft); }
+.tag--danger { background: var(--danger-soft); color: var(--on-danger-soft); }
+.tag--plain { background: var(--surface); color: var(--text); border: 2px solid var(--line); }
+
+.page-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 2rem;
+  line-height: 1.15;
+}
+
+.section-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.25rem;
+}
+
+.muted {
+  color: var(--text-muted);
+}

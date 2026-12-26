@@ -1,161 +1,99 @@
-import { useId } from 'react';
+import type { ReactNode } from 'react';
 import type { GlassType } from '../../types/cocktails';
+import './GlassIcon.css';
 
-// Curved glasses (the Glencairn, Hurricane and tiki mug) can't be drawn with boxes like the
-// others, so they are SVGs styled to match them: 1.5px black outline, the same amber tint,
-// highlight and drop shadow, on the same 50px grid.
-const OUTLINE = {
-  fill: 'none', stroke: '#000', strokeWidth: 1.5, strokeLinejoin: 'round', strokeLinecap: 'round',
-} as const;
+/*
+ * Every glass on one 40×40 grid, in the redesign's style (design/redesign-spec.md, Glasses):
+ * a near-black ink outline with round caps, a line across the rim, and a flat liquid fill.
+ * No gradients and no drop shadow. Each glass sits roughly between y=4 and y=36, so any of
+ * them centres in a circle or tile without per-glass nudging.
+ *
+ * Colours come from theme tokens (--glass-ink, --glass-liquid, --glass-clay); a caller can
+ * pass `liquid` to tint one drink.
+ */
 
-interface Paints {
-  /** Clear glass. */
-  tint: string;
-  /** Solid glass: stems, feet. */
-  solid: string;
-  /** Glazed ceramic, for the tiki mug. */
-  clay: string;
-  shine: string;
-  shadow: string;
+interface Shape {
+  /** The drink, drawn first so the outline sits on top. */
+  liquid: string;
+  /** Outline strokes: the body, then the rim across the top, then stems and feet. */
+  lines: string[];
+  /** Anything else: ice, a garnish, a ceramic body. */
+  extra?: (liquid: string) => ReactNode;
 }
 
-function SvgGlass({ className, children }: { className: string; children: (paint: Paints) => React.ReactNode }) {
-  // Ids are per instance: several of the same glass can be on one page.
-  const id = useId();
-  const url = (name: string) => `url(#${id}-${name})`;
-  const amber = (stops: number[]) => stops.map((opacity, i) => (
-    <stop key={i} offset={i / (stops.length - 1)} stopColor="rgb(180, 83, 9)" stopOpacity={opacity} />
-  ));
-  return (
-    <svg className={className} width="50" height="50" viewBox="0 0 50 50" aria-hidden="true">
-      <defs>
-        <linearGradient id={`${id}-tint`}>{amber([0.14, 0.07, 0.14])}</linearGradient>
-        <linearGradient id={`${id}-solid`}>{amber([0.32, 0.16, 0.32])}</linearGradient>
-        <linearGradient id={`${id}-clay`}>{amber([0.55, 0.36, 0.55])}</linearGradient>
-        <linearGradient id={`${id}-shine`}>
-          <stop offset="0" stopColor="#fff" stopOpacity="0.5" />
-          <stop offset="1" stopColor="#fff" stopOpacity="0" />
-        </linearGradient>
-        <filter id={`${id}-shadow`} x="-20%" y="-20%" width="140%" height="140%">
-          <feDropShadow dx="0" dy="1" stdDeviation="1.4" floodOpacity="0.28" />
-        </filter>
-      </defs>
-      {children({ tint: url('tint'), solid: url('solid'), clay: url('clay'), shine: url('shine'), shadow: url('shadow') })}
-    </svg>
-  );
-}
+const ICE = (x: number, y: number, r = 0) => (
+  <rect
+    key={`${x}-${y}`} x={x} y={y} width="6.5" height="6.5" rx="1.4"
+    transform={`rotate(${r} ${x + 3.25} ${y + 3.25})`}
+    fill="#fff" fillOpacity="0.75" stroke="var(--glass-ink)" strokeWidth="1"
+  />
+);
 
-// A tulip bowl narrowing to a short chimney, 33px tall: between the shot and the Collins.
-const GLENCAIRN_BOWL =
-  'M19.5 13.76C19.5 16.04 19 17.34 17.5 18.96C14 22.65 12 26.34 12 30.03C12 34.13 17.5 37 25 37' +
-  'C32.5 37 38 34.13 38 30.03C38 26.34 36 22.65 32.5 18.96C31 17.34 30.5 16.04 30.5 13.76';
-
-function GlencairnGlass() {
-  return (
-    <SvgGlass className="glencairn-glass">
-      {paint => (
-        <>
-          <g filter={paint.shadow}>
-            <path d={`${GLENCAIRN_BOWL}Z`} fill={paint.tint} />
-            <path d="M22.5 36.6H27.5L27.8 42.5H22.2Z" fill={paint.solid} />
-            <ellipse cx="25" cy="44" rx="10.5" ry="2.4" fill={paint.solid} />
-          </g>
-          <path d="M14.8 27.98C14.8 24.7 16.5 22.24 19 20.19L20.5 21.01C18.6 23.06 17.5 25.52 17.5 28.39Z" fill={paint.shine} />
-          <g {...OUTLINE}>
-            <path d={GLENCAIRN_BOWL} />
-            <path d="M18.6 13.76H31.4" />
-            <path d="M22.5 37L22.2 42M27.5 37L27.8 42" />
-            <ellipse cx="25" cy="44" rx="10.5" ry="2.4" />
-          </g>
-        </>
-      )}
-    </SvgGlass>
-  );
-}
-
-// Flared lip, pinched waist, round bulb, then a short stem and foot.
-const HURRICANE_BOWL =
-  'M15.5 5C16.5 9 19.5 12 20 16C20.5 20.5 14 24.5 14 31C14 36.5 18.5 40 25 40' +
-  'C31.5 40 36 36.5 36 31C36 24.5 29.5 20.5 30 16C30.5 12 33.5 9 34.5 5';
-
-function HurricaneGlass() {
-  return (
-    <SvgGlass className="hurricane-glass">
-      {paint => (
-        <>
-          <g filter={paint.shadow}>
-            <path d={`${HURRICANE_BOWL}Z`} fill={paint.tint} />
-            <path d="M23.3 39.7H26.7L27 44.5H23Z" fill={paint.solid} />
-            <ellipse cx="25" cy="45.6" rx="9" ry="2.1" fill={paint.solid} />
-          </g>
-          <path d="M16.8 31C16.8 27.5 18.5 25 21 23L22.3 24C20.4 26 19.4 28.3 19.4 31.5Z" fill={paint.shine} />
-          <path d="M17.6 6.5C18.4 9.5 20 11.5 20.8 14L21.8 13.6C21.2 11 20.2 8.8 19.4 6.5Z" fill={paint.shine} />
-          <g {...OUTLINE}>
-            <path d={HURRICANE_BOWL} />
-            <path d="M14.6 5H35.4" />
-            <path d="M23.3 40L23 43.6M26.7 40L27 43.6" />
-            <ellipse cx="25" cy="45.6" rx="9" ry="2.1" />
-          </g>
-        </>
-      )}
-    </SvgGlass>
-  );
-}
-
-// A ceramic barrel with a carved face. Opaque, so it takes the deeper clay tint.
-const TIKI_MUG_BODY = 'M16 8C14.4 18 14.4 36 16 46H34C35.6 36 35.6 18 34 8Z';
-
-function TikiMug() {
-  return (
-    <SvgGlass className="tiki-mug">
-      {paint => (
-        <>
-          <path d={TIKI_MUG_BODY} fill={paint.clay} filter={paint.shadow} />
-          <path d="M17.2 11C16.4 19 16.4 33 17.2 42H19.2C18.6 33 18.6 19 19.2 11Z" fill={paint.shine} />
-          <g {...OUTLINE}>
-            <path d={TIKI_MUG_BODY} />
-            {/* Brows, eyes, nose, teeth, and a groove above the base. */}
-            <path d="M18.5 16.5Q21.5 14 24.3 16.5M25.7 16.5Q28.5 14 31.5 16.5" strokeWidth="1.2" />
-            <path
-              d="M19 20.5Q21.3 18.6 23.6 20.5Q21.3 22.4 19 20.5ZM26.4 20.5Q28.7 18.6 31 20.5Q28.7 22.4 26.4 20.5Z"
-              strokeWidth="1" fill="#000" fillOpacity="0.45"
-            />
-            <path d="M25 18.5V26.5M22.3 28Q25 25.5 27.7 28" strokeWidth="1.1" />
-            <path d="M18.5 32H31.5V37.5H18.5ZM21.75 32V37.5M25 32V37.5M28.25 32V37.5" strokeWidth="1" />
-            <path d="M15.3 41.5H34.7" strokeWidth="0.8" opacity="0.5" />
-          </g>
-        </>
-      )}
-    </SvgGlass>
-  );
-}
-
-function renderGlass(glass: GlassType) {
-  switch (glass) {
-    case 'rocks':
-      return <div className="rocks-glass"><div className="glass"/><div className="ice"/></div>;
-    case 'old_fashioned':
-      return <div className="old-fashioned-glass"><div className="glass"/></div>;
-    case 'martini':
-      return <div className="martini-glass"><div className="glass"/><div className="glass-left-edge"/><div className="glass-right-edge"/><div className="stem"/><div className="base"/></div>;
-    case 'coupe':
-      return <div className="coupe-glass"><div className="bowl"/><div className="stem"/><div className="base"/></div>;
-    case 'champagne_flute':
-      return <div className="champagne-flute"><div className="glass"/><div className="stem"/><div className="base"/></div>;
-    case 'collins':
-      return <div className="collins-glass"><div className="glass"/><div className="ice ice-1"/><div className="ice ice-2"/><div className="ice ice-3"/></div>;
-    case 'shot':
-      return <div className="shot-glass"><div className="glass"><div className="heel"/></div></div>;
-    case 'glencairn':
-      return <GlencairnGlass />;
-    case 'hurricane':
-      return <HurricaneGlass />;
-    case 'tiki_mug':
-      return <TikiMug />;
-    default:
-      return null;
-  }
-}
+const SHAPES: Record<GlassType, Shape> = {
+  rocks: {
+    liquid: 'M9.8 20 L10.9 32 Q11.2 33.4 13 33.4 L27 33.4 Q28.8 33.4 29.1 32 L30.2 20 Z',
+    lines: ['M9 12 L10.6 32 Q11 34 13 34 L27 34 Q29 34 29.4 32 L31 12', 'M9 12 L31 12'],
+    extra: () => [ICE(13.5, 16.5, -12), ICE(20, 18, 10)],
+  },
+  old_fashioned: {
+    liquid: 'M8.6 21 L9.1 29.5 L30.9 29.5 L31.4 21 Z',
+    lines: ['M8 14 L9.2 34 L30.8 34 L32 14', 'M8 14 L32 14', 'M9.05 29.5 L30.95 29.5'],
+    extra: () => ICE(16.5, 18.5, 8),
+  },
+  martini: {
+    liquid: 'M10.5 11.5 L20 21 L29.5 11.5 Z',
+    lines: ['M7 8 L20 21.5 L33 8', 'M7 8 L33 8', 'M20 21.5 L20 33', 'M13 34 L27 34'],
+    extra: () => <circle cx="23" cy="13.5" r="2" fill="#9DBF5E" stroke="var(--glass-ink)" strokeWidth="1" />,
+  },
+  coupe: {
+    liquid: 'M8.3 14.5 Q9.8 21.8 20 21.8 Q30.2 21.8 31.7 14.5 Z',
+    lines: ['M7 12 Q7 23 20 23 Q33 23 33 12', 'M7 12 L33 12', 'M20 23 L20 33', 'M13 34 L27 34'],
+  },
+  champagne_flute: {
+    liquid: 'M14.85 10 Q14.7 20 20 22.6 Q25.3 20 25.15 10 Z',
+    lines: ['M15 4 Q14 20.5 20 24 Q26 20.5 25 4', 'M15 4 L25 4', 'M20 24 L20 33', 'M14.5 34 L25.5 34'],
+  },
+  collins: {
+    liquid: 'M13 12 L13.9 33.4 L26.1 33.4 L27 12 Z',
+    lines: ['M12.5 4 L13.6 33 Q13.7 34.5 15 34.5 L25 34.5 Q26.3 34.5 26.4 33 L27.5 4', 'M12.5 4 L27.5 4'],
+    extra: () => [ICE(15, 14, -10), ICE(18.5, 21, 12), ICE(15.5, 27, -4)],
+  },
+  shot: {
+    liquid: 'M13.5 23 L14 29.5 L26 29.5 L26.5 23 Z',
+    lines: ['M13 18 L14.2 34 L25.8 34 L27 18', 'M13 18 L27 18', 'M14 29.5 L26 29.5'],
+  },
+  glencairn: {
+    liquid: 'M10.2 19.6 C9.8 20.6 9.6 21.5 9.6 22.4 C9.6 25.7 14 28 20 28 C26 28 30.4 25.7 30.4 22.4 C30.4 21.5 30.2 20.6 29.8 19.6 Z',
+    lines: [
+      'M15.6 9 C15.6 11 15.2 12 14 13.4 C11.2 16.4 9.6 19.4 9.6 22.4 C9.6 25.7 14 28 20 28 C26 28 30.4 25.7 30.4 22.4 C30.4 19.4 28.8 16.4 26 13.4 C24.8 12 24.4 11 24.4 9',
+      'M15 9 L25 9', 'M18 28 L17.8 33 M22 28 L22.2 33', 'M11.6 34.6 Q20 36.6 28.4 34.6',
+    ],
+  },
+  hurricane: {
+    liquid: 'M12.6 21 C11.6 23 11.2 24.6 11.2 26 C11.2 30.4 14.8 33 20 33 C25.2 33 28.8 30.4 28.8 26 C28.8 24.6 28.4 23 27.4 21 Z',
+    lines: [
+      'M12.4 4 C13.2 7.2 15.6 9.6 16 12.8 C16.4 16.4 11.2 19.6 11.2 24.8 C11.2 29.2 14.8 33 20 33 C25.2 33 28.8 29.2 28.8 24.8 C28.8 19.6 23.6 16.4 24 12.8 C24.4 9.6 26.8 7.2 27.6 4',
+      'M12.4 4 L27.6 4', 'M20 33 L20 35.4', 'M13.4 36 L26.6 36',
+    ],
+  },
+  tiki_mug: {
+    // Opaque ceramic: the body is glazed clay rather than a drink behind glass.
+    liquid: 'M12.8 6.4 C11.5 14.4 11.5 28.8 12.8 36.8 L27.2 36.8 C28.5 28.8 28.5 14.4 27.2 6.4 Z',
+    lines: [
+      'M12.8 6.4 C11.5 14.4 11.5 28.8 12.8 36.8 L27.2 36.8 C28.5 28.8 28.5 14.4 27.2 6.4',
+      'M12.8 6.4 L27.2 6.4',
+      'M14.8 13.2 Q17.2 11.2 19.4 13.2 M20.6 13.2 Q22.8 11.2 25.2 13.2',
+      'M20 15 V21.2 M17.8 22.4 Q20 20.4 22.2 22.4',
+      'M14.8 25.6 H25.2 V30 H14.8 Z M17.4 25.6 V30 M20 25.6 V30 M22.6 25.6 V30',
+    ],
+    extra: () => (
+      <path
+        d="M15.2 16.4 Q17 14.9 18.9 16.4 Q17 17.9 15.2 16.4 Z M21.1 16.4 Q23 14.9 24.8 16.4 Q23 17.9 21.1 16.4 Z"
+        fill="var(--glass-ink)"
+      />
+    ),
+  },
+};
 
 const GLASS_LABELS: Record<GlassType, string> = {
   rocks: 'Rocks',
@@ -172,30 +110,29 @@ const GLASS_LABELS: Record<GlassType, string> = {
 
 interface GlassIconProps {
   glass: GlassType | null | undefined;
+  /** Rendered width and height in px. */
   size?: number;
   /** Show the glass's name on hover. Off where the name would be noise, as in an avatar. */
   tooltip?: boolean;
+  /** The drink's colour; defaults to the theme's --glass-liquid. */
+  liquid?: string;
 }
 
-export default function GlassIcon({ glass, size = 50, tooltip = true }: GlassIconProps) {
+export default function GlassIcon({ glass, size = 50, tooltip = true, liquid }: GlassIconProps) {
   if (!glass) return null;
-  const icon = renderGlass(glass);
-  if (!icon) return null;
+  const shape = SHAPES[glass];
+  if (!shape) return null;
+  const fill = glass === 'tiki_mug' ? 'var(--glass-clay)' : (liquid ?? 'var(--glass-liquid)');
   const title = tooltip ? GLASS_LABELS[glass] : undefined;
-
-  if (size === 50) {
-    return <div title={title}>{icon}</div>;
-  }
-
-  const scale = size / 50;
   return (
-    <div
-      title={title}
-      style={{ width: size, height: size, flexShrink: 0, overflow: 'visible', position: 'relative' }}
-    >
-      <div style={{ transform: `scale(${scale})`, transformOrigin: 'top left', position: 'absolute' }}>
-        {icon}
-      </div>
-    </div>
+    <span className="glass-icon" title={title} style={{ width: size, height: size }}>
+      <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+        <path d={shape.liquid} fill={fill} />
+        {shape.extra?.(fill)}
+        <g fill="none" stroke="var(--glass-ink)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          {shape.lines.map(d => <path key={d} d={d} />)}
+        </g>
+      </svg>
+    </span>
   );
 }

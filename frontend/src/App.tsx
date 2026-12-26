@@ -22,40 +22,95 @@ import PersonalInfoPage from './components/auth/PersonalInfoPage';
 import AuthProvider from './auth/AuthProvider';
 import RequireAuth from './auth/RequireAuth';
 import { fetchOrders } from './services/cocktailsApi';
+import { PHONE_QUERY, useMediaQuery } from './hooks/useMediaQuery';
 import './App.css';
 
 const RecipeDetailWrapper = () => <RecipeDetail key={useParams().id} />;
 const RecipeFormWrapper = () => <RecipeForm />;
 const IngredientDetailWrapper = () => <IngredientDetail />;
 
+type NavItem = { to: string; label: string; short: string; icon: string; end?: boolean };
+
+// 20×20 stroke icons, drawn in currentColor.
+const NAV: NavItem[] = [
+  { to: '/', label: 'Home', short: 'Home', icon: 'M3 9.5L10 3.5L17 9.5V17H3Z', end: true },
+  { to: '/recipes', label: 'Recipes', short: 'Recipes', icon: 'M5 3H15V17H5ZM8 7H12M8 10H12' },
+  { to: '/ingredients', label: 'Ingredients', short: 'Ingred.', icon: 'M8 2H12V5L14 8V17H6V8L8 5Z' },
+  { to: '/categories', label: 'Categories', short: 'Categs.', icon: 'M3 4H9V10H3ZM11 4H17V10H11ZM3 12H9V17H3ZM11 12H17V17H11Z' },
+  { to: '/menus', label: 'Menus', short: 'Menus', icon: 'M4 3H16V17H4ZM7 7H13M7 10H13M7 13H11' },
+];
+const ORDERS_ICON = 'M4 5H16L15 17H5ZM7 5V3.5H13V5';
+
+function NavIcon({ d }: { d: string }) {
+  return (
+    <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+      <path d={d} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/** "Orders" with how many are waiting. The count is its own badge colour, never the active one. */
+function OrdersLink({ className, waiting }: { className: string; waiting: number }) {
+  return (
+    <NavLink
+      to="/orders"
+      className={({ isActive }) => `${className}${isActive ? ' active' : ''}`}
+      aria-label={waiting ? `Orders, ${waiting} waiting` : 'Orders'}
+    >
+      <NavIcon d={ORDERS_ICON} />
+      <span className="nav-label">Orders</span>
+      {waiting > 0 && <span className="nav-badge" aria-hidden="true">{waiting}</span>}
+    </NavLink>
+  );
+}
+
 /** The signed-in app: navigation around the pages. Only ever rendered for a signed-in user. */
 function AppShell() {
-  const [hasPendingOrders, setHasPendingOrders] = useState(false);
+  const [waiting, setWaiting] = useState(0);
+  // One set of chrome at a time, so there is one nav and one account menu on the page.
+  const phone = useMediaQuery(PHONE_QUERY);
 
   useEffect(() => {
     fetchOrders({ today: true, fulfilled: false })
-      .then(orders => setHasPendingOrders(orders.length > 0))
+      .then(orders => setWaiting(orders.length))
       .catch(() => {});
   }, []);
 
   return (
     <div className="app">
-      <nav className="app-nav">
-        <Link to="/" className="nav-wordmark">The Bar Cart</Link>
-        {hasPendingOrders && (
-          <NavLink to="/orders" className={({ isActive }) => `nav-orders${isActive ? ' active' : ''}`}>Orders</NavLink>
-        )}
-        <div className="nav-links">
-          <NavLink to="/recipes" className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>Recipes</NavLink>
-          <NavLink to="/ingredients" className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>Ingredients</NavLink>
-          <NavLink to="/categories" className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>Categories</NavLink>
-          <NavLink to="/menus" className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>Menus</NavLink>
-          <Link to="/recipes/new" className="nav-action">+ New Recipe</Link>
+      {!phone && (
+      <nav className="sidebar" aria-label="Main">
+        <Link to="/" className="sidebar-brand">
+          <BarCartMark />
+          <span className="sidebar-wordmark">The Bar Cart</span>
+        </Link>
+        <Link to="/recipes/new" className="sidebar-new">
+          <span aria-hidden="true">+</span><span className="nav-label">New recipe</span>
+        </Link>
+        <div className="sidebar-links">
+          {NAV.map(item => (
+            <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}>
+              <NavIcon d={item.icon} />
+              <span className="nav-label">{item.label}</span>
+            </NavLink>
+          ))}
+          <OrdersLink className="nav-item" waiting={waiting} />
         </div>
-        <AccountMenu />
+        <div className="sidebar-account"><AccountMenu placement="up" /></div>
       </nav>
+      )}
 
-      <main>
+      {phone && (
+      <header className="topbar">
+        <Link to="/" className="sidebar-brand">
+          <BarCartMark />
+          <span className="sidebar-wordmark">The Bar Cart</span>
+        </Link>
+        <AccountMenu />
+      </header>
+      )}
+
+      <main className="app-main">
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/recipes" element={<RecipeList />} />
@@ -75,17 +130,35 @@ function AppShell() {
         </Routes>
       </main>
 
-      <nav className="bottom-nav">
-        <NavLink to="/recipes" className={({ isActive }) => `bottom-nav-item${isActive ? ' active' : ''}`}>Recipes</NavLink>
-        <NavLink to="/ingredients" className={({ isActive }) => `bottom-nav-item${isActive ? ' active' : ''}`}>Ingred.</NavLink>
-        <NavLink to="/categories" className={({ isActive }) => `bottom-nav-item${isActive ? ' active' : ''}`}>Categs.</NavLink>
-        <NavLink to="/menus" className={({ isActive }) => `bottom-nav-item${isActive ? ' active' : ''}`}>Menus</NavLink>
-        {hasPendingOrders && (
-          <NavLink to="/orders" className={({ isActive }) => `bottom-nav-item${isActive ? ' active' : ''}`}>Orders</NavLink>
-        )}
-        <Link to="/recipes/new" className="bottom-nav-item bottom-nav-new">+ New</Link>
+      {phone && (
+      <nav className="tabbar" aria-label="Main">
+        {NAV.filter(item => item.to !== '/').map(item => (
+          <NavLink key={item.to} to={item.to} className={({ isActive }) => `tab-item${isActive ? ' active' : ''}`}>
+            <NavIcon d={item.icon} />
+            <span className="nav-label">{item.short}</span>
+          </NavLink>
+        ))}
+        <OrdersLink className="tab-item" waiting={waiting} />
+        <Link to="/recipes/new" className="tab-item tab-new" aria-label="New recipe">
+          <span aria-hidden="true">+</span>
+          <span className="nav-label">New</span>
+        </Link>
       </nav>
+      )}
     </div>
+  );
+}
+
+/** The little bar cart: a tray on wheels with three bottles. Decorative. */
+function BarCartMark() {
+  return (
+    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true" focusable="false">
+      <rect x="5" y="10" width="24" height="12" rx="4" fill="var(--accent-butter)" stroke="var(--glass-ink)" strokeWidth="2" />
+      <path d="M9 22v4M25 22v4" stroke="var(--glass-ink)" strokeWidth="2" strokeLinecap="round" />
+      <circle cx="9" cy="28" r="2.6" fill="var(--primary)" />
+      <circle cx="25" cy="28" r="2.6" fill="var(--primary)" />
+      <path d="M12 10V6.5M17 10V4.5M22 10V6.5" stroke="var(--danger)" strokeWidth="2.2" strokeLinecap="round" />
+    </svg>
   );
 }
 

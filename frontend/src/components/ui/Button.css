@@ -1,24 +1,34 @@
+/* Buttons (design/redesign-spec.md, Components): pill shaped, with a "pressable" lip. */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-4);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  font-family: var(--font-sans);
-  border-radius: var(--radius-md);
-  border: 1.5px solid transparent;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  font-family: var(--font-ui);
+  font-size: 0.95rem;
+  font-weight: 800;
+  line-height: 1.2;
+  border-radius: var(--radius-pill);
+  border: 2px solid transparent;
   cursor: pointer;
-  transition: background-color 0.15s, color 0.15s, border-color 0.15s, box-shadow 0.15s;
   white-space: nowrap;
   text-decoration: none;
-  line-height: 1.5;
+  transition: background-color 0.15s, color 0.15s, transform 0.08s, box-shadow 0.08s;
+}
+
+.btn:hover {
+  text-decoration: none;
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(2px);
 }
 
 .btn:focus-visible {
-  outline: 2px solid var(--color-accent-border);
-  outline-offset: 2px;
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 .btn:disabled {
@@ -28,76 +38,73 @@
 
 /* Sizes */
 .btn-sm {
-  padding: var(--space-1) var(--space-3);
-  font-size: var(--text-xs);
-  border-radius: var(--radius-sm);
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 0.85rem;
 }
 
 .btn-lg {
-  padding: var(--space-3) var(--space-6);
-  font-size: var(--text-base);
+  min-height: 52px;
+  padding: 0 26px;
+  font-size: 1.05rem;
 }
 
-/* Icon-only square buttons */
 .btn-icon {
   padding: 0;
-  width: 2.5rem;
-  height: 2.5rem;
-  min-height: unset;
-  flex-shrink: 0;
+  width: 44px;
+  min-width: 44px;
 }
 
 /* Variants */
 .btn-primary {
-  background-color: var(--color-accent);
-  color: #fff;
-  border-color: var(--color-accent);
+  background-color: var(--primary);
+  color: var(--on-primary);
+  box-shadow: var(--lip-primary);
 }
 .btn-primary:hover:not(:disabled) {
-  background-color: var(--color-accent-hover);
-  border-color: var(--color-accent-hover);
-  text-decoration: none;
+  background-color: var(--primary-hover);
+}
+.btn-primary:active:not(:disabled) {
+  box-shadow: 0 1px 0 var(--primary-lip);
+}
+.btn-primary:focus-visible {
+  box-shadow: var(--lip-primary), var(--focus-ring);
 }
 
 .btn-secondary {
-  background-color: var(--color-surface);
-  color: var(--color-text-primary);
-  border-color: var(--color-border-strong);
+  background-color: var(--surface);
+  color: var(--text);
+  border-color: var(--line-strong);
+  box-shadow: var(--lip);
 }
 .btn-secondary:hover:not(:disabled) {
-  background-color: var(--color-surface-alt);
-  text-decoration: none;
+  background-color: #fff;
+}
+.btn-secondary:active:not(:disabled) {
+  box-shadow: 0 1px 0 var(--line-strong);
+}
+.btn-secondary:focus-visible {
+  box-shadow: var(--lip), var(--focus-ring);
 }
 
 .btn-danger {
-  background-color: var(--color-surface);
-  color: var(--color-danger);
-  border-color: var(--color-danger);
+  background-color: var(--surface);
+  color: var(--danger);
+  border-color: var(--danger-soft);
+  box-shadow: 0 3px 0 var(--danger-soft);
 }
 .btn-danger:hover:not(:disabled) {
-  background-color: var(--color-danger);
+  background-color: var(--danger);
+  border-color: var(--danger);
   color: #fff;
-  text-decoration: none;
+  box-shadow: 0 3px 0 var(--danger-hover);
 }
 
 .btn-ghost {
   background-color: transparent;
-  color: var(--color-text-secondary);
-  border-color: transparent;
+  color: var(--text-muted);
 }
 .btn-ghost:hover:not(:disabled) {
-  background-color: var(--color-surface-alt);
-  color: var(--color-text-primary);
-  text-decoration: none;
-}
-
-@media (max-width: 640px) {
-  .btn {
-    min-height: 44px;
-    padding: var(--space-3) var(--space-4);
-  }
-  .btn-sm {
-    min-height: 40px;
-    padding: var(--space-2) var(--space-3);
-  }
+  background-color: var(--surface);
+  color: var(--text);
 }

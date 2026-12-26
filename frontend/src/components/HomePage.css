@@ -24,13 +24,12 @@
   margin-bottom: var(--space-4);
 }
 
-.home-divider-glass-inner {
+.home-halo {
   width: 72px;
   height: 72px;
   border-radius: 50%;
-  background: var(--color-accent-light);
-  border: 1px solid var(--color-accent-border);
-  display: flex;
+  background: var(--primary-soft);
+  display: inline-flex;
   justify-content: center;
   align-items: center;
   flex-shrink: 0;
@@ -39,7 +38,7 @@
 .home-title {
   font-family: var(--font-display);
   font-size: var(--text-2xl);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.15;
   margin: 0 0 4px;
 }
@@ -48,11 +47,6 @@
   font-size: var(--text-lg);
   color: var(--color-text-secondary);
   font-style: italic;
-}
-
-/* ── Divider glass (mobile only) ────────────────────────────── */
-.home-divider-glass {
-  display: none;
 }
 
 /* ── Stat cards ──────────────────────────────────────────────── */
@@ -85,8 +79,12 @@
     margin-bottom: var(--space-3);
   }
 
-  /* Hide flanking halos on mobile — divider glass takes over */
-  .home-title-row .home-divider-glass-inner {
+  .home-title-row {
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .home-title-row .home-halo:last-child {
     display: none;
   }
 
@@ -112,17 +110,5 @@
     align-items: flex-end;
     gap: var(--space-6);
     margin-top: var(--space-6);
-  }
-
-  .home-divider-glass {
-    display: flex;
-    justify-content: center;
-    margin: var(--space-5) 0 var(--space-5);
-    height: 72px;
-  }
-
-  .home-divider-glass .home-divider-glass-inner .martini-glass {
-    transform: scale(1.1);
-    transform-origin: center;
   }
 }
