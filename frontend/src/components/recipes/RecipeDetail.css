@@ -1,3 +1,8 @@
+/*
+ * The open recipe. It sits in the library's detail column (a size container, see
+ * RecipeLibrary.css), so it lays out by that column's width: the same rules work beside
+ * the list on a wide screen, in a narrower tablet column, and full width on a phone.
+ */
 .recipe-detail {
   display: flex;
   flex-direction: column;
@@ -145,14 +150,15 @@
   overflow-wrap: anywhere;
 }
 
-/* A narrower detail column (tablet, small laptop): stack the cards. */
-@media (max-width: 1399px) {
+/* Too narrow for two card columns: stack them. */
+@container recipe-detail (max-width: 760px) {
   .recipe-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
-@media (max-width: 1099px) {
+/* Too narrow for the tile beside the name: put it above. */
+@container recipe-detail (max-width: 600px) {
   .recipe-detail {
     padding: 28px 28px 40px;
   }
@@ -174,14 +180,11 @@
   }
 }
 
-@media (max-width: 767px) { /* PHONE_QUERY */
+/* Phone width. */
+@container recipe-detail (max-width: 460px) {
   .recipe-detail {
     padding: 16px 16px 32px;
     gap: 18px;
-  }
-
-  .recipe-measure {
-    width: 64px;
   }
 
   .recipe-hero-tile {
@@ -196,5 +199,9 @@
 
   .recipe-initial {
     font-size: 2.75rem;
+  }
+
+  .recipe-measure {
+    width: 64px;
   }
 }

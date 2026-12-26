@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, useNavigate, useLocation, Link } from 'react-router-dom';
 import { fetchIngredients, createIngredient, createRecipe, updateRecipe, fetchRecipe } from '../services/cocktailsApi';
 import type { Ingredient, Recipe, Unit, GlassType } from '../types/cocktails';
 import { GLASS_OPTIONS } from '../types/cocktails';
@@ -19,6 +19,7 @@ interface IngredientRow {
 export default function RecipeForm() {
   const { id } = useParams<{ id?: string }>();
   const navigate = useNavigate();
+  const { search } = useLocation();
   const recipeId = id ? parseInt(id, 10) : undefined;
 
   const [ingredients, setIngredients] = useState<Ingredient[]>([]);
@@ -103,6 +104,11 @@ export default function RecipeForm() {
     return Object.keys(e).length === 0;
   };
 
+  // The editor's address carries the library's filters (?q=…), so finishing returns to the
+  // same list, scrolled where it was (RecipeListPane reads backToList).
+  const backToRecipe = (id: number) =>
+    navigate({ pathname: `/recipes/${id}`, search }, { state: { backToList: true } });
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validate()) return;
@@ -126,7 +132,7 @@ export default function RecipeForm() {
       const saved = recipeId
         ? await updateRecipe(recipeId, recipeData)
         : await createRecipe(recipeData);
-      navigate(`/recipes/${saved.id}`);
+      backToRecipe(saved.id);
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : 'Failed to save recipe');
     } finally {
@@ -138,7 +144,7 @@ export default function RecipeForm() {
 
   return (
     <div className="recipe-form">
-      <Link to={recipeId ? `/recipes/${recipeId}` : '/recipes'} className="recipe-form-back">
+      <Link to={{ pathname: recipeId ? `/recipes/${recipeId}` : '/recipes', search }} state={{ backToList: true }} className="recipe-form-back">
         ← {recipeId ? 'Back to recipe' : 'Recipes'}
       </Link>
 
@@ -312,7 +318,7 @@ export default function RecipeForm() {
           <Button
             type="button"
             variant="secondary"
-            onClick={() => navigate(recipeId ? `/recipes/${recipeId}` : '/recipes')}
+            onClick={() => (recipeId ? backToRecipe(recipeId) : navigate({ pathname: '/recipes', search }))}
           >
             Cancel
           </Button>

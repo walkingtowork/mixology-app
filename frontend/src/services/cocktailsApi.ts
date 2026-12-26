@@ -152,26 +152,12 @@ export async function deleteIngredient(id: number): Promise<void> {
 }
 
 /**
- * Fetches all recipes from the API, optionally filtered by ingredient or category
- * @param ingredientId - Optional ingredient ID to filter recipes
- * @param categoryId - Optional category ID to filter recipes
- * @returns Promise resolving to an array of Recipe objects
+ * Fetches all of your recipes, each with the menus it is on. The library searches and
+ * filters them in the browser.
  * @throws Error if the API request fails
  */
-export async function fetchRecipes(ingredientId?: number, categoryId?: number): Promise<LibraryRecipe[]> {
-  let path = '/api/recipes/';
-  const params = new URLSearchParams();
-  if (ingredientId) {
-    params.append('ingredient', ingredientId.toString());
-  }
-  if (categoryId) {
-    params.append('category', categoryId.toString());
-  }
-  if (params.toString()) {
-    path += `?${params.toString()}`;
-  }
-
-  return request<LibraryRecipe[]>(path, {
+export async function fetchRecipes(): Promise<LibraryRecipe[]> {
+  return request<LibraryRecipe[]>('/api/recipes/', {
     error: (res) => `Failed to fetch recipes: ${res.status} ${res.statusText}`,
   });
 }

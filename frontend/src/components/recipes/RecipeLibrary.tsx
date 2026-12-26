@@ -13,6 +13,8 @@ export interface LibraryContext {
   phone: boolean;
   /** The query string the list was filtered with, to carry back to it. */
   listSearch: string;
+  /** The list's recipes, once loaded: the open recipe shows its copy while it refreshes. */
+  recipes: LibraryRecipe[] | null;
   /** Take a deleted recipe out of the list and close it. */
   onDeleted: (id: number) => void;
 }
@@ -55,7 +57,7 @@ export default function RecipeLibrary() {
     navigate({ pathname: '/recipes', search });
   }, [navigate, search]);
 
-  const context: LibraryContext = { phone, listSearch: search, onDeleted };
+  const context: LibraryContext = { phone, listSearch: search, recipes, onDeleted };
   const showList = !phone || !id;
   const showDetail = !phone || Boolean(id);
 

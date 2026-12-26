@@ -103,11 +103,6 @@
   width: 156px;
 }
 
-.library-sort .select-button {
-  min-height: 36px;
-  font-size: 0.85rem;
-}
-
 /* ── The list itself ── */
 .library-body {
   flex: 1;
@@ -247,6 +242,8 @@
   min-width: 0;
   min-height: 0;
   overflow-y: auto;
+  /* The open recipe lays itself out by this column's width, not the window's. */
+  container: recipe-detail / inline-size;
 }
 
 .library-nothing {

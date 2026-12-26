@@ -20,14 +20,17 @@ export default function RecipeDetail() {
   const { id } = useParams<{ id: string }>();
   const recipeId = Number(id);
   const navigate = useNavigate();
-  const { phone, listSearch, onDeleted } = useOutletContext<LibraryContext>();
-  const [recipe, setRecipe] = useState<LibraryRecipe | null>(null);
-  const [loading, setLoading] = useState(true);
+  const { phone, listSearch, recipes, onDeleted } = useOutletContext<LibraryContext>();
+  // The list already has this recipe, so show its copy at once and refresh it behind. Opened
+  // straight from its address, before the list has loaded, it waits for its own fetch.
+  const fromList = recipes?.find(r => r.id === recipeId) ?? null;
+  const [recipe, setRecipe] = useState<LibraryRecipe | null>(fromList);
+  const [loading, setLoading] = useState(!fromList);
   const [error, setError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
-  // The route remounts this per recipe id (key in App.tsx), so loading starts true each time.
+  // The route remounts this per recipe id (key in App.tsx), so each recipe starts afresh.
   useEffect(() => {
     let ignore = false;
     fetchRecipe(recipeId)
@@ -86,7 +89,7 @@ export default function RecipeDetail() {
             {menuCount > 0 && <span className="tag tag--warm">On {menuCount} {menuCount === 1 ? 'menu' : 'menus'}</span>}
           </div>
           <div className="recipe-actions">
-            <Button variant="primary" onClick={() => navigate(`/recipes/${recipeId}/edit`)}>Edit recipe</Button>
+            <Button variant="primary" onClick={() => navigate({ pathname: `/recipes/${recipeId}/edit`, search: listSearch })}>Edit recipe</Button>
             {confirmDelete ? (
               <span className="recipe-confirm">
                 <span className="muted">Delete this recipe?</span>

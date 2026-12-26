@@ -20,6 +20,8 @@ interface SelectProps<T extends string> {
   placeholder?: string;
   /** Where the field is invalid, shown in red. */
   invalid?: boolean;
+  /** `sm` for a compact control in a toolbar, such as a sort. */
+  size?: 'md' | 'sm';
   className?: string;
   id?: string;
 }
@@ -30,7 +32,7 @@ interface SelectProps<T extends string> {
  * Escape closes; typing a letter jumps to the next option starting with it.
  */
 export default function Select<T extends string>({
-  label, value, options, onChange, placeholder = 'Choose…', invalid, className = '', id,
+  label, value, options, onChange, placeholder = 'Choose…', invalid, size = 'md', className = '', id,
 }: SelectProps<T>) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
@@ -90,7 +92,7 @@ export default function Select<T extends string>({
   };
 
   return (
-    <div className={['select', open && 'select--open', className].filter(Boolean).join(' ')} ref={root}>
+    <div className={['select', size === 'sm' && 'select--sm', open && 'select--open', className].filter(Boolean).join(' ')} ref={root}>
       <button
         ref={button}
         id={id}

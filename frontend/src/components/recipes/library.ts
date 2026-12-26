@@ -11,6 +11,9 @@ import type { LibraryRecipe, RecipeIngredient } from '../../types/cocktails';
 
 export type SortKey = 'name' | 'newest';
 
+/** Where the list remembers its scroll position for the visit, until you come back to it. */
+export const SCROLL_KEY = 'recipes:list-scroll';
+
 export interface LibraryFilters {
   q: string;
   /** An ingredient category id: recipes using anything in it. */
