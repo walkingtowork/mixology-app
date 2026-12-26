@@ -1,0 +1,200 @@
+.recipe-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 980px;
+  padding: 36px 48px 48px;
+}
+
+.recipe-back {
+  align-self: flex-start;
+  font-size: 0.95rem;
+}
+
+.recipe-error {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+/* ── Hero: the glass on a soft tile, the name, tags and actions ── */
+.recipe-hero {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.recipe-hero-tile {
+  width: 150px;
+  height: 150px;
+  flex-shrink: 0;
+  border-radius: 40px;
+  background: var(--primary-soft);
+  box-shadow: inset 0 -6px 0 var(--primary-soft-shade);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.recipe-initial {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 4rem;
+  color: var(--on-primary-soft);
+}
+
+.recipe-hero-text {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.recipe-title {
+  font-size: 2.5rem;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.recipe-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.recipe-actions,
+.recipe-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.recipe-actions {
+  margin-top: 6px;
+}
+
+/* ── Cards ───────────────────────────────────────────────────── */
+.recipe-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.recipe-grid .section-title {
+  margin-bottom: 12px;
+}
+
+.recipe-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.recipe-side:empty {
+  display: none;
+}
+
+.recipe-ingredients {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.recipe-ingredients li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 11px 0;
+  border-bottom: 2px dotted var(--line-dotted);
+}
+
+.recipe-ingredients li:last-child {
+  border-bottom: none;
+}
+
+.recipe-measure {
+  width: 84px;
+  flex-shrink: 0;
+  text-align: right;
+  color: var(--primary);
+  font-weight: 800;
+}
+
+.recipe-ingredient-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.recipe-notes {
+  white-space: pre-wrap;
+  color: var(--text);
+}
+
+.recipe-menus {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.recipe-source {
+  overflow-wrap: anywhere;
+}
+
+/* A narrower detail column (tablet, small laptop): stack the cards. */
+@media (max-width: 1399px) {
+  .recipe-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 1099px) {
+  .recipe-detail {
+    padding: 28px 28px 40px;
+  }
+
+  .recipe-hero {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+  }
+
+  .recipe-hero-tile {
+    width: 112px;
+    height: 112px;
+    border-radius: 32px;
+  }
+
+  .recipe-title {
+    font-size: 2rem;
+  }
+}
+
+@media (max-width: 767px) { /* PHONE_QUERY */
+  .recipe-detail {
+    padding: 16px 16px 32px;
+    gap: 18px;
+  }
+
+  .recipe-measure {
+    width: 64px;
+  }
+
+  .recipe-hero-tile {
+    width: 88px;
+    height: 88px;
+    border-radius: 26px;
+  }
+
+  .recipe-hero-tile .glass-icon {
+    transform: scale(0.75);
+  }
+
+  .recipe-initial {
+    font-size: 2.75rem;
+  }
+}

@@ -155,6 +155,24 @@ class RecipeSerializer(serializers.ModelSerializer):
         return instance
 
 
+class LibraryRecipeSerializer(RecipeSerializer):
+    """A recipe as its owner sees it in their library: also which of their menus it is on.
+
+    Only RecipeViewSet uses this. The public menu and guest orders embed the plain
+    RecipeSerializer, so a guest never sees the names of the host's other menus.
+    """
+    menus = serializers.SerializerMethodField()
+
+    class Meta(RecipeSerializer.Meta):
+        fields = RecipeSerializer.Meta.fields + ['menus']
+
+    def get_menus(self, obj):
+        # Through the recipe's own menu items (prefetched by RecipeViewSet). A recipe can only
+        # be added to its owner's menus, and the owner check keeps that true here regardless.
+        menus = [item.menu for item in obj.menu_items.all() if item.menu.owner_id == obj.owner_id]
+        return [{'id': m.id, 'name': m.name} for m in sorted(menus, key=lambda m: m.name.lower())]
+
+
 class MenuItemSerializer(serializers.ModelSerializer):
     recipe = RecipeSerializer(read_only=True)
     recipe_id = OwnedPrimaryKeyRelatedField(
