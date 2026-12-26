@@ -95,7 +95,13 @@ like it has two selected items). Both are fixed by step 1: semantic tokens in
 - [ ] **Menus and the public menu** (8)
 - [ ] **Orders and account screens** (5)
 - [ ] **Mobile polish** (5)
-- [ ] **Paste a recipe to import** (5) — built-in reader shared with ingredient entry
+- [x] **Paste a recipe to import** (5) — step 4: `/recipes/import`, read by
+      `recipes/recipeReader.ts` on top of the line reader. Lines with no amount ("Absinthe,
+      to rinse", "Top with soda") go to the notes rather than guessing an amount
+- [ ] **Import from a link** (5) — the "Paste a link" tab, shown as "later". Many recipe
+      sites publish structured recipe data (schema.org `Recipe`); fetching a page needs the
+      backend (the browser can't read other sites), so it's a small proxy endpoint plus
+      mapping that data onto the same reader
 - [ ] **Reorder a recipe's ingredients** (5) — the editor spec has a drag handle, left out
       of step 3 because the backend doesn't store ingredient order (rows come back in
       creation order). Needs a `position` on `RecipeIngredient` (additive migration, see

@@ -4,6 +4,7 @@ import IngredientDetail from './components/IngredientDetail';
 import RecipeDetail from './components/recipes/RecipeDetail';
 import RecipeLibrary from './components/recipes/RecipeLibrary';
 import RecipeEditor from './components/recipes/RecipeEditor';
+import RecipeImport from './components/recipes/RecipeImport';
 import CategoryList from './components/CategoryList';
 import HomePage from './components/HomePage';
 import MenuList from './components/menus/MenuList';
@@ -35,6 +36,7 @@ function SignedInApp() {
           <Route path=":id" element={<RecipeDetailWrapper />} />
         </Route>
         <Route path="/recipes/new" element={<RecipeEditor />} />
+        <Route path="/recipes/import" element={<RecipeImport />} />
         <Route path="/recipes/:id/edit" element={<RecipeEditor />} />
         <Route path="/ingredients" element={<IngredientList />} />
         <Route path="/ingredients/:id" element={<IngredientDetailWrapper />} />

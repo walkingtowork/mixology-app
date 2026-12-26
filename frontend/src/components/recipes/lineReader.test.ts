@@ -85,9 +85,9 @@ describe('resolving a line in the editor', () => {
   it('names the best match, and the arrow keys move through the rest and a new ingredient', () => {
     expect(optionName(resolve('¼ oz chai').chosen!)).toBe('Chai syrup');
     expect(optionName(resolve('¼ oz chai', { choice: 1 }).chosen!)).toBe('Chai-infused bourbon');
-    expect(resolve('¼ oz chai', { choice: 2 }).chosen).toEqual({ kind: 'new', name: 'chai' });
+    expect(resolve('¼ oz chai', { choice: 2 }).chosen).toEqual({ kind: 'new', name: 'Chai' });
     expect(optionName(resolve('¼ oz chai', { choice: 3 }).chosen!)).toBe('Chai syrup');   // wraps round
-    expect(optionName(resolve('¼ oz chai', { choice: -1 }).chosen!)).toBe('chai');
+    expect(optionName(resolve('¼ oz chai', { choice: -1 }).chosen!)).toBe('Chai');
   });
 
   it("doesn't offer a new ingredient by a name the bar already has", () => {
@@ -95,7 +95,7 @@ describe('resolving a line in the editor', () => {
   });
 
   it('offers a new ingredient when nothing matches', () => {
-    expect(resolve('1 oz yuzu juice').chosen).toEqual({ kind: 'new', name: 'yuzu juice' });
+    expect(resolve('1 oz yuzu juice').chosen).toEqual({ kind: 'new', name: 'Yuzu juice' });   // capitalised like the bar
     expect(resolve('1 oz yuzu juice').error).toBeNull();
   });
 

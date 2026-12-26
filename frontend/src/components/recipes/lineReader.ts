@@ -135,6 +135,12 @@ export function matchIngredients(written: string, ingredients: Ingredient[], exc
     .map(x => x.i);
 }
 
+/**
+ * Whether what was written names this ingredient outright, give or take case, accents and
+ * words like "fresh": "fresh lime juice" is Lime juice. Anything looser is only a close match.
+ */
+export const namesIngredient = (written: string, ingredient: Ingredient) => score(written, ingredient) >= 95;
+
 /** The ingredient written exactly (ignoring case and accents), if the bar has one. */
 export const exactIngredient = (written: string, ingredients: Ingredient[]) =>
   ingredients.find(i => fold(i.name) === fold(written.trim())) ?? null;
@@ -170,7 +176,8 @@ export function resolveLine(line: LineInput, ingredients: Ingredient[], usedElse
   const exact = exactIngredient(name, ingredients);
   const options: LineOption[] = matchIngredients(name, ingredients, usedElsewhere)
     .map(ingredient => ({ kind: 'ingredient' as const, ingredient }));
-  if (name && !exact) options.push({ kind: 'new', name });
+  // A new ingredient takes a capital like the rest of the bar ("Lemon juice"); the rest is as written.
+  if (name && !exact) options.push({ kind: 'new', name: name.charAt(0).toUpperCase() + name.slice(1) });
 
   const pinned = line.pinnedId ? ingredients.find(i => i.id === line.pinnedId) : undefined;
   const keepPin = pinned && fold(pinned.name) === fold(name) && !usedElsewhere.has(pinned.id);

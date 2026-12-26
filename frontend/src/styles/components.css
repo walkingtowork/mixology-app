@@ -69,3 +69,24 @@
 .muted {
   color: var(--text-muted);
 }
+
+/* Forms and pages outside the old .form-field component. */
+.back-link {
+  font-size: 0.9rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field-error,
+.form-error {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.field-error {
+  font-size: 0.85rem;
+}

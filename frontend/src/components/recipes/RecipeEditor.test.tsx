@@ -73,8 +73,8 @@ describe('typing ingredient lines', () => {
     expect(screen.getByRole('button', { name: 'Edit 1 oz Lime cordial' })).toBeInTheDocument();
 
     await user.type(await nextLine(), '1 oz gi');
-    await user.click(screen.getByRole('button', { name: '+ new "gi"' }));
-    expect(screen.getByText('Reads as').parentElement).toHaveTextContent('New ingredient: gi ↵');
+    await user.click(screen.getByRole('button', { name: '+ new "Gi"' }));
+    expect(screen.getByText('Reads as').parentElement).toHaveTextContent('New ingredient: Gi ↵');
   });
 
   it('says what a line is missing, and keeps it to fix', async () => {
@@ -160,7 +160,7 @@ describe('saving', () => {
     await user.type(await nextLine(), '1 oz Yuzu juice{Enter}');
     await user.click(screen.getByRole('button', { name: /Save recipe/ }));
 
-    expect(api.createIngredient).toHaveBeenCalledWith('Yuzu juice');
+    expect(api.createIngredient).toHaveBeenCalledWith('Yuzu juice', {});
     expect(api.createRecipe).toHaveBeenCalledWith(expect.objectContaining({
       name: 'Yuzu Sour',
       ingredients: [expect.objectContaining({ ingredient: expect.objectContaining({ id: 20 }), amount: 1, unit: 'oz' })],
@@ -187,7 +187,7 @@ describe('saving', () => {
     await user.type(await screen.findByLabelText('Name'), 'Yuzu Sour');
     await user.type(await nextLine(), '1 oz yuzu{Enter}½ oz Yuzu{Enter}');
     await user.click(screen.getByRole('button', { name: /Save recipe/ }));
-    expect(screen.getByRole('alert')).toHaveTextContent('yuzu is listed twice. Combine it into one line.');
+    expect(screen.getByRole('alert')).toHaveTextContent('Yuzu is listed twice. Combine it into one line.');
     expect(api.createIngredient).not.toHaveBeenCalled();
   });
 

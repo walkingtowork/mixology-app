@@ -1,29 +1,19 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent, KeyboardEvent, ReactNode } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { createIngredient, createRecipe, fetchIngredients, fetchRecipe, updateRecipe } from '../../services/cocktailsApi';
-import type { GlassType, Ingredient, Recipe } from '../../types/cocktails';
+import { fetchIngredients, fetchRecipe } from '../../services/cocktailsApi';
+import type { Ingredient } from '../../types/cocktails';
 import Button from '../ui/Button';
 import GlassPicker from '../ui/GlassPicker';
 import LoadingSpinner from '../ui/LoadingSpinner';
 import IngredientLines from './IngredientLines';
 import { fold, formatAmount } from './library';
-import { newLine, optionName, resolveLines, writeLine, type Line } from './lineReader';
+import { newLine, resolveLines, writeLine, type Line } from './lineReader';
+import { EMPTY_FIELDS, IMPORT_TEXT_KEY, repeatedIngredient, repeatedMessage, saveRecipe, type ReadyLine, type RecipeDraft, type RecipeFields } from './recipeDraft';
 import './RecipeEditor.css';
 
-interface Fields {
-  name: string;
-  garnish: string;
-  glass: GlassType | '';
-  description: string;
-  notes: string;
-  sourceUrl: string;
-}
-
-const EMPTY: Fields = { name: '', garnish: '', glass: '', description: '', notes: '', sourceUrl: '' };
-
 /** A snapshot of everything editable, to tell whether anything has changed. */
-const snapshot = (f: Fields, lines: Line[]) =>
+const snapshot = (f: RecipeFields, lines: Line[]) =>
   JSON.stringify([f, lines.filter(l => l.text.trim()).map(l => [l.text, l.pinnedId])]);
 
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
@@ -31,10 +21,10 @@ const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigat
 /** A labelled field, styled with the shared .form-label and .form-input classes. */
 function Field({ label, htmlFor, error, children }: { label: string; htmlFor: string; error?: string | null; children: ReactNode }) {
   return (
-    <div className="editor-field">
+    <div className="field">
       <label className="form-label" htmlFor={htmlFor}>{label}</label>
       {children}
-      {error && <span className="editor-field-error">{error}</span>}
+      {error && <span className="field-error">{error}</span>}
     </div>
   );
 }
@@ -47,10 +37,14 @@ export default function RecipeEditor() {
   const { id } = useParams<{ id?: string }>();
   const recipeId = id ? Number(id) : null;
   const navigate = useNavigate();
-  const { search } = useLocation();
+  const location = useLocation();
+  const { search } = location;
+  // A recipe read from a paste ("Edit before saving" on the import page), for a new recipe only.
+  // Read once: the address keeps it, so a reload reopens the same draft.
+  const [draft] = useState(() => (recipeId ? undefined : (location.state as { draft?: RecipeDraft } | null)?.draft));
 
   const [ingredients, setIngredients] = useState<Ingredient[]>([]);
-  const [fields, setFields] = useState<Fields>(EMPTY);
+  const [fields, setFields] = useState<RecipeFields>(EMPTY_FIELDS);
   const [lines, setLines] = useState<Line[]>(() => [newLine()]);
   const [original, setOriginal] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -66,14 +60,24 @@ export default function RecipeEditor() {
       .then(([bar, recipe]) => {
         if (ignore) return;
         setIngredients(bar);
-        const f: Fields = recipe ? {
+        if (draft) {
+          const l = [...draft.lines.map(d => newLine(d.text, d.pinnedId)), newLine()];
+          setFields(draft.fields);
+          setLines(l);
+          // Lines the import couldn't read in full show what's wrong straight away.
+          setShown(new Set(l.filter(x => x.text.trim()).map(x => x.key)));
+          // Compared with an empty recipe: nothing from the paste is saved yet.
+          setOriginal(snapshot(EMPTY_FIELDS, []));
+          return;
+        }
+        const f: RecipeFields = recipe ? {
           name: recipe.name,
           garnish: recipe.garnish ?? '',
           glass: recipe.glass ?? '',
           description: recipe.description ?? '',
           notes: recipe.notes ?? '',
           sourceUrl: recipe.source_url ?? '',
-        } : EMPTY;
+        } : EMPTY_FIELDS;
         const l = [
           ...(recipe?.ingredients ?? []).map(ri =>
             newLine(writeLine(Number(ri.amount), ri.unit, ri.ingredient.name, formatAmount), ri.ingredient.id)),
@@ -85,7 +89,7 @@ export default function RecipeEditor() {
       })
       .catch(err => { if (!ignore) setLoadError(err instanceof Error ? err.message : 'Failed to load'); });
     return () => { ignore = true; };
-  }, [recipeId]);
+  }, [recipeId, draft]);
 
   const dirty = original !== null && snapshot(fields, lines) !== original;
 
@@ -97,7 +101,7 @@ export default function RecipeEditor() {
     return () => window.removeEventListener('beforeunload', warn);
   }, [dirty]);
 
-  const set = <K extends keyof Fields>(key: K, value: Fields[K]) => setFields(f => ({ ...f, [key]: value }));
+  const set = <K extends keyof RecipeFields>(key: K, value: RecipeFields[K]) => setFields(f => ({ ...f, [key]: value }));
 
   /** Back to the recipe (or the list), with the library's filters and scroll. */
   const leave = (to: number | null) =>
@@ -114,11 +118,9 @@ export default function RecipeEditor() {
     setShown(new Set(typed.map(l => l.key)));
     const firstBad = typedResolved.findIndex(r => r.error);
     // Two lines naming the same ingredient, or the same new one (it can only be created once).
-    const names = typedResolved.map(r => (r.chosen ? fold(optionName(r.chosen)) : ''));
-    const repeat = names.find((n, i) => n && names.indexOf(n) !== i);
-    const twiceAt = repeat ? names.indexOf(repeat) : -1;   // named as first written
-    if (twiceAt >= 0) setLinesError(`${optionName(typedResolved[twiceAt].chosen!)} is listed twice. Combine it into one line.`);
-    if (!fields.name.trim() || !typed.length || firstBad >= 0 || twiceAt >= 0) {
+    const twice = repeatedIngredient(typedResolved);
+    if (twice) setLinesError(repeatedMessage(twice));
+    if (!fields.name.trim() || !typed.length || firstBad >= 0 || twice) {
       if (!fields.name.trim()) document.getElementById('recipe-name')?.focus();
       return;
     }
@@ -126,34 +128,16 @@ export default function RecipeEditor() {
     setSaving(true);
     setSubmitError(null);
     try {
-      // New ingredients first. Each one created is pinned to its line straight away, so a
-      // failure later doesn't create it twice on the next try.
-      let bar = ingredients;
-      const rows: { ingredient: Ingredient; amount: number; unit: NonNullable<typeof typedResolved[number]['unit']> }[] = [];
-      for (const [i, r] of typedResolved.entries()) {
-        let ingredient: Ingredient;
-        if (r.chosen!.kind === 'new') {
-          ingredient = await createIngredient(r.chosen!.name);
-          bar = [...bar, ingredient].sort((a, b) => a.name.localeCompare(b.name));
+      const saved = await saveRecipe(recipeId, fields, typedResolved as ReadyLine[], {
+        newIngredient: name => draft?.newIngredients[fold(name)] ?? {},
+        // Pinned to its line at once, so saving again after a failure doesn't create it twice.
+        onCreated: (i, ingredient) => {
           const key = typed[i].key;
-          setIngredients(bar);
+          setIngredients(bar => [...bar, ingredient].sort((a, b) => a.name.localeCompare(b.name)));
           setLines(cur => cur.map(l => (l.key === key ? { ...l, pinnedId: ingredient.id } : l)));
-        } else {
-          ingredient = r.chosen!.ingredient;
-        }
-        rows.push({ ingredient, amount: r.amount!, unit: r.unit! });
-      }
-
-      const recipe: Omit<Recipe, 'id'> = {
-        name: fields.name.trim(),
-        garnish: fields.garnish.trim() || null,
-        glass: fields.glass || null,
-        description: fields.description.trim() || null,
-        notes: fields.notes.trim() || null,
-        source_url: fields.sourceUrl.trim() || null,
-        ingredients: rows.map(row => ({ id: 0, ...row })),
-      };
-      const saved = recipeId ? await updateRecipe(recipeId, recipe) : await createRecipe(recipe);
+        },
+      });
+      if (draft) sessionStorage.removeItem(IMPORT_TEXT_KEY);   // the paste is a recipe now
       setOriginal(null);   // nothing unsaved now: no leave warning on the way out
       leave(saved.id);
     } catch (err) {
@@ -171,7 +155,7 @@ export default function RecipeEditor() {
   if (loadError) {
     return (
       <div className="page page--narrow">
-        <p role="alert" className="editor-error">{loadError}</p>
+        <p role="alert" className="form-error">{loadError}</p>
         <Link to={{ pathname: '/recipes', search }}>← Recipes</Link>
       </div>
     );
@@ -182,10 +166,19 @@ export default function RecipeEditor() {
     <form className="page editor" onSubmit={onSubmit} onKeyDown={onKeyDown} noValidate>
       <header className="editor-head">
         <div className="editor-head-text">
-          <Link to={{ pathname: recipeId ? `/recipes/${recipeId}` : '/recipes', search }} state={{ backToList: true }} className="editor-back">
-            ‹ {recipeId ? 'Back to the recipe' : 'Recipes'}
-          </Link>
+          {draft ? (
+            <Link to={{ pathname: '/recipes/import', search }} className="back-link">‹ Back to what you pasted</Link>
+          ) : (
+            <Link to={{ pathname: recipeId ? `/recipes/${recipeId}` : '/recipes', search }} state={{ backToList: true }} className="back-link">
+              ‹ {recipeId ? 'Back to the recipe' : 'Recipes'}
+            </Link>
+          )}
           <h1 className="page-title">{recipeId ? 'Edit recipe' : 'New recipe'}</h1>
+          {!recipeId && !draft && (
+            <p className="muted">
+              Found one online? <Link to={{ pathname: '/recipes/import', search }}>Paste it in</Link> instead of typing it.
+            </p>
+          )}
         </div>
         <div className="editor-actions">
           <Button type="button" variant="secondary" onClick={() => leave(recipeId)}>Cancel</Button>
@@ -196,7 +189,7 @@ export default function RecipeEditor() {
         </div>
       </header>
 
-      {submitError && <p role="alert" className="editor-error">{submitError}</p>}
+      {submitError && <p role="alert" className="form-error">{submitError}</p>}
 
       <section className="card editor-basics" aria-label="Name and glass">
         <div className="editor-basics-fields">
@@ -235,7 +228,7 @@ export default function RecipeEditor() {
             shown={shown}
             onShownChange={setShown}
           />
-          {linesError && <p role="alert" className="editor-error">{linesError}</p>}
+          {linesError && <p role="alert" className="form-error">{linesError}</p>}
         </section>
 
         <section className="card editor-more" aria-label="Notes and source">
