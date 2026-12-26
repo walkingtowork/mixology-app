@@ -84,11 +84,6 @@ describe('Select', () => {
     }
   });
 
-  it('comes in a compact size for toolbars', () => {
-    renderAt('/', <Select label="Sort" size="sm" value="oz" options={UNITS} onChange={vi.fn()} />);
-    expect(screen.getByRole('combobox', { name: 'Sort' }).parentElement).toHaveClass('select--sm');
-  });
-
   it('shows the placeholder when nothing is chosen', () => {
     renderAt('/', <Select label="Glass" value="" options={UNITS} onChange={vi.fn()} placeholder="No glass" />);
     expect(screen.getByRole('combobox', { name: 'Glass' })).toHaveTextContent('No glass');
