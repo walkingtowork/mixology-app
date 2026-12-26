@@ -100,11 +100,13 @@ Orders count is a separate `--danger` circle. They no longer share a colour pair
   "+ Add 'x' as a new ingredient". Fully keyboard operable (arrows, Enter, Esc) with
   `role="combobox"`/`listbox`/`option`.
 - **Ingredient line (measure first):** a read-only row shows amount (green, 800), unit
-  (muted), ingredient (700), and an "in bar" or "low" chip, with a drag handle. The line
-  being edited is a text field. Under it, chips show what was read (`¼` `oz`
-  `Chai syrup ↵`), plus the next-best match on ↓.
-- **Glass picker:** a radio group of glass tiles (picture + label). Selected is green with a
-  lip.
+  (muted), ingredient (700), and an "in bar" or "low" chip. (No drag handle yet: the
+  backend doesn't store ingredient order.) The line being edited is a text field. Under it,
+  chips show what was read (`¼` `oz` `Chai syrup ↵`), plus the other matches, chosen with
+  ↑↓ or a click. A name the bar doesn't have becomes a new ingredient, created on save.
+  Built in step 3: `recipes/IngredientLines.tsx`, reading with `recipes/lineReader.ts`.
+- **Glass picker:** a radio group of glass tiles (picture + label), with a "None" tile.
+  Selected is green with a lip. `ui/GlassPicker.tsx`.
 - **Chip:** filter chips (pill, 34px; selected = dark `--text` fill with cream text) and
   status chips (soft fill + matching dark text, 12px/800).
 - **Card:** `--surface`, radius 28, 4px lip.

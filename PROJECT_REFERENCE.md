@@ -206,7 +206,7 @@ RecipeIngredient
 - `HelloWorld.tsx` - Displays message from backend
 - `RecipeList.tsx` - Lists all recipes with ingredient and category filtering
 - `RecipeDetail.tsx` - Shows recipe details with ingredients
-- `RecipeForm.tsx` - Create/edit recipe form (with autocomplete disabled)
+- `recipes/RecipeEditor.tsx` - Create/edit a recipe; ingredients typed as lines (`IngredientLines.tsx`, read by `lineReader.ts`)
 - `IngredientList.tsx` - Lists all ingredients grouped by category
 - `CategoryList.tsx` - Lists and manages ingredient categories
 - `CategoryForm.tsx` - Create/edit category form with auto-create generic ingredient option

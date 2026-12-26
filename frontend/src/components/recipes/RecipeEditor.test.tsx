@@ -1,0 +1,236 @@
+import { screen, within } from '@testing-library/react';
+import { Route, Routes, useLocation } from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import * as api from '../../services/cocktailsApi';
+import { renderAt } from '../../test/render';
+import type { Ingredient, LibraryRecipe } from '../../types/cocktails';
+import RecipeEditor from './RecipeEditor';
+
+vi.mock('../../services/cocktailsApi');
+
+const ing = (id: number, name: string, stock_level = 75) => ({ id, name, category: null, is_generic: false, stock_level }) as Ingredient;
+const gin = ing(1, 'Gin');
+const vermouth = ing(2, 'Dry vermouth', 25);
+const lime = ing(3, 'Lime juice');
+const limeCordial = ing(4, 'Lime cordial');
+const BAR = [gin, vermouth, lime, limeCordial];
+
+const martini = {
+  id: 5, name: 'Martini', description: '', notes: 'Stir.', garnish: 'Lemon twist', glass: 'martini', source_url: null,
+  menus: [],
+  ingredients: [
+    { id: 10, ingredient: gin, amount: 2, unit: 'oz' },
+    { id: 11, ingredient: vermouth, amount: 0.5, unit: 'oz' },
+  ],
+} as unknown as LibraryRecipe;
+
+/** Where the editor went when it finished, and with what. */
+function Landed() {
+  const { pathname, search, state } = useLocation();
+  return <p>Landed on {pathname}{search} {JSON.stringify(state)}</p>;
+}
+
+const editor = (
+  <Routes>
+    <Route path="/recipes/new" element={<RecipeEditor />} />
+    <Route path="/recipes/:id/edit" element={<RecipeEditor />} />
+    <Route path="/recipes/:id" element={<Landed />} />
+    <Route path="/recipes" element={<Landed />} />
+  </Routes>
+);
+
+const nextLine = () => screen.findByRole('textbox', { name: 'Next ingredient' });
+
+beforeEach(() => {
+  vi.mocked(api.fetchIngredients).mockResolvedValue(BAR);
+  vi.mocked(api.fetchRecipe).mockResolvedValue(martini);
+  vi.mocked(api.createRecipe).mockResolvedValue({ ...martini, id: 9 });
+  vi.mocked(api.updateRecipe).mockResolvedValue(martini);
+});
+
+describe('typing ingredient lines', () => {
+  it('reads a line as you type, and Enter turns it into a row and starts the next', async () => {
+    const { user } = renderAt('/recipes/new', editor);
+    await user.type(await nextLine(), '¾ oz lime');
+    expect(screen.getByText('Reads as').parentElement).toHaveTextContent('Reads as¾ozLime juice ↵orLime cordial');
+    await user.keyboard('{Enter}');
+
+    expect(screen.getByRole('button', { name: 'Edit ¾ oz Lime juice' })).toHaveTextContent('¾ozLime juicein bar');
+    expect(await nextLine()).toHaveFocus();
+  });
+
+  it('keeps every keystroke when typing straight on after Enter', async () => {
+    const { user } = renderAt('/recipes/new', editor);
+    await user.type(await nextLine(), '2 oz gin{Enter}¾ oz lime juice{Enter}½ oz dry');
+    expect(screen.getByRole('button', { name: 'Edit 2 oz Gin' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Edit ¾ oz Lime juice' })).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Ingredient line' })).toHaveValue('½ oz dry');
+  });
+
+  it('chooses another match with the arrow keys, or by clicking it', async () => {
+    const { user } = renderAt('/recipes/new', editor);
+    await user.type(await nextLine(), '1 oz lime{ArrowDown}{Enter}');
+    expect(screen.getByRole('button', { name: 'Edit 1 oz Lime cordial' })).toBeInTheDocument();
+
+    await user.type(await nextLine(), '1 oz gi');
+    await user.click(screen.getByRole('button', { name: '+ new "gi"' }));
+    expect(screen.getByText('Reads as').parentElement).toHaveTextContent('New ingredient: gi ↵');
+  });
+
+  it('says what a line is missing, and keeps it to fix', async () => {
+    const { user } = renderAt('/recipes/new', editor);
+    await user.type(await screen.findByRole('textbox', { name: 'Next ingredient' }), '2 gin{Enter}');
+    expect(screen.getByRole('alert')).toHaveTextContent('Add a unit after the amount');
+    expect(screen.getByRole('textbox', { name: 'Ingredient line' })).toHaveValue('2 gin');
+  });
+
+  it('refuses an ingredient the recipe already has', async () => {
+    const { user } = renderAt('/recipes/5/edit', editor);
+    await user.type(await nextLine(), '1 oz gin{Enter}');
+    expect(screen.getByRole('alert')).toHaveTextContent('Gin is already in this recipe.');
+  });
+
+  it('edits a row in place, and Escape puts it back', async () => {
+    const { user } = renderAt('/recipes/5/edit', editor);
+    await user.click(await screen.findByRole('button', { name: 'Edit 2 oz Gin' }));
+    const line = screen.getByRole('textbox', { name: 'Ingredient line' });
+    await user.clear(line);
+    await user.type(line, '3 oz gin{Escape}');
+    expect(screen.getByRole('button', { name: 'Edit 2 oz Gin' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Edit 2 oz Gin' }));
+    await user.clear(screen.getByRole('textbox', { name: 'Ingredient line' }));
+    await user.type(screen.getByRole('textbox', { name: 'Ingredient line' }), '2½ oz gin{Enter}');
+    expect(screen.getByRole('button', { name: 'Edit 2½ oz Gin' })).toBeInTheDocument();
+  });
+
+  it('removes a row', async () => {
+    const { user } = renderAt('/recipes/5/edit', editor);
+    await user.click(await screen.findByRole('button', { name: 'Remove Dry vermouth' }));
+    expect(screen.queryByRole('button', { name: /Dry vermouth/ })).not.toBeInTheDocument();
+  });
+});
+
+describe('loading', () => {
+  it("says so when the recipe can't be loaded, with a way back", async () => {
+    vi.mocked(api.fetchRecipe).mockRejectedValue(new Error('Recipe not found'));
+    renderAt('/recipes/99/edit?q=gin', editor);
+    expect(await screen.findByRole('alert')).toHaveTextContent('Recipe not found');
+    expect(screen.getByRole('link', { name: '← Recipes' })).toHaveAttribute('href', '/recipes?q=gin');
+  });
+});
+
+describe('the glass picker', () => {
+  it('is a radio group the arrow keys move through', async () => {
+    const { user } = renderAt('/recipes/5/edit', editor);
+    const group = await screen.findByRole('radiogroup', { name: 'Glass' });
+    const martiniTile = within(group).getByRole('radio', { name: 'Martini' });
+    expect(martiniTile).toHaveAttribute('aria-checked', 'true');
+    martiniTile.focus();
+    await user.keyboard('{ArrowRight}');
+    expect(within(group).getByRole('radio', { name: 'Coupe' })).toHaveAttribute('aria-checked', 'true');
+    expect(within(group).getByRole('radio', { name: 'Coupe' })).toHaveFocus();
+    await user.keyboard('{Home}');
+    expect(within(group).getByRole('radio', { name: 'None' })).toHaveAttribute('aria-checked', 'true');
+  });
+});
+
+describe('saving', () => {
+  it('saves every field and returns to the recipe with the list it came from', async () => {
+    const { user } = renderAt('/recipes/5/edit?q=gin', editor);
+    await user.click(await screen.findByRole('radio', { name: 'Coupe' }));
+    await user.type(screen.getByLabelText('Source'), 'https://example.com/martini');
+    await user.click(screen.getByRole('button', { name: /Save recipe/ }));
+
+    expect(api.updateRecipe).toHaveBeenCalledWith(5, expect.objectContaining({
+      name: 'Martini', garnish: 'Lemon twist', glass: 'coupe', notes: 'Stir.',
+      source_url: 'https://example.com/martini',
+      ingredients: [
+        expect.objectContaining({ ingredient: gin, amount: 2, unit: 'oz' }),
+        expect.objectContaining({ ingredient: vermouth, amount: 0.5, unit: 'oz' }),
+      ],
+    }));
+    expect(await screen.findByText('Landed on /recipes/5?q=gin {"backToList":true}')).toBeInTheDocument();
+  });
+
+  it('creates a new ingredient typed on a line, then the recipe with it', async () => {
+    vi.mocked(api.createIngredient).mockResolvedValue(ing(20, 'Yuzu juice'));
+    const { user } = renderAt('/recipes/new', editor);
+    await user.type(await screen.findByLabelText('Name'), 'Yuzu Sour');
+    await user.type(await nextLine(), '1 oz Yuzu juice{Enter}');
+    await user.click(screen.getByRole('button', { name: /Save recipe/ }));
+
+    expect(api.createIngredient).toHaveBeenCalledWith('Yuzu juice');
+    expect(api.createRecipe).toHaveBeenCalledWith(expect.objectContaining({
+      name: 'Yuzu Sour',
+      ingredients: [expect.objectContaining({ ingredient: expect.objectContaining({ id: 20 }), amount: 1, unit: 'oz' })],
+    }));
+    expect(await screen.findByText(/Landed on \/recipes\/9/)).toBeInTheDocument();
+  });
+
+  it("doesn't create the new ingredient twice when the recipe fails and is saved again", async () => {
+    vi.mocked(api.createIngredient).mockResolvedValue(ing(20, 'Yuzu juice'));
+    vi.mocked(api.createRecipe).mockRejectedValueOnce(new Error('Failed to create recipe: 500'));
+    const { user } = renderAt('/recipes/new', editor);
+    await user.type(await screen.findByLabelText('Name'), 'Yuzu Sour');
+    await user.type(await nextLine(), '1 oz Yuzu juice{Enter}');
+    await user.click(screen.getByRole('button', { name: /Save recipe/ }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Failed to create recipe: 500');
+
+    await user.click(screen.getByRole('button', { name: /Save recipe/ }));
+    expect(await screen.findByText(/Landed on \/recipes\/9/)).toBeInTheDocument();
+    expect(api.createIngredient).toHaveBeenCalledTimes(1);
+  });
+
+  it('refuses the same new ingredient on two lines, before creating anything', async () => {
+    const { user } = renderAt('/recipes/new', editor);
+    await user.type(await screen.findByLabelText('Name'), 'Yuzu Sour');
+    await user.type(await nextLine(), '1 oz yuzu{Enter}½ oz Yuzu{Enter}');
+    await user.click(screen.getByRole('button', { name: /Save recipe/ }));
+    expect(screen.getByRole('alert')).toHaveTextContent('yuzu is listed twice. Combine it into one line.');
+    expect(api.createIngredient).not.toHaveBeenCalled();
+  });
+
+  it('saves once when ⌘↵ is pressed again while saving', async () => {
+    let finish!: (r: LibraryRecipe) => void;
+    vi.mocked(api.updateRecipe).mockReturnValue(new Promise(r => { finish = r; }));
+    const { user } = renderAt('/recipes/5/edit', editor);
+    await user.click(await screen.findByLabelText('Garnish'));
+    await user.keyboard('{Meta>}{Enter}{/Meta}');
+    await user.keyboard('{Meta>}{Enter}{/Meta}');
+    finish(martini);
+    expect(await screen.findByText(/Landed on \/recipes\/5/)).toBeInTheDocument();
+    expect(api.updateRecipe).toHaveBeenCalledTimes(1);
+  });
+
+  it('needs a name and an ingredient, and says so', async () => {
+    const { user } = renderAt('/recipes/new', editor);
+    await user.click(await screen.findByRole('button', { name: /Save recipe/ }));
+    expect(screen.getByText('Give the recipe a name.')).toBeInTheDocument();
+    expect(screen.getByText('Add at least one ingredient.')).toBeInTheDocument();
+    expect(screen.getByLabelText('Name')).toHaveFocus();
+    expect(api.createRecipe).not.toHaveBeenCalled();
+  });
+
+  it("won't save a line it can't read", async () => {
+    const { user } = renderAt('/recipes/5/edit', editor);
+    await user.type(await nextLine(), 'lime');
+    await user.keyboard('{Control>}{Enter}{/Control}');
+    expect(screen.getByRole('alert')).toHaveTextContent('Start with an amount and unit');
+    expect(api.updateRecipe).not.toHaveBeenCalled();
+  });
+
+  it('saves with ⌘↵ or Ctrl+Enter from anywhere in the form', async () => {
+    const { user } = renderAt('/recipes/5/edit', editor);
+    await user.click(await screen.findByLabelText('Garnish'));
+    await user.keyboard('{Meta>}{Enter}{/Meta}');
+    expect(api.updateRecipe).toHaveBeenCalledTimes(1);
+  });
+
+  it('Cancel returns without saving', async () => {
+    const { user } = renderAt('/recipes/5/edit?can=1', editor);
+    await user.click(await screen.findByRole('button', { name: 'Cancel' }));
+    expect(screen.getByText('Landed on /recipes/5?can=1 {"backToList":true}')).toBeInTheDocument();
+    expect(api.updateRecipe).not.toHaveBeenCalled();
+  });
+});

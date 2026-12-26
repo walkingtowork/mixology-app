@@ -6,7 +6,7 @@ import * as api from '../../services/cocktailsApi';
 import { renderAt } from '../../test/render';
 import { recordScrollIntoView } from '../../test/scrollIntoView';
 import type { IngredientCategory, LibraryRecipe } from '../../types/cocktails';
-import RecipeForm from '../RecipeForm';
+import RecipeEditor from './RecipeEditor';
 import RecipeDetail from './RecipeDetail';
 import RecipeLibrary from './RecipeLibrary';
 import { SCROLL_KEY } from './library';
@@ -39,7 +39,7 @@ const library = (
     <Route path="/recipes" element={<RecipeLibrary />}>
       <Route path=":id" element={<RecipeDetail />} />
     </Route>
-    <Route path="/recipes/:id/edit" element={<RecipeForm />} />
+    <Route path="/recipes/:id/edit" element={<RecipeEditor />} />
   </Routes>
 );
 

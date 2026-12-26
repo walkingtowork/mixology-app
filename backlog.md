@@ -89,11 +89,23 @@ like it has two selected items). Both are fixed by step 1: semantic tokens in
 - [x] **Design tokens and core components** (8) — real primary colour, type, spacing,
       buttons, inputs, cards. Step 1, PR #45 (with the app shell and the SVG glass set)
 - [ ] **Recipes and ingredients** (8) — recipe library done (step 2, PRs #46 and the
-      follow-up fixes); next the editor (step 3), then ingredients and categories (step 5)
+      follow-up fixes); recipe editor done (step 3: measure-first lines, glass picker, the
+      shared line reader in `recipes/lineReader.ts`). No drag-to-reorder: the backend
+      doesn't store ingredient order. Next ingredients and categories (step 5)
 - [ ] **Menus and the public menu** (8)
 - [ ] **Orders and account screens** (5)
 - [ ] **Mobile polish** (5)
 - [ ] **Paste a recipe to import** (5) — built-in reader shared with ingredient entry
+- [ ] **Reorder a recipe's ingredients** (5) — the editor spec has a drag handle, left out
+      of step 3 because the backend doesn't store ingredient order (rows come back in
+      creation order). Needs a `position` on `RecipeIngredient` (additive migration, see
+      `safe-migration`), the serializer to read and write it, then drag (and a keyboard
+      alternative) in `IngredientLines`
+- [ ] **Warn before leaving the editor by an in-app link** (3) — step 3 only warns on
+      closing or reloading the tab (`beforeunload`). Following a nav link or the back link
+      with unsaved changes loses them silently. React Router's `useBlocker` needs a data
+      router, so this means moving `App.tsx` from `BrowserRouter` to `createBrowserRouter`
+      first; then the same guard can cover the menu and category forms
 - [ ] **Full-background menu theming** (3) — palette per decoration set
 - [ ] **Theme switcher** (later) — add B or C as another `[data-theme]`
 
@@ -159,7 +171,7 @@ vision.
 - [ ] **Buy list page** (3) — the model, API and "add to buy list" from `IngredientDetail`
       all exist; there is no page that shows the list
 - [ ] **Standalone "add ingredient" on the Ingredients page** (2) — ingredients can only be
-      created inline from `RecipeForm` today (`RecipeForm.tsx:83`)
+      created from a recipe's ingredient lines today (`RecipeEditor`, at save)
 - [ ] **Starter-ingredient wizard** (8) — a new account starts completely empty, so a
       friend's first load is three empty pages. A guided "stock your bar" wizard on first
       login. Deferred during multi-user planning to keep the ownership model open

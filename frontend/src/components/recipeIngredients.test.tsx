@@ -1,10 +1,8 @@
-import { screen, within } from '@testing-library/react';
-import { Route, Routes } from 'react-router-dom';
+import { screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as api from '../services/cocktailsApi';
 import type { Ingredient, LibraryRecipe } from '../types/cocktails';
 import { renderAt } from '../test/render';
-import RecipeForm from './RecipeForm';
 import EditRecipeDrawer from './menus/EditRecipeDrawer';
 import RecipeDrawer from './menus/RecipeDrawer';
 
@@ -38,39 +36,6 @@ beforeEach(() => {
   vi.mocked(api.fetchIngredients).mockResolvedValue([gin, lemon, vermouth]);
   vi.mocked(api.fetchRecipe).mockResolvedValue(martini);
   vi.mocked(api.fetchRecipes).mockResolvedValue([martini]);
-});
-
-/** The ingredient names a row's dropdown offers, without the "Select ingredient…" prompt. */
-function choices(select: HTMLElement) {
-  return within(select).getAllByRole('option').map(o => o.textContent).slice(1);
-}
-
-describe('the recipe page form', () => {
-  const renderEdit = () => renderAt(
-    '/recipes/5/edit',
-    <Routes><Route path="/recipes/:id/edit" element={<RecipeForm />} /></Routes>,
-  );
-
-  it("leaves each row's dropdown without the ingredients the other rows use", async () => {
-    renderEdit();
-    const first = await screen.findByRole('combobox', { name: 'Ingredient 1' });
-    expect(choices(first)).toEqual(['Gin', 'Lemon Juice']);
-    expect(choices(screen.getByRole('combobox', { name: 'Ingredient 2' }))).toEqual(['Lemon Juice', 'Vermouth']);
-  });
-
-  it('offers a new row only what the recipe does not have yet', async () => {
-    const { user } = renderEdit();
-    await screen.findByRole('combobox', { name: 'Ingredient 1' });
-    await user.click(screen.getByRole('button', { name: '+ Add row' }));
-    expect(choices(screen.getByRole('combobox', { name: 'Ingredient 3' }))).toEqual(['Lemon Juice']);
-  });
-
-  it('gives an ingredient back to the other rows once its row picks something else', async () => {
-    const { user } = renderEdit();
-    const first = await screen.findByRole('combobox', { name: 'Ingredient 1' });
-    await user.selectOptions(first, 'Lemon Juice');
-    expect(choices(screen.getByRole('combobox', { name: 'Ingredient 2' }))).toEqual(['Gin', 'Vermouth']);
-  });
 });
 
 describe("the menu's recipe drawers", () => {
