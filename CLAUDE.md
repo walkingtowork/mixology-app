@@ -57,14 +57,17 @@ Use the `owner-scoping` skill whenever you add or change a model, endpoint, acti
 
 ### Frontend
 - React 19 + TypeScript + Vite; React Router v7 for navigation
-- **No component library or design system** — currently vanilla CSS with inline styles
+- **A redesign is under way** (direction A, "Island cozy"): `design/redesign-spec.md` has the tokens, components, layout and build order. Each step is a PR into the long-lived `redesign` branch, which merges to `main` once at the end. Pages not yet rebuilt still use the old styles
+- **Theme tokens**: `src/styles/theme.css`, under `[data-theme="cozy"]`. Components use only these semantic names, never raw colours, so another theme is one more block. `index.css` maps the old `--color-*` names onto them until every page is rebuilt. Shared classes (`card`, `chip`, `tag`, `page-title`) are in `src/styles/components.css`
+- **Core components** in `src/components/ui/`: `Button`, `Select` (use it instead of a native `<select>`), `GlassIcon` (every glass is SVG; the one list of glasses is `GLASSES` in `types/cocktails.ts`)
+- **App shell** in `src/components/layout/`: a sidebar on desktop, an icon rail on tablets (768–1099px), a top bar and bottom tab bar on phones (`PHONE_QUERY` in `hooks/useMediaQuery.ts`; CSS breakpoints mark themselves with a `PHONE_QUERY` comment). Nav items are in `layout/nav.ts`. Page routes stay in `App.tsx`
 - Single service module: `frontend/src/services/cocktailsApi.ts` — all fetch calls go here, typed against `frontend/src/types/cocktails.ts`
-- Routes: `/` (home), `/recipes`, `/recipes/:id`, `/recipes/new`, `/recipes/:id/edit`, `/ingredients`, `/categories`
-- Navigation and the "+ New Recipe" button live in `App.tsx`, not in page components
+- Routes: `/` (home), `/recipes` and `/recipes/:id` (the library: list and open recipe side by side, list kept mounted), `/recipes/new`, `/recipes/:id/edit`, `/ingredients`, `/ingredients/:id`, `/categories`, `/menus`, `/menus/new`, `/menus/:id`, `/menus/:id/edit`, `/menus/:id/stats`, `/orders`, `/account`; signed out: `/login`, `/invite/:token`, `/forgot-password`, `/reset-password/:uid/:token`; public: `/share/:shareToken`
 
 ### Key Patterns
 - The `RecipeForm` component handles both create and edit via the same route wrapper
-- Inline styles are used throughout `App.tsx` nav; component-level CSS is minimal
+- **Keep the user's place.** The recipe library keeps its filters in the address (`?q=…&cat=…`) and its scroll in `sessionStorage`. Anything that leaves the list and comes back (open, edit, save, cancel) carries the query string and `state: { backToList: true }`
+- A layout that depends on its column's width uses a container query, not a window media query (see `recipes/RecipeDetail.css`)
 - API calls are same-origin by default (`VITE_API_BASE_URL` defaults to empty); set it only to bypass the proxy and call a backend directly
 
 ### Frontend tests

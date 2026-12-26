@@ -4,9 +4,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PHONE_QUERY } from '../../hooks/useMediaQuery';
 import * as api from '../../services/cocktailsApi';
 import { renderAt } from '../../test/render';
+import { recordScrollIntoView } from '../../test/scrollIntoView';
 import type { IngredientCategory, LibraryRecipe } from '../../types/cocktails';
+import RecipeForm from '../RecipeForm';
 import RecipeDetail from './RecipeDetail';
 import RecipeLibrary from './RecipeLibrary';
+import { SCROLL_KEY } from './library';
 
 vi.mock('../../services/cocktailsApi');
 
@@ -36,7 +39,7 @@ const library = (
     <Route path="/recipes" element={<RecipeLibrary />}>
       <Route path=":id" element={<RecipeDetail />} />
     </Route>
-    <Route path="/recipes/:id/edit" element={<p>Editing</p>} />
+    <Route path="/recipes/:id/edit" element={<RecipeForm />} />
   </Routes>
 );
 
@@ -130,8 +133,7 @@ describe('the recipe library', () => {
   });
 
   it('jumps to a letter from the A–Z rail', async () => {
-    const scrolled: string[] = [];
-    Element.prototype.scrollIntoView = function (this: Element) { scrolled.push(this.textContent ?? ''); };
+    const { scrolled, restore } = recordScrollIntoView();
     try {
       const { user } = renderAt('/recipes', library);
       const rail = await screen.findByRole('navigation', { name: 'Jump to letter' });
@@ -139,7 +141,20 @@ describe('the recipe library', () => {
       expect(scrolled).toEqual(['D']);
       expect(within(rail).getByRole('button', { name: 'Jump to D' })).toHaveAttribute('aria-current', 'true');
     } finally {
-      delete (Element.prototype as Partial<Element>).scrollIntoView;
+      restore();
+    }
+  });
+
+  it('moves the A–Z highlight to the first letter shown when a filter removes the current one', async () => {
+    const { restore } = recordScrollIntoView();
+    try {
+      const { user } = renderAt('/recipes', library);
+      const rail = await screen.findByRole('navigation', { name: 'Jump to letter' });
+      await user.click(within(rail).getByRole('button', { name: 'Jump to D' }));
+      await user.click(screen.getByRole('button', { name: 'Gin' }));   // Aviation, Bramble: no D
+      expect(within(rail).getByRole('button', { name: 'Jump to A' })).toHaveAttribute('aria-current', 'true');
+    } finally {
+      restore();
     }
   });
 
@@ -185,10 +200,39 @@ describe('an open recipe', () => {
     expect(within(card).getAllByRole('listitem')[1]).toHaveTextContent('Crème de violetteOut');
   });
 
-  it('goes to the editor', async () => {
-    const { user } = renderAt('/recipes/2', library);
+  it('opens at once from the list, without waiting for its own fetch', async () => {
+    vi.mocked(api.fetchRecipe).mockReturnValue(new Promise(() => {}));   // never answers
+    const { user } = renderAt('/recipes', library);
+    await user.click(await screen.findByRole('link', { name: /Daiquiri/ }));
+    expect(screen.getByRole('heading', { level: 1, name: 'Daiquiri' })).toBeInTheDocument();
+    expect(screen.queryByText('Loading recipe…')).not.toBeInTheDocument();
+  });
+
+  it('returns from the editor to the same filtered list, scrolled where it was', async () => {
+    asPhone();
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    vi.mocked(api.fetchIngredients).mockResolvedValue([]);
+    const { user } = renderAt('/recipes?can=1', library);
+    const row = await screen.findByRole('link', { name: /Daiquiri/ });
+    vi.spyOn(window, 'scrollY', 'get').mockReturnValue(480);   // scrolled down when it's opened
+    await user.click(row);
+    vi.mocked(Object.getOwnPropertyDescriptor(window, 'scrollY')!.get!).mockReturnValue(0);
     await user.click(await screen.findByRole('button', { name: 'Edit recipe' }));
-    expect(screen.getByText('Editing')).toBeInTheDocument();
+    await user.click(await screen.findByRole('button', { name: 'Cancel' }));
+    await user.click(await screen.findByRole('link', { name: '← Recipes' }));
+
+    expect(await screen.findByText('Showing 2 of 3')).toBeInTheDocument();
+    expect(scrollTo).toHaveBeenLastCalledWith(0, 480);
+  });
+
+  it('keeps the recipe open and says so when deleting fails', async () => {
+    vi.mocked(api.deleteRecipe).mockRejectedValue(new Error('Failed to delete recipe: 500'));
+    const { user } = renderAt('/recipes/2', library);
+    await user.click(await screen.findByRole('button', { name: 'Delete' }));
+    await user.click(screen.getByRole('button', { name: 'Yes, delete' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Failed to delete recipe: 500');
+    expect(rowNames()).toEqual(['Aviation', 'Bramble', 'Daiquiri']);
   });
 
   it('once deleted, leaves the list and closes', async () => {
@@ -218,7 +262,7 @@ describe('an open recipe', () => {
   it('on a phone, coming back scrolls the list to where it was', async () => {
     asPhone();
     const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
-    sessionStorage.setItem('recipes:list-scroll', '640');
+    sessionStorage.setItem(SCROLL_KEY, '640');
     const { user } = renderAt('/recipes/2', library);
     await screen.findByRole('heading', { level: 1, name: 'Daiquiri' });
     await user.click(screen.getByRole('link', { name: '← Recipes' }));

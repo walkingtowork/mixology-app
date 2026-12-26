@@ -20,6 +20,11 @@
   cursor: pointer;
 }
 
+.select--sm .select-button {
+  min-height: 36px;
+  font-size: 0.85rem;
+}
+
 .select-button:focus-visible,
 .select--open .select-button {
   outline: none;

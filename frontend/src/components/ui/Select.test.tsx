@@ -2,6 +2,7 @@ import { screen } from '@testing-library/react';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { renderAt } from '../../test/render';
+import { recordScrollIntoView } from '../../test/scrollIntoView';
 import Select from './Select';
 
 type Unit = 'oz' | 'ml' | 'dash';
@@ -72,19 +73,20 @@ describe('Select', () => {
   });
 
   it('scrolls the highlighted option into view as the keys move through a long list', async () => {
-    // jsdom doesn't lay anything out, so it has no scrollIntoView: record the calls instead.
-    const scrolled: string[] = [];
-    Element.prototype.scrollIntoView = function (this: Element) {
-      scrolled.push(this.textContent ?? '');
-    };
+    const { scrolled, restore } = recordScrollIntoView();
     try {
       const { user } = renderAt('/', <Harness />);
       screen.getByRole('combobox', { name: 'Unit' }).focus();
       await user.keyboard('{Enter}{End}');
       expect(scrolled.at(-1)).toBe('dash');
     } finally {
-      delete (Element.prototype as Partial<Element>).scrollIntoView;
+      restore();
     }
+  });
+
+  it('comes in a compact size for toolbars', () => {
+    renderAt('/', <Select label="Sort" size="sm" value="oz" options={UNITS} onChange={vi.fn()} />);
+    expect(screen.getByRole('combobox', { name: 'Sort' }).parentElement).toHaveClass('select--sm');
   });
 
   it('shows the placeholder when nothing is chosen', () => {

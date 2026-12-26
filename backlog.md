@@ -76,15 +76,18 @@ Full visual and UI/UX redesign and implementation. Absorbs the colour system cle
 (`--color-primary` is an alias of `--color-accent`; see `PROJECT_CONTEXT.md`) and the
 Orders nav badge collision (`.nav-orders` and `.nav-link.active` use the identical
 `--color-accent` on `--color-accent-light` pair, `App.css:88` and `:62`, so a nav page looks
-like it has two selected items).
+like it has two selected items). Both are fixed by step 1: semantic tokens in
+`styles/theme.css`, and an Orders count badge distinct from the current-page pill. The old
+`--color-*` aliases go once every page is rebuilt.
 
 - [x] **Design direction** (5) — chose A "Island cozy" on 2026-12-26 over B "Last call" and
       C "Card catalog". Spec, build order and the B/C tokens (for a future theme switcher):
       `design/redesign-spec.md`. Also decided: measure-first ingredient lines, paste-to-import
       with a built-in reader (no paid AI), full-background menu theming
-- [ ] **Design tokens and core components** (8) — real primary colour, type, spacing,
-      buttons, inputs, cards
-- [ ] **Recipes and ingredients** (8)
+- [x] **Design tokens and core components** (8) — real primary colour, type, spacing,
+      buttons, inputs, cards. Step 1, PR #45 (with the app shell and the SVG glass set)
+- [ ] **Recipes and ingredients** (8) — recipe library done (step 2, PRs #46 and the
+      follow-up fixes); next the editor (step 3), then ingredients and categories (step 5)
 - [ ] **Menus and the public menu** (8)
 - [ ] **Orders and account screens** (5)
 - [ ] **Mobile polish** (5)

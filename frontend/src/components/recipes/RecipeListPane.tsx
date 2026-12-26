@@ -6,11 +6,9 @@ import GlassIcon from '../ui/GlassIcon';
 import LoadingSpinner from '../ui/LoadingSpinner';
 import Select from '../ui/Select';
 import {
-  applyFilters, groupByLetter, isFiltered, isOut, letterOf, readFilters, summary, usedCategories, writeFilters,
+  applyFilters, groupByLetter, isFiltered, isOut, letterOf, readFilters, SCROLL_KEY, summary, usedCategories, writeFilters,
   type LibraryFilters, type SortKey,
 } from './library';
-
-const SCROLL_KEY = 'recipes:list-scroll';
 
 const SORTS = [
   { value: 'name' as const, label: 'A–Z' },
@@ -60,6 +58,8 @@ export default function RecipeListPane({ recipes, error, selectedId, phone }: Pr
   const byName = filters.sort === 'name';
   const groups = byName ? groupByLetter(shown) : [{ letter: '', recipes: shown }];
   const categories = recipes ? usedCategories(recipes) : [];
+  // A filter can remove the letter last scrolled to; then the first letter shown is current.
+  const activeLetter = groups.some(g => g.letter === currentLetter) ? currentLetter : groups[0]?.letter;
   const query = writeFilters(filters).toString();
   const search = query ? `?${query}` : '';
 
@@ -129,6 +129,7 @@ export default function RecipeListPane({ recipes, error, selectedId, phone }: Pr
           </span>
           <Select<SortKey>
             label="Sort"
+            size="sm"
             className="library-sort"
             value={filters.sort}
             options={SORTS}
@@ -200,7 +201,7 @@ export default function RecipeListPane({ recipes, error, selectedId, phone }: Pr
                 key={g.letter}
                 type="button"
                 aria-label={`Jump to ${g.letter}`}
-                aria-current={(currentLetter ?? groups[0].letter) === g.letter ? 'true' : undefined}
+                aria-current={activeLetter === g.letter ? 'true' : undefined}
                 onClick={() => jumpTo(g.letter)}
               >
                 {g.letter}

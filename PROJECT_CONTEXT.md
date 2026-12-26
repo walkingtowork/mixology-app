@@ -117,6 +117,12 @@ corner SVG art. Worth considering later; see `backlog.md`.
 
 ## Color system cleanup
 
+**Status: superseded by the redesign** (step 1, PR #45, 2026-12-26). The new palette is a
+set of semantic tokens in `frontend/src/styles/theme.css` (leaf green `--primary`, a red
+`--danger` for the Orders count, and so on), and the Orders badge no longer matches the
+current-page pill. `index.css` still maps the old `--color-*` names onto the new tokens until
+every page is rebuilt. The history below is kept for context.
+
 `--color-primary` and `--color-accent` are both `#B45309` (dark amber) in
 `frontend/src/index.css`. The alias is temporary so existing code using `--color-primary`
 doesn't break.

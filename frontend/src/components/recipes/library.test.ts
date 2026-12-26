@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { LibraryRecipe } from '../../types/cocktails';
 import {
-  applyFilters, canMakeNow, formatAmount, groupByLetter, letterOf, matchesSearch, readFilters, writeFilters,
+  applyFilters, canMakeNow, formatAmount, groupByLetter, letterOf, matchesSearch, readFilters, usedCategories, writeFilters,
 } from './library';
 
 function recipe(id: number, name: string, ingredients: [string, number][] = [], extra: Partial<LibraryRecipe> = {}): LibraryRecipe {
@@ -58,6 +58,19 @@ describe('the recipe library rules', () => {
   it('sorts newest first by when the recipe was added', () => {
     const shown = applyFilters([recipe(1, 'A'), recipe(3, 'C'), recipe(2, 'B')], { ...readFilters(new URLSearchParams()), sort: 'newest' });
     expect(shown.map(r => r.id)).toEqual([3, 2, 1]);
+  });
+
+  it('offers each category the recipes use, once, by name', () => {
+    const withCategory = (r: LibraryRecipe, id: number, name: string) => ({
+      ...r, ingredients: r.ingredients.map(ri => ({ ...ri, ingredient: { ...ri.ingredient, category: { id, name } } })),
+    }) as LibraryRecipe;
+    const recipes = [
+      withCategory(recipe(1, 'A', [['Gin', 75]]), 5, 'Gin'),
+      withCategory(recipe(2, 'B', [['Rum', 75], ['Dark rum', 75]]), 3, 'Rum'),
+      withCategory(recipe(3, 'C', [['Gin', 75]]), 5, 'Gin'),
+      recipe(4, 'D', [['Lime', 75]]),   // no category
+    ];
+    expect(usedCategories(recipes)).toEqual([{ id: 5, name: 'Gin' }, { id: 3, name: 'Rum' }]);
   });
 
   it('keeps filters in the address, leaving the defaults out', () => {
