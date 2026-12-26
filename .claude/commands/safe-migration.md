@@ -115,7 +115,7 @@ Put these checkboxes in the PR description (see the PR handoff format):
   plan has none:
   `/opt/homebrew/opt/libpq/bin/pg_dump "<DATABASE_PUBLIC_URL>" -Fc -f ~/backups/mixology/mixology-$(date +%F).dump`,
   then `/opt/homebrew/opt/libpq/bin/pg_restore -l ~/backups/mixology/mixology-$(date +%F).dump | grep -c "TABLE DATA"`
-  should give about 22. The URL is `DATABASE_PUBLIC_URL` in the Postgres service's Variables tab
+  should give 23 (one per table; it grows when a migration adds a table). The URL is `DATABASE_PUBLIC_URL` in the Postgres service's Variables tab
   (the `*.proxy.rlwy.net` host). In the PR description, give both commands ready to paste
   apart from the URL: a literal `<file>` is a shell parse error in zsh.
 - [ ] **After deploy:** confirm Railway shows the deployment as active (gunicorn booted),
