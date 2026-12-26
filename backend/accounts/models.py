@@ -53,7 +53,7 @@ class User(AbstractUser):
                 violation_error_message='A user with that email address already exists.',
             ),
             models.CheckConstraint(
-                check=~models.Q(email=''),
+                condition=~models.Q(email=''),
                 name='accounts_user_email_not_blank',
                 violation_error_message='An email address is required.',
             ),

@@ -306,7 +306,7 @@ This Hello World setup provides a foundation for building more complex features.
 
 ## Technologies Used
 
-- **Backend**: Django 4.2, Django REST Framework, django-cors-headers
+- **Backend**: Django 5.2 LTS, Django REST Framework, django-cors-headers
 - **Frontend**: React 18, TypeScript, Vite
 - **Language**: Python 3.12+, JavaScript/TypeScript
 

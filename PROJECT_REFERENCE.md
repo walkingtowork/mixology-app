@@ -26,7 +26,7 @@ mixology-app/
 ## Technology Stack
 
 ### Backend
-- **Django 4.2.26** - Web framework
+- **Django 5.2 LTS** - Web framework
 - **Django REST Framework** - API framework
 - **django-cors-headers** - CORS handling
 - **python-dotenv** - Environment variable management

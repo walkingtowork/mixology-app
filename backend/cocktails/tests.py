@@ -1928,6 +1928,17 @@ class OwnerAdminTests(TestCase):
         self.assertEqual(generic.owner, self.owner)
         self.assertTrue(generic.is_generic)
 
+    def test_recipe_source_typed_without_a_scheme_is_saved_as_https(self):
+        response = self.client.post('/admin/cocktails/recipe/add/', {
+            'owner': self.owner.id, 'name': 'Gimlet', 'notes': '', 'garnish': '',
+            'source_url': 'punchdrink.com/recipes/gimlet',
+            'recipe_ingredients-TOTAL_FORMS': '0', 'recipe_ingredients-INITIAL_FORMS': '0',
+        })
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(
+            Recipe.objects.get(name='Gimlet').source_url, 'https://punchdrink.com/recipes/gimlet',
+        )
+
 
 class AnonymousAccessTests(APITestCase):
     """What an unauthenticated caller can and cannot do.

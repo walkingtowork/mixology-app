@@ -32,6 +32,6 @@ class Migration(migrations.Migration):
         ),
         migrations.AddConstraint(
             model_name='user',
-            constraint=models.CheckConstraint(check=models.Q(('email', ''), _negated=True), name='accounts_user_email_not_blank', violation_error_message='An email address is required.'),
+            constraint=models.CheckConstraint(condition=models.Q(('email', ''), _negated=True), name='accounts_user_email_not_blank', violation_error_message='An email address is required.'),
         ),
     ]
