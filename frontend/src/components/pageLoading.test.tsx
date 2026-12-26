@@ -1,18 +1,17 @@
 // How list and detail pages load, reload and recover. These pages fetch inside an effect
 // that ignores a response once it is out of date, and they reload by asking the effect to
 // run again rather than by fetching from a click handler.
-import { act, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import { Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as api from '../services/cocktailsApi';
 import App from '../App';
 import { negroni, user as host } from '../test/fixtures';
 import { renderAt } from '../test/render';
-import type { Ingredient, IngredientCategory, MenuStats as MenuStatsData, Recipe } from '../types/cocktails';
+import type { IngredientCategory, MenuStats as MenuStatsData } from '../types/cocktails';
 import CategoryList from './CategoryList';
 import MenuStats from './menus/MenuStats';
 import OrdersPage from './orders/OrdersPage';
-import RecipeList from './RecipeList';
 
 vi.mock('../services/cocktailsApi');
 
@@ -24,11 +23,6 @@ function deferred<T>() {
 }
 
 const gin = { id: 1, name: 'Gin', notes: 'Juniper first', ingredients: [], generic_ingredient: null } as IngredientCategory;
-const daiquiri = { ...negroni, id: 8, name: 'Daiquiri' } as Recipe;
-const ingredients = [
-  { id: 11, name: 'Campari' },
-  { id: 12, name: 'White rum' },
-] as Ingredient[];
 
 function stats(overrides: Partial<MenuStatsData> = {}): MenuStatsData {
   return {
@@ -77,54 +71,6 @@ describe('categories', () => {
     await user.click(await screen.findByRole('button', { name: '+ New Category' }));
 
     expect(screen.getByLabelText(/Name/)).toHaveValue('');
-  });
-});
-
-describe('recipes', () => {
-  beforeEach(() => {
-    vi.mocked(api.fetchIngredients).mockResolvedValue(ingredients);
-    vi.mocked(api.fetchCategories).mockResolvedValue([]);
-    vi.mocked(api.fetchRecipes).mockResolvedValue([negroni, daiquiri]);
-  });
-
-  it('shows the recipes for the chosen ingredient', async () => {
-    const { user } = renderAt('/recipes', <RecipeList />);
-    expect(await screen.findByText('2 recipes')).toBeInTheDocument();
-
-    vi.mocked(api.fetchRecipes).mockResolvedValue([negroni]);
-    await user.selectOptions(screen.getByLabelText('Ingredient'), 'Campari');
-
-    expect(await screen.findByText('1 recipe')).toBeInTheDocument();
-    expect(api.fetchRecipes).toHaveBeenLastCalledWith(11, undefined);
-  });
-
-  it('keeps the latest filter when an earlier answer arrives after it', async () => {
-    const { user } = renderAt('/recipes', <RecipeList />);
-    expect(await screen.findByText('2 recipes')).toBeInTheDocument();
-
-    const forCampari = deferred<Recipe[]>();
-    const forRum = deferred<Recipe[]>();
-    vi.mocked(api.fetchRecipes)
-      .mockReturnValueOnce(forCampari.promise)
-      .mockReturnValueOnce(forRum.promise);
-    await user.selectOptions(screen.getByLabelText('Ingredient'), 'Campari');
-    expect(screen.getByText('Loading recipes…')).toBeInTheDocument();
-    await user.selectOptions(screen.getByLabelText('Ingredient'), 'White rum');
-
-    forRum.resolve([daiquiri]);
-    expect(await screen.findByText('Daiquiri')).toBeInTheDocument();
-    // Let the late answer, and anything it would set, finish before looking.
-    await act(async () => { forCampari.resolve([negroni]); });
-
-    expect(screen.getByText('1 recipe')).toBeInTheDocument();
-    expect(screen.queryByText('Negroni')).not.toBeInTheDocument();
-  });
-
-  it('says why the recipes could not be loaded', async () => {
-    vi.mocked(api.fetchRecipes).mockRejectedValue(new Error('Failed to fetch recipes: 500'));
-    renderAt('/recipes', <RecipeList />);
-
-    expect(await screen.findByText('Error: Failed to fetch recipes: 500')).toBeInTheDocument();
   });
 });
 
@@ -191,6 +137,7 @@ describe('a recipe', () => {
   });
 
   it('opens from its address', async () => {
+    vi.mocked(api.fetchRecipes).mockResolvedValue([negroni]);
     vi.mocked(api.fetchRecipe).mockResolvedValue(negroni);
     renderAt('/recipes/7', <App />);
 
@@ -199,6 +146,7 @@ describe('a recipe', () => {
   });
 
   it('says so when the recipe does not exist', async () => {
+    vi.mocked(api.fetchRecipes).mockResolvedValue([negroni]);
     vi.mocked(api.fetchRecipe).mockRejectedValue(new Error('Recipe with ID 99 not found'));
     renderAt('/recipes/99', <App />);
 

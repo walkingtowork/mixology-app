@@ -8,6 +8,9 @@ from django.test import TestCase, TransactionTestCase, override_settings
 from django.contrib.auth import get_user_model
 from rest_framework.test import APIClient, APITestCase
 from rest_framework import status
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
+
 from .models import (
     Ingredient, Recipe, RecipeIngredient, IngredientCategory,
     Menu, MenuItem, Order, BuyListItem,
@@ -1207,6 +1210,60 @@ class TwoUserAPITestCase(AuthenticatedAPITestCase):
             'menu': f"/api/menus/{bar['menu'].id}/",
             'buy_list_item': f"/api/buy-list/{bar['buy_list_item'].id}/",
         }
+
+
+class RecipeMenusTests(TwoUserAPITestCase):
+    """A recipe in your library says which of your menus it is on, and nobody else sees that."""
+
+    def test_a_recipe_lists_the_menus_it_is_on_by_name(self):
+        second = Menu.objects.create(owner=self.user, name='Autumn')
+        MenuItem.objects.create(menu=second, recipe=self.mine['recipe'], order=1)
+        expected = [
+            {'id': second.id, 'name': 'Autumn'},
+            {'id': self.mine['menu'].id, 'name': 'Friday Night'},
+        ]
+        detail = self.client.get(f"/api/recipes/{self.mine['recipe'].id}/")
+        self.assertEqual(detail.data['menus'], expected)
+        listed = self.client.get('/api/recipes/')
+        row = next(r for r in listed.data if r['id'] == self.mine['recipe'].id)
+        self.assertEqual(row['menus'], expected)
+
+    def test_a_recipe_on_no_menu_lists_none(self):
+        MenuItem.objects.filter(recipe=self.mine['recipe']).delete()
+        response = self.client.get(f"/api/recipes/{self.mine['recipe'].id}/")
+        self.assertEqual(response.data['menus'], [])
+
+    def test_listing_recipes_does_not_query_once_per_recipe(self):
+        def add_recipes(start):
+            for n in range(start, start + 5):
+                category = IngredientCategory.objects.create(owner=self.user, name=f'Cat {n}')
+                ingredient = Ingredient.objects.create(owner=self.user, name=f'Ing {n}', category=category)
+                recipe = Recipe.objects.create(owner=self.user, name=f'Extra {n}')
+                RecipeIngredient.objects.create(recipe=recipe, ingredient=ingredient, amount=1, unit='oz')
+                MenuItem.objects.create(menu=self.mine['menu'], recipe=recipe, order=n + 2)
+
+        def count_queries():
+            with CaptureQueriesContext(connection) as queries:
+                self.client.get('/api/recipes/')
+            return len(queries)
+
+        add_recipes(0)
+        few = count_queries()
+        add_recipes(5)
+        self.assertEqual(count_queries(), few)
+
+    def test_guests_never_see_which_other_menus_a_drink_is_on(self):
+        self.client.logout()
+        response = self.client.get(f"/api/public/menu/{self.mine['menu'].share_token}/")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        for item in response.data['items']:
+            self.assertNotIn('menus', item['recipe'])
+
+    def test_the_host_order_list_does_not_carry_menus_either(self):
+        Order.objects.create(menu=self.mine['menu'], recipe=self.mine['recipe'], guest_name='Sam')
+        response = self.client.get('/api/orders/')
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertNotIn('menus', response.data[0]['recipe'])
 
 
 class CrossUserIsolationTests(TwoUserAPITestCase):

@@ -1,4 +1,4 @@
-import type { Ingredient, Recipe, IngredientCategory, Menu, BuyListItem, StockLevel, Order, DecorationKey, MenuStats, User, Invite, SignupDetails, ProfileChanges } from '../types/cocktails';
+import type { Ingredient, Recipe, LibraryRecipe, IngredientCategory, Menu, BuyListItem, StockLevel, Order, DecorationKey, MenuStats, User, Invite, SignupDetails, ProfileChanges } from '../types/cocktails';
 
 // Empty by default: every path below already starts with /api, which the Vercel rewrite
 // (and the Vite dev proxy) forwards to Django, so the app is same-origin with no
@@ -158,7 +158,7 @@ export async function deleteIngredient(id: number): Promise<void> {
  * @returns Promise resolving to an array of Recipe objects
  * @throws Error if the API request fails
  */
-export async function fetchRecipes(ingredientId?: number, categoryId?: number): Promise<Recipe[]> {
+export async function fetchRecipes(ingredientId?: number, categoryId?: number): Promise<LibraryRecipe[]> {
   let path = '/api/recipes/';
   const params = new URLSearchParams();
   if (ingredientId) {
@@ -171,7 +171,7 @@ export async function fetchRecipes(ingredientId?: number, categoryId?: number): 
     path += `?${params.toString()}`;
   }
 
-  return request<Recipe[]>(path, {
+  return request<LibraryRecipe[]>(path, {
     error: (res) => `Failed to fetch recipes: ${res.status} ${res.statusText}`,
   });
 }
@@ -182,8 +182,8 @@ export async function fetchRecipes(ingredientId?: number, categoryId?: number): 
  * @returns Promise resolving to the Recipe object
  * @throws Error if the API request fails
  */
-export async function fetchRecipe(id: number): Promise<Recipe> {
-  return request<Recipe>(`/api/recipes/${id}/`, {
+export async function fetchRecipe(id: number): Promise<LibraryRecipe> {
+  return request<LibraryRecipe>(`/api/recipes/${id}/`, {
     error: (res) =>
       res.status === 404
         ? `Recipe with ID ${id} not found`

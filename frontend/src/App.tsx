@@ -1,8 +1,8 @@
 import { Routes, Route, useParams } from 'react-router-dom';
 import IngredientList from './components/IngredientList';
 import IngredientDetail from './components/IngredientDetail';
-import RecipeList from './components/RecipeList';
-import RecipeDetail from './components/RecipeDetail';
+import RecipeDetail from './components/recipes/RecipeDetail';
+import RecipeLibrary from './components/recipes/RecipeLibrary';
 import RecipeForm from './components/RecipeForm';
 import CategoryList from './components/CategoryList';
 import HomePage from './components/HomePage';
@@ -31,9 +31,11 @@ function SignedInApp() {
     <AppShell>
       <Routes>
         <Route path="/" element={<HomePage />} />
-        <Route path="/recipes" element={<RecipeList />} />
+        {/* The library keeps its list mounted while recipes open beside it. */}
+        <Route path="/recipes" element={<RecipeLibrary />}>
+          <Route path=":id" element={<RecipeDetailWrapper />} />
+        </Route>
         <Route path="/recipes/new" element={<RecipeFormWrapper />} />
-        <Route path="/recipes/:id" element={<RecipeDetailWrapper />} />
         <Route path="/recipes/:id/edit" element={<RecipeFormWrapper />} />
         <Route path="/ingredients" element={<IngredientList />} />
         <Route path="/ingredients/:id" element={<IngredientDetailWrapper />} />

@@ -2,7 +2,7 @@ import { screen, within } from '@testing-library/react';
 import { Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as api from '../services/cocktailsApi';
-import type { Ingredient, Recipe } from '../types/cocktails';
+import type { Ingredient, LibraryRecipe } from '../types/cocktails';
 import { renderAt } from '../test/render';
 import RecipeForm from './RecipeForm';
 import EditRecipeDrawer from './menus/EditRecipeDrawer';
@@ -31,7 +31,8 @@ const martini = {
     { id: 10, ingredient: gin, amount: 2, unit: 'oz' },
     { id: 11, ingredient: vermouth, amount: 0.5, unit: 'oz' },
   ],
-} as unknown as Recipe;
+  menus: [],
+} as unknown as LibraryRecipe;
 
 beforeEach(() => {
   vi.mocked(api.fetchIngredients).mockResolvedValue([gin, lemon, vermouth]);

@@ -30,7 +30,7 @@ from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from .models import Ingredient, Recipe, IngredientCategory, RecipeIngredient, Menu, MenuItem, BuyListItem, Order
 from .serializers import (
-    IngredientSerializer, RecipeSerializer, IngredientCategorySerializer,
+    IngredientSerializer, RecipeSerializer, LibraryRecipeSerializer, IngredientCategorySerializer,
     MenuSerializer, MenuListSerializer, MenuItemSerializer,
     BuyListItemSerializer, OrderSerializer, GuestOrderSerializer,
 )
@@ -69,8 +69,10 @@ class IngredientViewSet(OwnerScopedMixin, viewsets.ModelViewSet):
 
 
 class RecipeViewSet(OwnerScopedMixin, viewsets.ModelViewSet):
-    queryset = Recipe.objects.prefetch_related('recipe_ingredients__ingredient').all()
-    serializer_class = RecipeSerializer
+    queryset = Recipe.objects.prefetch_related(
+        'recipe_ingredients__ingredient__category', 'menu_items__menu',
+    ).all()
+    serializer_class = LibraryRecipeSerializer
     filter_backends = [filters.SearchFilter, filters.OrderingFilter]
     search_fields = ['name', 'notes', 'garnish']
     ordering_fields = ['name']

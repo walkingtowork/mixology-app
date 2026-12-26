@@ -57,6 +57,12 @@ export interface Recipe {
   ingredients: RecipeIngredient[];
 }
 
+/** A recipe as it comes from your own library (/api/recipes/), with the menus it is on.
+ *  Recipes embedded in a menu or an order don't carry `menus`. */
+export interface LibraryRecipe extends Recipe {
+  menus: { id: number; name: string }[];
+}
+
 export interface MenuItem {
   id: number;
   recipe: Recipe;

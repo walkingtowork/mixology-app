@@ -1,4 +1,4 @@
-import type { Menu, Recipe, User } from '../types/cocktails';
+import type { LibraryRecipe, Menu, User } from '../types/cocktails';
 
 export const user: User = {
   id: 1,
@@ -9,12 +9,13 @@ export const user: User = {
   can_invite: false,
 };
 
-export const negroni: Recipe = {
+export const negroni: LibraryRecipe = {
   id: 7,
   name: 'Negroni',
   description: 'Bitter, sweet, strong.',
   ingredients: [],
-} as unknown as Recipe;
+  menus: [],
+} as unknown as LibraryRecipe;
 
 export function menu(overrides: Partial<Menu> = {}): Menu {
   return {
