@@ -143,6 +143,12 @@ Glencairn, Hurricane and tiki mug shapes in `GlassIcon.tsx` are a good starting 
    ingredient*. New ones are created when saving, out of stock, with an optional category.
 4. "Save" or "Edit before saving". Nothing is written until then.
 
+Built in step 4 (`recipes/RecipeImport.tsx`, `recipes/recipeReader.ts`). As built: a close
+match or a changed row offers a dropdown to pick another ingredient (rows already in the bar
+don't, to keep it calm); a line with an amount but no unit is flagged "Check this line" and
+fixed in the editor; new ingredient names take a capital like the rest of the bar. "Paste a
+link" is shown as coming later.
+
 ## Build order (each a PR, tested, as with the earlier work)
 
 1. Theme tokens and fonts, app shell (nav, layout grid, tab bar), and the core components
