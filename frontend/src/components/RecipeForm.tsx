@@ -234,14 +234,18 @@ export default function RecipeForm() {
               <div key={i}>
                 <div className="ingredient-row">
                   <select
+                    aria-label={`Ingredient ${i + 1}`}
                     value={row.ingredientId}
                     onChange={(e) => updateRow(i, 'ingredientId', parseInt(e.target.value, 10))}
                     className={errors[`ingredient_${i}`] ? 'has-error' : ''}
                   >
                     <option value={0}>Select ingredient…</option>
-                    {ingredients.map((ing) => (
-                      <option key={ing.id} value={ing.id}>{ing.name}</option>
-                    ))}
+                    {/* An ingredient goes in a recipe once: leave out the other rows' picks. */}
+                    {ingredients
+                      .filter((ing) => !rows.some((r, j) => j !== i && r.ingredientId === ing.id))
+                      .map((ing) => (
+                        <option key={ing.id} value={ing.id}>{ing.name}</option>
+                      ))}
                   </select>
                   <input
                     type="text"

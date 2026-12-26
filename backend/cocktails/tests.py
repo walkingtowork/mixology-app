@@ -1,4 +1,5 @@
 from io import StringIO
+from unittest import mock
 
 from django.core.management import CommandError, call_command
 from django.db import IntegrityError, connection, transaction
@@ -561,6 +562,77 @@ class RecipeAPITests(AuthenticatedAPITestCase):
         
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertIsNone(response.data.get('source_url'))
+
+    # --- the same ingredient twice, and saving all-or-nothing ---
+
+    def ingredient_names(self, recipe):
+        return sorted(recipe.recipe_ingredients.values_list('ingredient__name', flat=True))
+
+    def test_editing_a_recipe_to_list_an_ingredient_twice_is_refused_and_changes_nothing(self):
+        """This used to be a 500 that left the Martini with only its gin."""
+        response = self.client.patch(f'/api/recipes/{self.recipe.id}/', {
+            'name': 'Dirty Martini',
+            'ingredients': [
+                {'ingredient_id': self.gin.id, 'amount': 2, 'unit': 'oz'},
+                {'ingredient_id': self.gin.id, 'amount': 1, 'unit': 'oz'},
+                {'ingredient_id': self.vermouth.id, 'amount': 0.5, 'unit': 'oz'},
+            ],
+        }, format='json')
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(
+            response.data['ingredients'], ['Gin is listed more than once. Combine it into one line.'],
+        )
+        self.recipe.refresh_from_db()
+        self.assertEqual(self.recipe.name, 'Martini')
+        self.assertEqual(self.ingredient_names(self.recipe), ['Gin', 'Vermouth'])
+
+    def test_creating_a_recipe_that_lists_an_ingredient_twice_is_refused(self):
+        response = self.client.post('/api/recipes/', {
+            'name': 'Gin Sour',
+            'ingredients': [
+                {'ingredient_id': self.gin.id, 'amount': 2, 'unit': 'oz'},
+                {'ingredient_id': self.lemon.id, 'amount': 1, 'unit': 'oz'},
+                {'ingredient_id': self.gin.id, 'amount': 1, 'unit': 'oz'},
+            ],
+        }, format='json')
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('Gin is listed more than once', response.data['ingredients'][0])
+        self.assertFalse(Recipe.objects.filter(name='Gin Sour').exists())
+
+    def test_a_failure_part_way_through_an_edit_leaves_the_recipe_as_it_was(self):
+        """Any error after the old ingredient rows are deleted must roll the whole save back."""
+        real_create = RecipeIngredient.objects.create
+        calls = []
+
+        def fail_on_second(**kwargs):
+            calls.append(kwargs)
+            if len(calls) == 2:
+                raise RuntimeError('database went away')
+            return real_create(**kwargs)
+
+        with mock.patch.object(RecipeIngredient.objects, 'create', side_effect=fail_on_second):
+            with self.assertRaises(RuntimeError):
+                self.client.patch(f'/api/recipes/{self.recipe.id}/', {
+                    'name': 'Gin Sour',
+                    'ingredients': [
+                        {'ingredient_id': self.gin.id, 'amount': 2, 'unit': 'oz'},
+                        {'ingredient_id': self.lemon.id, 'amount': 1, 'unit': 'oz'},
+                    ],
+                }, format='json')
+        self.recipe.refresh_from_db()
+        self.assertEqual(self.recipe.name, 'Martini')
+        self.assertEqual(self.ingredient_names(self.recipe), ['Gin', 'Vermouth'])
+
+    def test_a_failure_part_way_through_creating_leaves_no_recipe(self):
+        with mock.patch.object(
+            RecipeIngredient.objects, 'create', side_effect=RuntimeError('database went away'),
+        ):
+            with self.assertRaises(RuntimeError):
+                self.client.post('/api/recipes/', {
+                    'name': 'Gin Sour',
+                    'ingredients': [{'ingredient_id': self.gin.id, 'amount': 2, 'unit': 'oz'}],
+                }, format='json')
+        self.assertFalse(Recipe.objects.filter(name='Gin Sour').exists())
 
 
 class IngredientCategoryAPITests(AuthenticatedAPITestCase):

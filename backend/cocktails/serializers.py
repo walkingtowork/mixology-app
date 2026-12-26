@@ -1,3 +1,4 @@
+from django.db import transaction
 from rest_framework import serializers
 from .models import Ingredient, Recipe, RecipeIngredient, IngredientCategory, Menu, MenuItem, BuyListItem, Order
 
@@ -100,6 +101,26 @@ class RecipeSerializer(serializers.ModelSerializer):
         model = Recipe
         fields = ['id', 'name', 'description', 'notes', 'garnish', 'glass', 'source_url', 'ingredients']
 
+    def validate_ingredients(self, rows):
+        """An ingredient appears once per recipe, as the database's unique constraint says.
+
+        Checked here so it is a 400 naming the ingredient, not an IntegrityError halfway
+        through saving. The forms already stop you picking one twice.
+        """
+        seen = set()
+        for row in rows:
+            ingredient = row['ingredient']
+            if ingredient.pk in seen:
+                raise serializers.ValidationError(
+                    f'{ingredient.name} is listed more than once. Combine it into one line.'
+                )
+            seen.add(ingredient.pk)
+        return rows
+
+    # Atomic so a recipe is saved whole or not at all. update() deletes the old ingredient
+    # rows before writing the new ones; without this, a failure part-way through leaves
+    # the recipe saved with ingredients missing.
+    @transaction.atomic
     def create(self, validated_data):
         ingredients_data = validated_data.pop('recipe_ingredients', [])
         recipe = Recipe.objects.create(**validated_data)
@@ -112,6 +133,7 @@ class RecipeSerializer(serializers.ModelSerializer):
             )
         return recipe
 
+    @transaction.atomic
     def update(self, instance, validated_data):
         ingredients_data = validated_data.pop('recipe_ingredients', None)
         instance.name = validated_data.get('name', instance.name)
