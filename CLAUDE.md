@@ -53,6 +53,8 @@ When a category is created, a generic ingredient is auto-created for it (e.g., c
 - Never mark owner-scoped or per-guest responses `Cache-Control: public` (`PublicCacheMixin` is for the shared menu only): Vercel sits in front of the API, and a cached private response is served to the next person
 - New names are unique per owner, not globally (`unique_name_per_owner`, `UniqueNamePerOwnerMixin`)
 
+**Before opening or updating any PR, or calling a task done, run the `done-check` skill** and fix what it finds.
+
 Use the `owner-scoping` skill whenever you add or change a model, endpoint, action or serializer field, and the `safe-migration` skill for any migration: Railway runs `migrate` in its start command, so a failed migration is an outage.
 
 ### Frontend

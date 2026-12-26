@@ -57,7 +57,9 @@ are live. → `tasks/tasks-multi-user-accounts.md`, decisions in `PROJECT_CONTEX
 
 A redesign rewrites every page; these are the safety net that catches it breaking things.
 
-- [ ] **Quality checklist in the task workflow** (3) — an ISO 25010-based "done means…"
+- [ ] **Quality checklist in the task workflow** (3) — started: the `done-check` skill
+      (`.claude/commands/done-check.md`, 2026-12-26) covers bugs, UX, conventions, tests,
+      docs and a browser pass before every PR. Still to do: an ISO 25010-based "done means…"
       checklist (functional suitability, reliability, usability, security, maintainability,
       performance, compatibility, portability) applied to every task, plus what
       "production-ready" means for this app. Kano belongs in backlog prioritisation rather
