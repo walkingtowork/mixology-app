@@ -1,0 +1,73 @@
+/*
+ * Theme tokens. Components use only these semantic names, never raw colours, so another
+ * theme is one more [data-theme] block (B "Last call" and C "Card catalog" are specified in
+ * design/redesign-spec.md). index.html sets data-theme="cozy".
+ */
+:root,
+:root[data-theme='cozy'] {
+  /* Surfaces */
+  --bg: #FBF6E9;
+  --surface: #FFFDF7;
+  --surface-sunken: #F6EFDD;
+  --surface-raised: #FFFFFF; /* popovers and hover lifts, a step above --surface */
+  --line: #E9DFC7;
+  --line-strong: #E3D5B5;
+  --line-dotted: #EFE6D2;
+
+  /* Text */
+  --text: #4A3A2A;
+  --text-muted: #7A6650;
+  --text-placeholder: #857257; /* 4.55:1 on --surface; keep placeholders on --surface */
+
+  /* Leaf green: primary actions, the current page, links */
+  --primary: #2F7D4F;
+  --primary-hover: #286D45;
+  --primary-lip: #1F5C38;
+  --primary-soft: #DCEFD9;
+  --on-primary: #FFFFFF;
+  --on-primary-soft: #225C3A;
+
+  /* Status pairs: a soft fill and the text that reads on it */
+  --info-soft: #E4F1F4;
+  --on-info-soft: #235E6C;
+  --warm-soft: #FCEBD7;
+  --on-warm-soft: #8A4A17;
+  --danger: #B9472A;
+  --danger-hover: #9E3B22;
+  --on-danger: #FFFFFF;
+  --danger-soft: #FCE3D9;
+  --on-danger-soft: #9A3A1E;
+
+  /* Illustration only, never text */
+  --accent-butter: #F5DE8A;
+  --accent-peach: #F6C9A0;
+  --accent-blossom: #F4B6C6;
+
+  /* Glasses: a near-black ink outline (rim included) and a flat liquid fill */
+  --glass-ink: #2B2118;
+  --glass-liquid: #F3C88B;
+  --glass-clay: #D9895B;
+  --glass-ice: rgba(255, 255, 255, 0.75);
+  --glass-garnish: #9DBF5E;
+
+  /* Type */
+  --font-display: 'Fredoka', 'Nunito', system-ui, sans-serif;
+  --font-ui: 'Nunito', system-ui, -apple-system, sans-serif;
+
+  /* Shape and depth */
+  --radius-chip: 12px;
+  --radius-input: 14px;
+  --radius-card-sm: 18px;
+  --radius-card: 28px;
+  --radius-pill: 999px;
+  --lip: 0 3px 0 var(--line-strong);
+  --lip-card: 0 4px 0 var(--line);
+  --lip-primary: 0 3px 0 var(--primary-lip);
+  --shadow-popover: 0 10px 30px rgba(74, 58, 42, 0.18), 0 3px 0 var(--line-strong);
+  --focus-ring: 0 0 0 4px var(--primary-soft);
+
+  /* Layout */
+  --nav-width: 232px;
+  --list-width: 440px;
+  --tabbar-height: 64px;
+}

@@ -1,6 +1,7 @@
 import { screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
+import { PHONE_QUERY } from './hooks/useMediaQuery';
 import * as api from './services/cocktailsApi';
 import { menu, user } from './test/fixtures';
 import { renderAt } from './test/render';
@@ -137,17 +138,43 @@ describe('signed in', () => {
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
   });
 
-  it('shows the Orders link only when something is waiting', async () => {
+  it('always offers Orders, and says how many are waiting', async () => {
     const { unmount } = renderAt('/', <App />);
     await accountChip();
-    expect(screen.queryByRole('link', { name: 'Orders' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Orders' })).toBeInTheDocument();
     unmount();
 
-    vi.mocked(api.fetchOrders).mockResolvedValue([
-      { id: 1, recipe: menu().items[0].recipe, menu_id: 3, guest_name: 'Sam', is_fulfilled: false, created_at: '' },
-    ]);
+    const waiting = { recipe: menu().items[0].recipe, menu_id: 3, guest_name: 'Sam', is_fulfilled: false, created_at: '' };
+    vi.mocked(api.fetchOrders).mockResolvedValue([{ id: 1, ...waiting }, { id: 2, ...waiting }]);
     renderAt('/', <App />);
-    expect((await screen.findAllByRole('link', { name: 'Orders' })).length).toBeGreaterThan(0);
+    expect(await screen.findByRole('link', { name: 'Orders, 2 waiting' })).toBeInTheDocument();
+  });
+
+  it('marks only the current page as current, not Orders', async () => {
+    const waiting = { recipe: menu().items[0].recipe, menu_id: 3, guest_name: 'Sam', is_fulfilled: false, created_at: '' };
+    vi.mocked(api.fetchOrders).mockResolvedValue([{ id: 1, ...waiting }]);
+    renderAt('/menus', <App />);
+    const orders = await screen.findByRole('link', { name: 'Orders, 1 waiting' });
+    expect(screen.getByRole('link', { name: 'Menus' })).toHaveAttribute('aria-current', 'page');
+    expect(orders).not.toHaveAttribute('aria-current');
+  });
+
+  it('on a phone, puts the pages in a bottom tab bar instead of the sidebar', async () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query === PHONE_QUERY,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+    try {
+      renderAt('/recipes', <App />);
+      await accountChip();
+      const navs = screen.getAllByRole('navigation', { name: 'Main' });
+      expect(navs).toHaveLength(1);
+      expect(navs[0]).toHaveClass('tabbar');
+      expect(screen.getByRole('link', { name: 'New recipe' })).toBeInTheDocument();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
 

@@ -1,0 +1,271 @@
+/*
+ * The app shell (design/redesign-spec.md, Layout). The phone breakpoint must match
+ * PHONE_QUERY in hooks/useMediaQuery.ts, which picks the phone chrome in AppShell.tsx:
+ *   ≥ 1100px  sidebar nav, content beside it
+ *   768–1099  the sidebar narrows to an icon rail
+ *   < 768     a top bar and a bottom tab bar
+ */
+.app {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: var(--nav-width) minmax(0, 1fr);
+  background-color: var(--bg);
+}
+
+.app-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Sidebar ─────────────────────────────────────────────────── */
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 24px 16px 16px;
+  border-right: 2px dashed var(--line);
+  overflow-y: auto;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 8px 14px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.brand:hover {
+  text-decoration: none;
+}
+
+.brand-wordmark {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.35rem;
+  white-space: nowrap;
+}
+
+.sidebar-new {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 46px;
+  margin-bottom: 12px;
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 800;
+  font-size: 1rem;
+  text-decoration: none;
+  box-shadow: var(--lip-primary);
+}
+
+.sidebar-new:hover {
+  text-decoration: none;
+  background: var(--primary-hover);
+}
+
+.sidebar-new:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--primary-lip);
+}
+
+.sidebar-links {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 46px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  color: var(--text);
+  font-weight: 700;
+  font-size: 1rem;
+  text-decoration: none;
+}
+
+.nav-item:hover {
+  text-decoration: none;
+  background: var(--surface);
+  box-shadow: var(--lip);
+}
+
+/* The current page: a filled green pill. The Orders count never uses this colour. */
+.nav-item.active {
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 800;
+  box-shadow: var(--lip-primary);
+}
+
+.nav-item .nav-label {
+  flex: 1;
+}
+
+.nav-badge {
+  min-width: 24px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 12px;
+  background: var(--danger);
+  color: var(--on-danger);
+  font-size: 0.8rem;
+  font-weight: 800;
+  line-height: 24px;
+  text-align: center;
+}
+
+.nav-item.active .nav-badge {
+  box-shadow: 0 0 0 2px var(--on-primary);
+}
+
+.sidebar-account {
+  padding-top: 12px;
+  border-top: 2px dotted var(--line-dotted);
+}
+
+/* ── Tablet: icon rail ───────────────────────────────────────── */
+@media (max-width: 1099px) and (min-width: 768px) {
+  .app {
+    grid-template-columns: 84px minmax(0, 1fr);
+  }
+
+  .sidebar {
+    align-items: center;
+    padding: 20px 10px;
+  }
+
+  .brand-wordmark,
+  .sidebar .nav-label,
+  .sidebar .account-name {
+    display: none;
+  }
+
+  .brand {
+    padding: 0 0 12px;
+  }
+
+  .sidebar-new,
+  .nav-item {
+    width: 52px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .sidebar-new span[aria-hidden] {
+    font-size: 1.5rem;
+  }
+
+  .nav-item {
+    position: relative;
+  }
+
+  .nav-item .nav-badge {
+    position: absolute;
+    top: -4px;
+    right: -6px;
+  }
+
+  .sidebar-account .account-chip {
+    padding: 4px;
+  }
+}
+
+/* ── Phone: top bar + bottom tab bar ─────────────────────────── */
+@media (max-width: 767px) { /* PHONE_QUERY */
+  .app {
+    display: block;
+    padding-bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom));
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px 8px 8px;
+    background: var(--bg);
+    border-bottom: 2px dashed var(--line);
+  }
+
+  .topbar .brand {
+    padding: 0;
+  }
+
+  .tabbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 2px;
+    height: calc(var(--tabbar-height) + env(safe-area-inset-bottom));
+    padding: 6px 6px env(safe-area-inset-bottom);
+    background: var(--surface);
+    border-top: 2px solid var(--line);
+  }
+
+  .tab-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    border-radius: 16px;
+    color: var(--text-muted);
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-decoration: none;
+  }
+
+  .tab-item:hover {
+    text-decoration: none;
+  }
+
+  .tab-item.active {
+    background: var(--primary-soft);
+    color: var(--on-primary-soft);
+  }
+
+  .tab-item .nav-badge {
+    position: absolute;
+    top: 0;
+    right: calc(50% - 22px);
+    min-width: 20px;
+    height: 20px;
+    line-height: 20px;
+    font-size: 0.7rem;
+    padding: 0 5px;
+  }
+
+  .tab-new span[aria-hidden] {
+    width: 30px;
+    height: 30px;
+    border-radius: 15px;
+    background: var(--primary);
+    color: var(--on-primary);
+    font-size: 1.3rem;
+    line-height: 30px;
+    text-align: center;
+    box-shadow: var(--lip-primary);
+  }
+}
