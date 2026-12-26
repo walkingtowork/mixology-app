@@ -1,0 +1,215 @@
+# The Bar Cart redesign: direction A, "Island cozy"
+
+Decided 2026-12-26, from three rendered directions (A island cozy, B last call, C card catalog).
+This is the spec to build from. The brief and the old screenshots are in `redesign-handoff/`.
+B and C are recorded at the end, because a theme switcher may bring them back.
+
+## Decisions
+
+- **Direction A.** Cozy and homey, warm like a favourite life-sim game, but entirely original:
+  no game fonts, art or characters.
+- **Desktop first for the host.** Recipes, ingredients and menus are mostly edited on a
+  computer. Phones are for jotting down a recipe at a bar, for orders mid-party, and for
+  guests.
+- **Ingredient entry: measure first** ("¼ oz chai"), Option 2 on the canvas. One line per
+  ingredient: amount and unit are read from the start of the line, and the rest is matched
+  against the user's bar as they type. Enter adds a line. To revisit later: a fallback that
+  lets you edit a line as separate fields.
+- **Paste to import, with a built-in reader only.** No AI service and no per-use cost. The
+  same line reader serves both import and ingredient entry. Text comes first; reading a link
+  (from the structured recipe data many sites publish) comes later.
+- **Full-background menu theming.** A guest menu takes its colours from its decorations (ume:
+  blossom pinks; maple: warm oranges), within direction A. This is the theming deferred in
+  October, now in scope.
+- **Themes later.** Build every colour, font, radius and shadow as a semantic CSS custom
+  property under `[data-theme="cozy"]`, so B or C can be added as another attribute value
+  without touching components. Nothing user-facing for this yet.
+
+## Layout
+
+- **Desktop (≥ 1100px):** three columns: nav `232px`, list `440px`, detail `1fr`. Choosing a
+  recipe opens it in the detail column. The list stays mounted, so scroll position, search
+  and filters survive (this replaces "Back loses my place"). The URL still changes
+  (`/recipes/:id`), so links and Back work.
+- **Tablet (768–1099px):** the nav collapses to an icon rail, and list and detail stay
+  side by side.
+- **Phone (< 768px):** one column, with a bottom tab bar. Opening a recipe pushes a page.
+  Coming back restores the list's scroll position.
+- **Page containers have a definite width** (`width: 100%` plus `max-width`, or a grid
+  track). Content never sets the width, which fixes brief item 7.
+- **Long lists:** instant search (names, ingredients, garnish; `/` focuses it), filter chips
+  (category, "Creamy", "On a menu", "Can make now"), sort, letter headings, and an A–Z jump
+  rail on desktop.
+
+## Tokens (`[data-theme="cozy"]`)
+
+### Colour
+
+| Token | Value | Role |
+|---|---|---|
+| `--bg` | `#FBF6E9` | page ground (cream paper) |
+| `--surface` | `#FFFDF7` | cards, inputs, popovers |
+| `--surface-sunken` | `#F6EFDD` | side panels, segmented-control track |
+| `--line` | `#E9DFC7` | borders, dashed column dividers |
+| `--line-strong` | `#E3D5B5` | secondary-button border and lip |
+| `--line-dotted` | `#EFE6D2` | dotted row dividers |
+| `--text` | `#4A3A2A` | body text and glass outlines (10.1:1 on bg) |
+| `--text-muted` | `#7A6650` | secondary text (5.1:1 on bg, 4.8 on sunken) |
+| `--text-placeholder` | `#857257` | placeholders, on `--surface` only (4.55:1) |
+| `--primary` | `#2F7D4F` | leaf green: primary button, active nav, links (white 5.0:1; as text on bg 4.7:1) |
+| `--primary-lip` | `#1F5C38` | the 3px "pressable" lip under green buttons |
+| `--primary-soft` | `#DCEFD9` | selected rows, "in stock", focus halo |
+| `--on-primary-soft` | `#225C3A` | text on primary-soft (6.5:1) |
+| `--info-soft` / `--on-info-soft` | `#E4F1F4` / `#235E6C` | parsed tokens, "matched" (6.3:1) |
+| `--warm-soft` / `--on-warm-soft` | `#FCEBD7` / `#8A4A17` | notices, "on 2 menus" (5.9:1) |
+| `--danger` | `#B9472A` | Orders badge, remove (white 5.3:1) |
+| `--danger-soft` / `--on-danger-soft` | `#FCE3D9` / `#9A3A1E` | "running low", "new ingredient" (5.7:1) |
+| Accents | butter `#F5DE8A`, peach `#F6C9A0`, blossom `#F4B6C6` | illustration and liquid fills only, never text |
+
+**Active vs badge:** the current page is a filled `--primary` pill with white text. The
+Orders count is a separate `--danger` circle. They no longer share a colour pair.
+
+### Type
+
+- **Display:** Fredoka 500/600 (Google Fonts), for page titles, card titles and drink names.
+- **UI and body:** Nunito 400/600/700/800. Labels and buttons use 800.
+- **Scale (px):** 12 · 13 · 14 · 15 · 16 · 17 · 18 · 20 · 22 · 28 · 34 · 40. Body text is 16.
+  Guest drink names are 19.
+
+### Shape and depth
+
+- **Radius:** chip 10–14 · input 14–16 · small card 18 · button = height ÷ 2 (pill) ·
+  card 28 · hero tile 40.
+- **Lip shadow** (cards, buttons): `0 3px 0 var(--line-strong)`. Green buttons use
+  `--primary-lip`, and cards use 4px.
+- **Popover:** `0 10px 30px rgba(74,58,42,.18), 0 3px 0 var(--line-strong)`.
+- **Focus:** a 2px `--primary` border plus a 4px `--primary-soft` halo. Never remove the
+  outline without this replacement.
+- **Spacing:** 4px base (4 8 12 16 20 24 28 32 40 48 56).
+- **Touch targets:** 44px minimum (buttons are 44–46 tall).
+
+## Components
+
+- **Button:** primary (green, lip), secondary (surface, `--line-strong` border and lip),
+  ghost, danger (text-only ×, or red for confirmations). Pill shaped, 44–46px tall, label in
+  800. Pressing it moves it down 2px and shrinks the lip.
+- **Input:** 44–48px, `--surface`, a 2px `--line` border, radius 14–16, and the focus ring
+  above.
+- **Combobox / select (replaces every native `<select>`):** a styled listbox in a popover,
+  with grouped options ("In your bar"), a stock dot, a category on the right, and a final
+  "+ Add 'x' as a new ingredient". Fully keyboard operable (arrows, Enter, Esc) with
+  `role="combobox"`/`listbox`/`option`.
+- **Ingredient line (measure first):** a read-only row shows amount (green, 800), unit
+  (muted), ingredient (700), and an "in bar" or "low" chip, with a drag handle. The line
+  being edited is a text field. Under it, chips show what was read (`¼` `oz`
+  `Chai syrup ↵`), plus the next-best match on ↓.
+- **Glass picker:** a radio group of glass tiles (picture + label). Selected is green with a
+  lip.
+- **Chip:** filter chips (pill, 34px; selected = dark `--text` fill with cream text) and
+  status chips (soft fill + matching dark text, 12px/800).
+- **Card:** `--surface`, radius 28, 4px lip.
+- **Nav item:** a 46px pill. Active = primary fill. A badge sits at the right.
+- **Bottom tab bar (phone):** the same items as icons with labels, the active one filled.
+- **List row:** glass icon + name (800) + one-line summary (muted, ellipsis). Selected =
+  surface + lip + a 2px primary outline.
+- **A–Z rail:** 11px/800 letters, the current letter in a green rounded square.
+
+## Glasses
+
+A single 40×40 grid. Outline in `--text`, 2–2.2px, round caps and joins. A flat liquid fill
+in a per-drink colour (amber for whiskey, cream for creamy drinks, pink for hibiscus…). No
+gradients or drop shadows; on the detail page the glass sits on a soft green tile instead.
+Every glass, including the old CSS-box ones, gets redrawn as SVG in this style. The
+Glencairn, Hurricane and tiki mug shapes in `GlassIcon.tsx` are a good starting point.
+
+## Guest menu
+
+- A phone-only page in the same language: cream ground, drink cards with a glass tile, and
+  a pill "Order" button that turns into "Ordered".
+- A persistent bottom bar shows your order status ("Kabosu Drop · making it").
+- **Full-background theming:** each decoration set supplies a small palette (ground, card,
+  accent) applied as `--menu-*` overrides on the page. The corner art stays composed per
+  corner, and is never mirrored.
+
+## Paste to import
+
+1. Tabs: Paste text · Paste a link (later) · Start blank.
+2. The reader finds the name (first line or heading), then ingredient lines (amount + unit +
+   name, including fractions like "3/4" and "¾"), and everything else becomes notes. The
+   glass is read from the method ("chilled coupe"), and so is shaken or stirred.
+3. Each ingredient is marked *In your bar*, *Matched "Lemon juice"* (a close match), or *New
+   ingredient*. New ones are created when saving, out of stock, with an optional category.
+4. "Save" or "Edit before saving". Nothing is written until then.
+
+## Build order (each a PR, tested, as with the earlier work)
+
+1. Theme tokens and fonts, app shell (nav, layout grid, tab bar), and the core components
+   (button, input, combobox, chip, card).
+2. Recipe library: list + detail on desktop, search, filters, sort, A–Z, and scroll
+   restoration on phone.
+3. Recipe editor with measure-first ingredient lines and the glass picker (and the shared
+   line reader).
+4. Paste to import.
+5. Ingredients and categories.
+6. Menus: planner, decorations picker, and menu themes.
+7. Guest menu with full-background theming, orders, stats, account and login.
+8. The glass set redrawn, then mobile polish.
+
+---
+
+## Alternate themes, for a future theme switcher
+
+Both came out well on the canvas. Keeping their tokens here means a switcher only has to
+add a `[data-theme]` block, plus a few component-level touches (noted per theme).
+
+### B, "Last call": the sleek cocktail bar
+
+A dim, elegant bar: near-black ground, brass accents, a refined serif, hairline rules, almost
+no rounding. Best on a guest's phone in a dark room. It's tiring for long editing sessions,
+which is why it lost to A for daily use.
+
+| Token | Value | Notes |
+|---|---|---|
+| `--bg` | `#14161A` | detail panel adds a faint radial glow `#1F2329` |
+| `--surface` | `#1C1F24` / `#1F2329` | active nav and selected row |
+| `--line` | `#2A2E35` (rules `#22262C`, inputs `#3A3F47`) | 1px hairlines everywhere |
+| `--text` | `#EDE6D6` | 14.6:1 |
+| `--text-muted` | `#9A917F` | 5.8:1. Use `#8C8473` or lighter for tiny labels (the canvas's `#7D7565` fails) |
+| `--primary` | brass `#C9A25B` (fills); `#D9B36C` text and links | dark text on brass 7.6:1; brass on bg 9.2:1 |
+| `--danger` | `#B84A3E` | badge, white 5.1:1 |
+| low stock | `#E08A7E` | small caps |
+
+- **Type:** Cormorant Garamond 500/600 (display, amounts) + Inter 400/500/600. Labels are
+  11–12px uppercase, letter-spaced .12–.24em.
+- **Shape:** radius 4. Buttons: brass fill, or a 1px brass outline with uppercase labels.
+  The active nav is an inset 2px brass bar on the left, not a pill. Lists are separated by
+  rules, not cards.
+- **Glasses:** fine 1.4px brass outlines, no fill (a faint 25% brass liquid on the detail
+  page).
+- **Guest menu:** centred serif title, a thin brass divider, "ORDER" outline buttons, and an
+  order bar outlined in brass. Decorations are drawn as outlines at about 35% opacity.
+
+### C, "Card catalog": the recipe box
+
+Recipes as index cards in a box: kraft-paper ground, ruled cream cards with a red margin
+line, typewriter-style mono for amounts, and rubber stamps. The A–Z divider tabs are the
+navigation. It strains on pages that aren't about recipes (orders, account).
+
+| Token | Value | Notes |
+|---|---|---|
+| `--bg` | kraft `#E6D8BC`; nav `#D9C7A4`; tab idle `#F1E6CF` | |
+| `--surface` | card `#FFFDF6`; selected row `#FFF3C4` | ruled lines `#C9D6E3` every 34px, margin line `#E3A6A0` |
+| `--line` | ink `#2B2A33` (2px borders), dashed `#B9A57F`, row rules `#E5DCC8` | |
+| `--text` | `#2B2A33` | 13.9:1 on card |
+| `--text-muted` | `#6B5E48` on cards (6.2:1); `#5F5340` on kraft (the canvas's `#6B5E48` is 4.49:1 there, just failing) | |
+| `--primary` | ink `#2B2A33` (filled buttons); links and amounts blue-ink `#1F4E79` (8.5:1) | |
+| `--danger` | stamp red `#B23A2E` (5.8:1) | stamps, letter dividers, low stock (wavy underline) |
+
+- **Type:** Fraunces 500/700 (titles, drink names) + IBM Plex Sans 400–600 (UI) + IBM Plex
+  Mono 500/600 (amounts, card numbers, labels).
+- **Shape:** radius 6, 2px ink borders, and a hard offset shadow `3px 3px 0 #2B2A33` on
+  secondary buttons and the active nav. Cards get `6px 8px 0 rgba(43,42,51,.18)`.
+- **Signature pieces:** A–Z divider tabs (the active one taller), "No. 003" card numbers,
+  rotated stamps ("ON 2 MENUS", a circled Orders count), and a stamped order bar on the guest
+  menu.
+- **Glasses:** blue-ink 2px outlines with a pale blue wash (`#9CC1DE` at 55%).

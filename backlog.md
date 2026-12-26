@@ -78,13 +78,19 @@ Orders nav badge collision (`.nav-orders` and `.nav-link.active` use the identic
 `--color-accent` on `--color-accent-light` pair, `App.css:88` and `:62`, so a nav page looks
 like it has two selected items).
 
-- [ ] **Design direction** (5) — rendered options to choose between
+- [x] **Design direction** (5) — chose A "Island cozy" on 2026-12-26 over B "Last call" and
+      C "Card catalog". Spec, build order and the B/C tokens (for a future theme switcher):
+      `design/redesign-spec.md`. Also decided: measure-first ingredient lines, paste-to-import
+      with a built-in reader (no paid AI), full-background menu theming
 - [ ] **Design tokens and core components** (8) — real primary colour, type, spacing,
       buttons, inputs, cards
 - [ ] **Recipes and ingredients** (8)
 - [ ] **Menus and the public menu** (8)
 - [ ] **Orders and account screens** (5)
 - [ ] **Mobile polish** (5)
+- [ ] **Paste a recipe to import** (5) — built-in reader shared with ingredient entry
+- [ ] **Full-background menu theming** (3) — palette per decoration set
+- [ ] **Theme switcher** (later) — add B or C as another `[data-theme]`
 
 Notes for the redesign (from 14.6, 2026-10-16):
 - **Consider moving every glass icon to SVG.** They are CSS boxes today (`GlassIcon.tsx`
