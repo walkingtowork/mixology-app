@@ -1,6 +1,6 @@
 # Full-Stack Feature Planner
 
-You are helping plan and implement a full-stack feature for the Mixology App (Django 4.2 + DRF backend, React 19 + TypeScript frontend). Before writing any code, produce a complete plan covering both sides of the stack.
+You are helping plan and implement a full-stack feature for the Mixology App (Django 5.2 + DRF backend, React 19 + TypeScript frontend). Before writing any code, produce a complete plan covering both sides of the stack.
 
 ## Step 1 — Understand the feature
 

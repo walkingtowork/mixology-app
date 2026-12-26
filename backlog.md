@@ -179,8 +179,19 @@ throttling is deferred until there is a reason.
 - [ ] **Backup routine** (3) — the Railway plan has no automatic backups; production is only
       backed up by a manual `pg_dump`. Until automated: dump before every schema or data
       migration. See `PROJECT_CONTEXT.md`
-- [ ] **Upgrade off Django 4.2** (5) — past end of life (April 2026), so no security patches.
-      Fine for a private app; a blocker for a public one. Target 5.2 LTS
+- [x] **Upgrade off Django 4.2** (5) — to 5.2 LTS (supported until April 2028), with DRF 3.18
+      and django-axes 9, which both need 5.2. No migrations. Python stays 3.12 for now;
+      5.2 also supports 3.13 and 3.14, so moving means changing `backend/.python-version`
+      and `ci.yml` together
+- [ ] **Duplicate ingredient in a recipe wipes the recipe's ingredients** (2) — found
+      2026-12-26. Sending the same ingredient twice is a 500 (unique constraint), and
+      `RecipeSerializer` is not in a transaction: on edit it has already deleted every
+      ingredient row, so the recipe is saved with only the ones before the duplicate.
+      Neither form stops you picking an ingredient twice. Fix: validate duplicates in the
+      serializer (a 400) and wrap `create`/`update` in `transaction.atomic()`
+- [ ] **Per-row ingredient errors show a useless message** (1) — `cocktailsApi` reads
+      `data.ingredients?.[0]` as a string, but a bad row's error is an object (a dict keyed
+      by row index since DRF 3.18). Rare while the form's pickers prevent bad rows
 - [ ] **Verify signup email addresses** (5) — invites are not tied to an email, so anyone with
       an invite can sign up with any address. Needed before public signup or real reset email
 - [ ] **Redis-backed throttling** (5) — `gunicorn --workers 3` with the local-memory cache

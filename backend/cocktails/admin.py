@@ -1,6 +1,7 @@
 from django.contrib import admin
 from django import forms
 from django.core.exceptions import ValidationError
+from django.db import models
 from .models import (
     Ingredient, Recipe, RecipeIngredient, IngredientCategory,
     Menu, MenuItem, Order, BuyListItem,
@@ -44,7 +45,10 @@ class RecipeAdmin(OwnedAdmin):
             'fields': ('owner', 'name', 'notes', 'garnish', 'source_url')
         }),
     )
-    
+    # A source typed without a scheme ("punchdrink.com/...") gets https://, not http://.
+    # This is Django 6's default; saying so now also silences 5.x's warning about the change.
+    formfield_overrides = {models.URLField: {'assume_scheme': 'https'}}
+
     def ingredient_count(self, obj):
         """Display the number of ingredients in the recipe."""
         return obj.recipe_ingredients.count()

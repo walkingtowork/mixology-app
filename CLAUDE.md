@@ -36,7 +36,7 @@ The core domain lives in `backend/cocktails/models.py`:
 When a category is created, a generic ingredient is auto-created for it (e.g., category "Rum" → ingredient "Rum"). This allows recipes to reference a category generically.
 
 ### Backend API
-- Django 4.2 + Django REST Framework; SQLite in development, Postgres on Railway
+- Django 5.2 LTS + Django REST Framework; SQLite in development, Postgres on Railway
 - URL namespace: all API routes under `/api/` (`backend/backend/urls.py` includes `api.urls`, `cocktails.urls` and `accounts.urls`)
 - ViewSets and serializers in `backend/cocktails/` handle CRUD for recipes, ingredients, categories, menus, orders and the buy list
 - `backend/accounts/` holds the custom `User`, login/logout/session, invite-only signup and password reset
