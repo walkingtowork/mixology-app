@@ -3,7 +3,7 @@ import IngredientList from './components/IngredientList';
 import IngredientDetail from './components/IngredientDetail';
 import RecipeDetail from './components/recipes/RecipeDetail';
 import RecipeLibrary from './components/recipes/RecipeLibrary';
-import RecipeForm from './components/RecipeForm';
+import RecipeEditor from './components/recipes/RecipeEditor';
 import CategoryList from './components/CategoryList';
 import HomePage from './components/HomePage';
 import MenuList from './components/menus/MenuList';
@@ -22,7 +22,6 @@ import RequireAuth from './auth/RequireAuth';
 import AppShell from './components/layout/AppShell';
 
 const RecipeDetailWrapper = () => <RecipeDetail key={useParams().id} />;
-const RecipeFormWrapper = () => <RecipeForm />;
 const IngredientDetailWrapper = () => <IngredientDetail />;
 
 /** The pages behind sign-in, inside the app's navigation. */
@@ -35,8 +34,8 @@ function SignedInApp() {
         <Route path="/recipes" element={<RecipeLibrary />}>
           <Route path=":id" element={<RecipeDetailWrapper />} />
         </Route>
-        <Route path="/recipes/new" element={<RecipeFormWrapper />} />
-        <Route path="/recipes/:id/edit" element={<RecipeFormWrapper />} />
+        <Route path="/recipes/new" element={<RecipeEditor />} />
+        <Route path="/recipes/:id/edit" element={<RecipeEditor />} />
         <Route path="/ingredients" element={<IngredientList />} />
         <Route path="/ingredients/:id" element={<IngredientDetailWrapper />} />
         <Route path="/categories" element={<CategoryList />} />

@@ -191,6 +191,7 @@ export async function createRecipe(recipe: Omit<Recipe, 'id'>): Promise<Recipe> 
     notes: recipe.notes || '',
     garnish: recipe.garnish || '',
     glass: recipe.glass || '',
+    source_url: recipe.source_url || null,
     ingredients: recipe.ingredients.map(ri => ({
       ingredient_id: ri.ingredient.id,
       amount: ri.amount,
@@ -225,6 +226,7 @@ export async function updateRecipe(id: number, recipe: Partial<Recipe>): Promise
   if (recipe.notes !== undefined) recipeData.notes = recipe.notes || '';
   if (recipe.garnish !== undefined) recipeData.garnish = recipe.garnish || '';
   if (recipe.glass !== undefined) recipeData.glass = recipe.glass || '';
+  if (recipe.source_url !== undefined) recipeData.source_url = recipe.source_url || null;
 
   if (recipe.ingredients !== undefined) {
     recipeData.ingredients = recipe.ingredients.map(ri => ({
