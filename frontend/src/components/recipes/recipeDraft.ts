@@ -1,6 +1,6 @@
 import { createIngredient, createRecipe, updateRecipe } from '../../services/cocktailsApi';
 import type { GlassType, Ingredient, Recipe, StockLevel, Unit } from '../../types/cocktails';
-import { fold } from './library';
+import { fold } from '../../utils/letters';
 import { optionName, type LineOption, type ResolvedLine } from './lineReader';
 
 /*

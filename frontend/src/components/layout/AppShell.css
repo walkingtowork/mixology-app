@@ -140,7 +140,8 @@
 /* ── Tablet: icon rail ───────────────────────────────────────── */
 @media (max-width: 1099px) and (min-width: 768px) {
   .app {
-    grid-template-columns: 84px minmax(0, 1fr);
+    --nav-width: 84px; /* the icon rail; pages centring on the content area read this */
+    grid-template-columns: var(--nav-width) minmax(0, 1fr);
   }
 
   .sidebar {

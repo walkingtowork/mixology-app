@@ -59,6 +59,37 @@ class IngredientAPITests(AuthenticatedAPITestCase):
         self.assertEqual(response.data[1]['name'], 'Lemon Juice')  # Ordered by name
         self.assertEqual(response.data[2]['name'], 'Vermouth')
 
+    def test_list_counts_the_recipes_each_ingredient_is_in(self):
+        for name in ('Martini', 'Gimlet'):
+            recipe = Recipe.objects.create(owner=self.user, name=name)
+            RecipeIngredient.objects.create(recipe=recipe, ingredient=self.ingredient1, amount=2, unit='oz')
+        response = self.client.get('/api/ingredients/')
+        counts = {row['name']: row['recipe_count'] for row in response.data}
+        self.assertEqual(counts, {'Gin': 2, 'Lemon Juice': 0, 'Vermouth': 0})
+
+    def test_the_list_takes_the_same_queries_however_many_ingredients(self):
+        category = IngredientCategory.objects.create(owner=self.user, name='Spirits')
+        Ingredient.objects.filter(owner=self.user).update(category=category)
+        with self.assertNumQueries(1):  # one query, whatever the number of ingredients
+            self.client.get('/api/ingredients/')
+        for i in range(10):
+            Ingredient.objects.create(owner=self.user, name=f'Extra {i}', category=category)
+        with self.assertNumQueries(1):
+            self.client.get('/api/ingredients/')
+
+    def test_an_update_returns_the_recipe_count(self):
+        recipe = Recipe.objects.create(owner=self.user, name='Martini')
+        RecipeIngredient.objects.create(recipe=recipe, ingredient=self.ingredient1, amount=2, unit='oz')
+        response = self.client.patch(f'/api/ingredients/{self.ingredient1.id}/', {'stock_level': 25}, format='json')
+        self.assertEqual(response.data['recipe_count'], 1)
+
+    def test_ingredients_inside_a_recipe_come_without_a_count(self):
+        recipe = Recipe.objects.create(owner=self.user, name='Martini')
+        RecipeIngredient.objects.create(recipe=recipe, ingredient=self.ingredient1, amount=2, unit='oz')
+        response = self.client.get(f'/api/recipes/{recipe.id}/')
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertNotIn('recipe_count', response.data['ingredients'][0]['ingredient'])
+
     def test_create_ingredient(self):
         """Test POST /api/ingredients/ creates a new ingredient."""
         url = '/api/ingredients/'
@@ -1272,6 +1303,15 @@ class CrossUserIsolationTests(TwoUserAPITestCase):
     Another user's object is a 404, not a 403: the response must not confirm that the id
     exists at all.
     """
+
+    def test_recipe_counts_ignore_another_users_recipes(self):
+        # The API never lets this happen; forced here to prove the count doesn't rely on that.
+        RecipeIngredient.objects.create(
+            recipe=self.theirs['recipe'], ingredient=self.mine['ingredient'], amount=1, unit='oz',
+        )
+        response = self.client.get('/api/ingredients/')
+        counts = {row['name']: row['recipe_count'] for row in response.data}
+        self.assertEqual(counts['Plymouth Gin'], 1)
 
     def test_lists_contain_only_my_rows(self):
         for name, url in [

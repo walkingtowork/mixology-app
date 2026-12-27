@@ -1,4 +1,5 @@
 import type { LibraryRecipe, RecipeIngredient } from '../../types/cocktails';
+import { byName, matchesWords } from '../../utils/letters';
 
 /*
  * The recipe library's search, filters and grouping. Pure functions, so the list component
@@ -49,9 +50,6 @@ export function writeFilters(f: LibraryFilters): URLSearchParams {
 
 export const isFiltered = (f: LibraryFilters) => Boolean(f.q || f.category || f.canMake || f.onMenu);
 
-/** Lower case without accents, so "creme" finds "Crème de cacao". */
-export const fold = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
-
 export const isOut = (ri: RecipeIngredient) => ri.ingredient.stock_level === 0;
 export const isLow = (ri: RecipeIngredient) => ri.ingredient.stock_level > 0 && ri.ingredient.stock_level <= 25;
 
@@ -60,10 +58,7 @@ export const canMakeNow = (r: LibraryRecipe) => r.ingredients.length > 0 && !r.i
 
 /** Search covers the name, the ingredients and the garnish. Every word has to match. */
 export function matchesSearch(r: LibraryRecipe, q: string): boolean {
-  const words = fold(q).split(/\s+/).filter(Boolean);
-  if (words.length === 0) return true;
-  const haystack = fold([r.name, r.garnish ?? '', ...r.ingredients.map(ri => ri.ingredient.name)].join(' '));
-  return words.every(w => haystack.includes(w));
+  return matchesWords([r.name, r.garnish ?? '', ...r.ingredients.map(ri => ri.ingredient.name)].join(' '), q);
 }
 
 export function applyFilters(recipes: LibraryRecipe[], f: LibraryFilters): LibraryRecipe[] {
@@ -74,7 +69,7 @@ export function applyFilters(recipes: LibraryRecipe[], f: LibraryFilters): Libra
     && (!f.onMenu || r.menus.length > 0));
   return f.sort === 'newest'
     ? shown.sort((a, b) => b.id - a.id)
-    : shown.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+    : shown.sort(byName);
 }
 
 /** The categories the recipes use, by name: the filter chips. */
@@ -87,24 +82,6 @@ export function usedCategories(recipes: LibraryRecipe[]): { id: number; name: st
     }
   }
   return [...byId].map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name));
-}
-
-/** The heading a recipe files under: its first letter, or # for a digit or symbol. */
-export function letterOf(name: string): string {
-  const first = fold(name.trim()).charAt(0).toUpperCase();
-  return first >= 'A' && first <= 'Z' ? first : '#';
-}
-
-/** Recipes already sorted by name, cut into runs under each letter. */
-export function groupByLetter(recipes: LibraryRecipe[]): { letter: string; recipes: LibraryRecipe[] }[] {
-  const groups: { letter: string; recipes: LibraryRecipe[] }[] = [];
-  for (const r of recipes) {
-    const letter = letterOf(r.name);
-    const last = groups.at(-1);
-    if (last?.letter === letter) last.recipes.push(r);
-    else groups.push({ letter, recipes: [r] });
-  }
-  return groups;
 }
 
 /** The ingredients, in a line: what a list row shows under the name. */

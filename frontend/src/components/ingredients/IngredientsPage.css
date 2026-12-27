@@ -1,0 +1,581 @@
+/*
+ * The Ingredients page (design/redesign-spec.md, step 5). The List view uses the library
+ * layout (styles/library.css); the Table view is a full-width page that scrolls as a whole,
+ * with panels in a drawer over it.
+ */
+
+/* ── The head, in every view ── */
+.ingredients-head {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ingredients-head--list {
+  padding: 28px 24px 12px;
+}
+
+.ingredients-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ingredients-views {
+  display: inline-flex;
+  padding: 3px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+}
+
+.ingredients-views button {
+  min-height: 32px;
+  padding: 0 14px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.ingredients-views button[aria-pressed='true'] {
+  background: var(--text);
+  color: var(--surface);
+}
+
+.ingredients-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ingredients-status-text {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ingredients-category-filter {
+  width: 190px;
+  flex-shrink: 0;
+}
+
+/* Table view: the title row carries the actions, and search sits beside the filters. */
+.ingredients-head--table {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 16px;
+  padding: 28px 32px 8px;
+}
+
+.ingredients-head--table .ingredients-title-row {
+  justify-content: flex-start;
+  gap: 20px;
+}
+
+.ingredients-head--table .library-chips {
+  margin: 0;
+  padding: 2px 0 4px;
+}
+
+.ingredients-head--table .library-search {
+  grid-column: 1;
+  max-width: 420px;
+}
+
+.ingredients-head--table .library-chips,
+.ingredients-head--table .library-status {
+  grid-column: 1 / -1;
+}
+
+/* ── List rows ── */
+.ingredient-row {
+  min-height: 52px;
+}
+
+.stock-dots {
+  display: inline-flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.stock-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--line);
+}
+
+.stock-dot[data-filled] {
+  background: var(--primary);
+}
+
+/* ── Stock picker: one row of segments ── */
+.stock-picker {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.stock-picker-option {
+  position: relative;
+  cursor: pointer;
+}
+
+.stock-picker-option input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.stock-picker-option span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius-input);
+  background: var(--surface);
+  font-weight: 800;
+  box-shadow: var(--lip);
+}
+
+.stock-picker-option input:checked + span {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--on-primary);
+  box-shadow: var(--lip-primary);
+}
+
+.stock-picker-option input:focus-visible + span {
+  box-shadow: var(--focus-ring);
+}
+
+.stock-picker-option input:disabled + span {
+  opacity: 0.6;
+}
+
+.stock-picker--sm {
+  display: inline-grid;
+  gap: 3px;
+}
+
+.stock-picker--sm .stock-picker-option span {
+  min-height: 26px;
+  padding: 0 7px;
+  border-width: 1px;
+  border-radius: 8px;
+  font-size: 0.72rem;
+  box-shadow: none;
+}
+
+.stock-picker--sm .stock-picker-option input:checked + span {
+  box-shadow: none;
+}
+
+/* ── A panel: an ingredient, a new one, the categories ── */
+.ingredient-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 760px;
+  padding: 32px;
+}
+
+.ingredient-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.ingredient-panel-title {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+.ingredient-panel-name {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ingredient-panel-name h2 {
+  overflow-wrap: anywhere;
+}
+
+.ingredient-rename {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ingredient-panel-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+}
+
+.ingredient-panel-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ingredient-panel-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.ingredient-buy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+}
+
+.ingredient-panel-more {
+  font-size: 0.9rem;
+}
+
+.ingredient-recipes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ingredient-recipes .chip {
+  text-decoration: none;
+}
+
+.ingredient-panel-foot {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+@container library-detail (max-width: 600px) {
+  .ingredient-panel {
+    padding: 24px 20px;
+  }
+
+  .ingredient-panel-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ingredient-panel-head {
+    gap: 14px;
+  }
+
+  .stock-picker {
+    gap: 5px;
+  }
+}
+
+/* ── Categories ── */
+.category-add {
+  display: flex;
+  gap: 10px;
+}
+
+.category-generic {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.category-generic input {
+  margin-top: 3px;
+}
+
+.category-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.category-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.category-row-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.category-row-name {
+  font-weight: 800;
+}
+
+.category-row-actions,
+.category-edit-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.category-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+/* ── Table view ── */
+.ingredients-table-page {
+  min-height: 100vh;
+  padding-bottom: 96px; /* room for the bar of ticked-row actions */
+}
+
+.ingredients-table-wrap {
+  padding: 0 32px;
+  container: ingredients-table / inline-size;
+}
+
+.ingredients-table-status {
+  min-height: 1.4em;
+  margin: 0 0 6px;
+  color: var(--on-primary-soft);
+  font-weight: 800;
+}
+
+.ingredients-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--surface);
+  border-radius: var(--radius-card-sm);
+  box-shadow: var(--lip-card);
+}
+
+.ingredients-table th,
+.ingredients-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line-dotted);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.ingredients-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--surface);
+  border-bottom: 2px solid var(--line);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.ingredients-table thead th:first-child { border-top-left-radius: var(--radius-card-sm); }
+.ingredients-table thead th:last-child { border-top-right-radius: var(--radius-card-sm); }
+.ingredients-table tbody tr:last-child > * { border-bottom: none; }
+
+.ingredients-table thead button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+
+.ingredients-sort-arrow {
+  display: inline-block;
+  min-width: 1em;
+  margin-left: 4px;
+}
+
+.ingredients-table tbody tr[data-ticked] > * {
+  background: var(--primary-soft);
+}
+
+.ingredients-table tbody tr[aria-current='true'] > * {
+  background: var(--warm-soft);
+}
+
+.ingredients-table-tick {
+  width: 36px;
+  text-align: center;
+}
+
+.ingredients-table-tick input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--primary);
+}
+
+.ingredients-table-name {
+  font-weight: 800;
+}
+
+.ingredients-table-name a {
+  color: var(--text);
+  margin-right: 8px;
+}
+
+.ingredients-table td.ingredients-table-category {
+  width: 210px;
+}
+
+.ingredients-table-used {
+  width: 80px;
+  font-weight: 700;
+}
+
+.ingredients-table-buy {
+  width: 90px;
+}
+
+.ingredients-buy-toggle {
+  min-height: 28px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--primary);
+  font-size: 0.8rem;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ingredients-buy-toggle:hover {
+  border-color: var(--line);
+}
+
+.ingredients-buy-toggle[aria-pressed='true'] {
+  background: var(--info-soft);
+  color: var(--on-info-soft);
+}
+
+/* Narrower tables (a tablet) drop the recipe count, then shrink the category column. */
+@container ingredients-table (max-width: 820px) {
+  .ingredients-table-used {
+    display: none;
+  }
+
+  .ingredients-table td.ingredients-table-category {
+    width: 170px;
+  }
+}
+
+/* The ticked-row actions: a dark bar held at the bottom of the window. */
+.ingredients-bulk {
+  position: fixed;
+  bottom: 20px;
+  left: calc(var(--nav-width) + (100vw - var(--nav-width)) / 2);
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px 10px 20px;
+  border-radius: var(--radius-pill);
+  background: var(--text);
+  box-shadow: var(--shadow-popover);
+  white-space: nowrap;
+}
+
+.ingredients-bulk-count {
+  color: var(--surface);
+  font-weight: 800;
+}
+
+.ingredients-bulk-select {
+  width: 150px;
+}
+
+.ingredients-bulk .btn-ghost {
+  color: var(--surface);
+}
+
+/* ── The drawer over the table ── */
+.ingredients-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  width: min(560px, 100%);
+  overflow-y: auto;
+  background: var(--bg);
+  border-left: 2px dashed var(--line);
+  box-shadow: var(--shadow-popover);
+  container: library-detail / inline-size;
+}
+
+.ingredients-drawer-close {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  z-index: 1;
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: var(--lip);
+  color: var(--text);
+  font-size: 1.5rem;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.ingredients-drawer-close:hover {
+  text-decoration: none;
+  background: var(--surface-raised);
+}
+
+.ingredients-drawer .ingredient-panel {
+  padding-top: 56px;
+}
+
+@media (max-width: 767px) { /* PHONE_QUERY */
+  .ingredients-head--list {
+    padding: 20px 16px 8px;
+  }
+
+  .ingredients-category-filter {
+    width: 150px;
+  }
+
+  .ingredient-panel {
+    padding: 20px 16px 32px;
+  }
+}

@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { LibraryRecipe } from '../../types/cocktails';
 import {
-  applyFilters, canMakeNow, formatAmount, groupByLetter, letterOf, matchesSearch, readFilters, usedCategories, writeFilters,
+  applyFilters, canMakeNow, formatAmount, matchesSearch, readFilters, usedCategories, writeFilters,
 } from './library';
+import { groupByLetter, letterOf } from '../../utils/letters';
 
 function recipe(id: number, name: string, ingredients: [string, number][] = [], extra: Partial<LibraryRecipe> = {}): LibraryRecipe {
   return {
@@ -48,7 +49,7 @@ describe('the recipe library rules', () => {
       [recipe(1, 'Bramble'), recipe(2, 'Aviation'), recipe(3, 'americano'), recipe(4, '21st Century')],
       readFilters(new URLSearchParams()),
     ));
-    expect(groups.map(g => [g.letter, g.recipes.map(r => r.name)])).toEqual([
+    expect(groups.map(g => [g.letter, g.items.map(r => r.name)])).toEqual([
       ['#', ['21st Century']],
       ['A', ['americano', 'Aviation']],
       ['B', ['Bramble']],

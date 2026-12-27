@@ -33,7 +33,7 @@ export default function HomePage() {
       <div className="home-stats">
         <StatCard to="/recipes" value={counts?.recipes ?? '—'} label="Recipes" />
         <StatCard to="/ingredients" value={counts?.ingredients ?? '—'} label="Ingredients" />
-        <StatCard to="/categories" value={counts?.categories ?? '—'} label="Categories" />
+        <StatCard to="/ingredients/categories" value={counts?.categories ?? '—'} label="Categories" />
       </div>
 
       <div className="home-glasses" aria-hidden="true">

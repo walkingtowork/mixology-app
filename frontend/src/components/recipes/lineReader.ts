@@ -1,5 +1,5 @@
 import type { Ingredient, Unit } from '../../types/cocktails';
-import { fold } from './library';
+import { fold } from '../../utils/letters';
 
 /*
  * Reads an ingredient line written the way recipes are written: "¾ oz lime juice",

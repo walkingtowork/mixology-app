@@ -8,8 +8,7 @@ import * as api from '../services/cocktailsApi';
 import App from '../App';
 import { negroni, user as host } from '../test/fixtures';
 import { renderAt } from '../test/render';
-import type { IngredientCategory, MenuStats as MenuStatsData } from '../types/cocktails';
-import CategoryList from './CategoryList';
+import type { MenuStats as MenuStatsData } from '../types/cocktails';
 import MenuStats from './menus/MenuStats';
 import OrdersPage from './orders/OrdersPage';
 
@@ -21,8 +20,6 @@ function deferred<T>() {
   const promise = new Promise<T>((r) => { resolve = r; });
   return { promise, resolve };
 }
-
-const gin = { id: 1, name: 'Gin', notes: 'Juniper first', ingredients: [], generic_ingredient: null } as IngredientCategory;
 
 function stats(overrides: Partial<MenuStatsData> = {}): MenuStatsData {
   return {
@@ -37,42 +34,6 @@ function stats(overrides: Partial<MenuStatsData> = {}): MenuStatsData {
     ...overrides,
   };
 }
-
-describe('categories', () => {
-  beforeEach(() => {
-    vi.mocked(api.fetchCategories).mockResolvedValue([gin]);
-  });
-
-  it('recovers when Retry succeeds after a failed load', async () => {
-    vi.mocked(api.fetchCategories)
-      .mockRejectedValueOnce(new Error('The server is down'))
-      .mockResolvedValueOnce([gin]);
-    const { user } = renderAt('/categories', <CategoryList />);
-
-    expect(await screen.findByText('The server is down')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Retry' }));
-
-    expect(await screen.findByText('Gin')).toBeInTheDocument();
-    expect(screen.queryByText('The server is down')).not.toBeInTheDocument();
-  });
-
-  it('opens the edit form with the category filled in', async () => {
-    const { user } = renderAt('/categories', <CategoryList />);
-
-    await user.click(await screen.findByRole('button', { name: 'Edit' }));
-
-    expect(screen.getByLabelText(/Name/)).toHaveValue('Gin');
-    expect(screen.getByLabelText('Notes')).toHaveValue('Juniper first');
-  });
-
-  it('opens an empty form for a new category', async () => {
-    const { user } = renderAt('/categories', <CategoryList />);
-
-    await user.click(await screen.findByRole('button', { name: '+ New Category' }));
-
-    expect(screen.getByLabelText(/Name/)).toHaveValue('');
-  });
-});
 
 describe('orders', () => {
   beforeEach(() => {

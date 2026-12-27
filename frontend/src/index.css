@@ -1,5 +1,6 @@
 @import './styles/theme.css';
 @import './styles/components.css';
+@import './styles/library.css';
 
 /*
  * Legacy names, mapped onto the new theme while pages are rebuilt one by one (the redesign
@@ -69,15 +70,17 @@
   box-sizing: border-box;
 }
 
+/* clip, not hidden: hidden on both makes <body> a scroll container that never scrolls, and
+   then sticky things (the sidebar, the ingredient table's header) stick to it, not the window. */
 html {
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  overflow-x: hidden;
+  overflow-x: clip;
   background-color: var(--bg);
   color: var(--text);
   font-family: var(--font-ui);

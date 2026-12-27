@@ -1,11 +1,12 @@
-import { Routes, Route, useParams } from 'react-router-dom';
-import IngredientList from './components/IngredientList';
-import IngredientDetail from './components/IngredientDetail';
+import { Navigate, Routes, Route, useParams } from 'react-router-dom';
 import RecipeDetail from './components/recipes/RecipeDetail';
 import RecipeLibrary from './components/recipes/RecipeLibrary';
 import RecipeEditor from './components/recipes/RecipeEditor';
 import RecipeImport from './components/recipes/RecipeImport';
-import CategoryList from './components/CategoryList';
+import IngredientsPage from './components/ingredients/IngredientsPage';
+import IngredientPanel from './components/ingredients/IngredientPanel';
+import NewIngredientPanel from './components/ingredients/NewIngredientPanel';
+import CategoryManager from './components/ingredients/CategoryManager';
 import HomePage from './components/HomePage';
 import MenuList from './components/menus/MenuList';
 import MenuForm from './components/menus/MenuForm';
@@ -23,7 +24,6 @@ import RequireAuth from './auth/RequireAuth';
 import AppShell from './components/layout/AppShell';
 
 const RecipeDetailWrapper = () => <RecipeDetail key={useParams().id} />;
-const IngredientDetailWrapper = () => <IngredientDetail />;
 
 /** The pages behind sign-in, inside the app's navigation. */
 function SignedInApp() {
@@ -38,9 +38,14 @@ function SignedInApp() {
         <Route path="/recipes/new" element={<RecipeEditor />} />
         <Route path="/recipes/import" element={<RecipeImport />} />
         <Route path="/recipes/:id/edit" element={<RecipeEditor />} />
-        <Route path="/ingredients" element={<IngredientList />} />
-        <Route path="/ingredients/:id" element={<IngredientDetailWrapper />} />
-        <Route path="/categories" element={<CategoryList />} />
+        {/* List or table (?view=table), with panels beside the list or in a drawer over the table. */}
+        <Route path="/ingredients" element={<IngredientsPage />}>
+          <Route path="new" element={<NewIngredientPanel />} />
+          <Route path="categories" element={<CategoryManager />} />
+          <Route path=":id" element={<IngredientPanel />} />
+        </Route>
+        {/* Categories moved onto the Ingredients page in the redesign; old links still land. */}
+        <Route path="/categories" element={<Navigate to="/ingredients/categories" replace />} />
         <Route path="/menus" element={<MenuList />} />
         <Route path="/menus/new" element={<MenuForm />} />
         <Route path="/menus/:id" element={<MenuDetail />} />

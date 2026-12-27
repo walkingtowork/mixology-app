@@ -158,7 +158,14 @@ link" is shown as coming later.
 3. Recipe editor with measure-first ingredient lines and the glass picker (and the shared
    line reader).
 4. Paste to import.
-5. Ingredients and categories.
+5. Ingredients and categories: one page, three views of the same bar sharing search,
+   filters and data, the view in the address. **5a**: List (A–Z, the open ingredient beside
+   it, like recipes) and Table (desktop and tablet: category and stock set in the row, sort
+   by column, tick rows and set category or stock or add to the buy list together; panels
+   open in a drawer over it). Categories fold into the page (`/ingredients/categories`;
+   the old page redirects), and "+ Add ingredient". **5b**: Shelves, ingredients grouped by
+   category, moved with a tick-and-move bar rather than drag. The mockup's "85 aren't in
+   a category" banner became a "No category N" filter chip.
 6. Menus: planner, decorations picker, and menu themes.
 7. Guest menu with full-background theming, orders, stats, account and login.
 8. The glass set redrawn, then mobile polish.

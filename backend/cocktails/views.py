@@ -5,7 +5,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle
 from django.db import transaction
-from django.db.models import Count, Max, Min
+from django.db.models import Count, F, Max, Min, Q
 from django.utils.cache import patch_cache_control
 from backend.throttling import GuestOrderCreateThrottle
 
@@ -59,6 +59,18 @@ class IngredientViewSet(OwnerScopedMixin, viewsets.ModelViewSet):
     search_fields = ['name']
     ordering_fields = ['name']
     ordering = ['name']
+
+    def get_queryset(self):
+        # How many recipes use each ingredient, counted in the same query. Only recipes with
+        # the ingredient's own owner count: the serializers already refuse anything else, so
+        # this is a second line, not the only one.
+        return super().get_queryset().select_related('category').annotate(
+            recipe_count=Count(
+                'recipe_ingredients__recipe',
+                filter=Q(recipe_ingredients__recipe__owner=F('owner')),
+                distinct=True,
+            ),
+        )
 
     @action(detail=True, methods=['get'], url_path='recipes')
     def recipes(self, request, pk=None):

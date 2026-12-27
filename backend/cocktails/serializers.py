@@ -75,10 +75,13 @@ class IngredientSerializer(UniqueNamePerOwnerMixin, serializers.ModelSerializer)
         required=False,
         allow_null=True,
     )
+    # Annotated by IngredientViewSet. Left out where the ingredient comes nested in a recipe,
+    # or straight from a create, which have no count to give (DRF skips a missing read-only).
+    recipe_count = serializers.IntegerField(read_only=True)
 
     class Meta:
         model = Ingredient
-        fields = ['id', 'name', 'category', 'category_id', 'is_generic', 'stock_level']
+        fields = ['id', 'name', 'category', 'category_id', 'is_generic', 'stock_level', 'recipe_count']
 
 
 class RecipeIngredientSerializer(serializers.ModelSerializer):
