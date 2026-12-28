@@ -1,0 +1,10 @@
+.new-menu,
+.new-menu-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.new-menu .btn {
+  align-self: flex-start;
+}

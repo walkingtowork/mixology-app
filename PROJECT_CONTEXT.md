@@ -82,8 +82,9 @@ Motivation: plan drink menus, track ingredient stock, and share menus with frien
 
 ## Menu decoration system
 
-**Status: in progress** on `feature/menu-theming-and-stats`. Full task breakdown in
-`tasks/tasks-menu-theming-and-stats.md`.
+**Status: shipped** 2026-09-20. In the redesign (step 6b) the picker moved from `MenuForm`,
+now gone, to the menu planner's Look tab (`menus/LookPanel.tsx`), and a menu's colours follow
+its art. The history below is kept for context.
 
 Decorations were hardcoded in `frontend/src/components/menus/PublicMenu.tsx`
 (`UmeDecoration` top-left, `TacoDecoration` bottom-right), with the SVG components in

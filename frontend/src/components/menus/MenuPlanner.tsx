@@ -15,6 +15,7 @@ import PlannerHeader from './PlannerHeader';
 import PlannerNotes from './PlannerNotes';
 import RecipeSheet from './RecipeSheet';
 import SharePanel from './SharePanel';
+import { useMenuLook } from './useMenuLook';
 import { plannerTabs, rememberTab, rememberedTab, startingTab, withAdded, type PlannerTab } from './planner';
 import './MenuPlanner.css';
 
@@ -62,6 +63,8 @@ function Planner({ menuId }: { menuId: number }) {
       .catch(() => {});
     return () => { ignore = true; };
   }, [menuId]);
+
+  const changeLook = useMenuLook(menuId, setMenu, setError);
 
   const loadRecipes = useCallback(() => {
     setRecipesFailed(false);
@@ -199,7 +202,7 @@ function Planner({ menuId }: { menuId: number }) {
 
   return (
     <>
-      <div className="planner" inert={sheet !== null}>
+      <div className={`planner${tab === 'look' ? ' planner--look' : ''}`} inert={sheet !== null}>
         <section className="planner-main" aria-label="Menu">
           <PlannerHeader
             menu={menu}
@@ -244,7 +247,7 @@ function Planner({ menuId }: { menuId: number }) {
                 onNew={() => openSheet(null)}
               />
             )}
-            {tab === 'look' && <LookPanel menu={menu} />}
+            {tab === 'look' && <LookPanel menu={menu} onChange={next => changeLook(next, menu)} />}
             {tab === 'share' && <SharePanel menu={menu} />}
           </div>
         </section>

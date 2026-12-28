@@ -3,7 +3,7 @@
   position: relative;
   overflow: hidden;
   border-radius: var(--radius-card);
-  background: var(--menu-bg);
+  background: var(--menu-cover);
   color: var(--menu-text);
   box-shadow: 0 4px 0 var(--menu-lip);
 }

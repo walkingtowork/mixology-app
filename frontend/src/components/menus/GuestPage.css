@@ -1,0 +1,139 @@
+/* The guest's page, in the menu's own colours (menuPalettes.ts). Laid out for a phone. */
+.guest-page {
+  position: relative;
+  min-height: 100%;
+  overflow: hidden;
+  padding: 26px 16px;
+  background: var(--menu-bg);
+  color: var(--menu-text);
+}
+
+/* Room for the art below the last drink, so no words sit on it. */
+.guest-page--bottom-art {
+  padding-bottom: 150px;
+}
+
+.guest-page > :not([aria-hidden]) {
+  position: relative;
+  z-index: 1;
+}
+
+/* On the right, clear of the top-left art. */
+.guest-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  min-height: 142px;
+  padding: 4px 6px 0;
+  text-align: right;
+}
+
+.guest-kicker {
+  color: var(--menu-muted);
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.guest-title {
+  max-width: 260px;
+  margin: 2px 0 10px;
+  color: var(--menu-text);
+  font-family: var(--font-display);
+  font-size: 2.35rem;
+  font-weight: 600;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.guest-who {
+  display: flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 17px;
+  background: var(--menu-card);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.guest-drinks {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guest-drink {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 24px;
+  background: var(--menu-card);
+  box-shadow: 0 3px 0 var(--menu-lip);
+}
+
+.guest-glass {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  background: var(--menu-tile);
+  color: var(--glass-ink);
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+
+.guest-drink-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.guest-drink-name {
+  color: var(--menu-text);
+  font-family: var(--font-display);
+  font-size: 1.18rem;
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.guest-drink-ingredients {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  margin-top: 2px;
+  color: var(--menu-muted);
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+.guest-order {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  height: 44px;
+  padding: 0 17px;
+  border-radius: 22px;
+  background: var(--menu-accent);
+  box-shadow: 0 3px 0 var(--menu-accent-lip);
+  color: var(--menu-on-accent);
+  font-weight: 800;
+}
+
+.guest-page .menu-notes {
+  margin: 24px 6px 0;
+  padding-top: 20px;
+  border-top: 2px dashed var(--menu-lip);
+  color: var(--menu-text);
+}
+
+.guest-page .menu-notes-header {
+  color: var(--menu-text);
+}

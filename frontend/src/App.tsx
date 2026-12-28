@@ -9,7 +9,7 @@ import NewIngredientPanel from './components/ingredients/NewIngredientPanel';
 import CategoryManager from './components/ingredients/CategoryManager';
 import HomePage from './components/HomePage';
 import MenuList from './components/menus/MenuList';
-import MenuForm from './components/menus/MenuForm';
+import NewMenu from './components/menus/NewMenu';
 import MenuPlanner from './components/menus/MenuPlanner';
 import MenuStats from './components/menus/MenuStats';
 import PublicMenu from './components/menus/PublicMenu';
@@ -24,6 +24,8 @@ import RequireAuth from './auth/RequireAuth';
 import AppShell from './components/layout/AppShell';
 
 const RecipeDetailWrapper = () => <RecipeDetail key={useParams().id} />;
+
+const MenuEditRedirect = () => <Navigate to={`/menus/${useParams().id}`} replace />;
 
 /** The pages behind sign-in, inside the app's navigation. */
 function SignedInApp() {
@@ -47,9 +49,10 @@ function SignedInApp() {
         {/* Categories moved onto the Ingredients page in the redesign; old links still land. */}
         <Route path="/categories" element={<Navigate to="/ingredients/categories" replace />} />
         <Route path="/menus" element={<MenuList />} />
-        <Route path="/menus/new" element={<MenuForm />} />
+        <Route path="/menus/new" element={<NewMenu />} />
         <Route path="/menus/:id" element={<MenuPlanner />} />
-        <Route path="/menus/:id/edit" element={<MenuForm />} />
+        {/* A menu is edited in its planner since the redesign; old links still land. */}
+        <Route path="/menus/:id/edit" element={<MenuEditRedirect />} />
         <Route path="/menus/:id/stats" element={<MenuStats />} />
         <Route path="/orders" element={<OrdersPage />} />
         <Route path="/account" element={<PersonalInfoPage />} />
