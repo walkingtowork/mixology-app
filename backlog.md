@@ -141,6 +141,10 @@ like it has two selected items). Both are fixed by step 1: semantic tokens in
       creation order). Needs a `position` on `RecipeIngredient` (additive migration, see
       `safe-migration`), the serializer to read and write it, then drag (and a keyboard
       alternative) in `IngredientLines`
+- [ ] **Name the icon-only nav on tablets** (1) — at 768–1099px `AppShell.css` hides the nav labels with
+      `display: none`, which hides them from screen readers too, so Home, Recipes, Ingredients, Menus,
+      New recipe and the logo's link have no name (Orders has its own `aria-label`). Hide the labels
+      visually instead, or give the links an `aria-label`, and add a `title` so hovering names them
 - [ ] **Warn before leaving the editor by an in-app link** (3) — step 3 only warns on
       closing or reloading the tab (`beforeunload`). Following a nav link or the back link
       with unsaved changes loses them silently. React Router's `useBlocker` needs a data
