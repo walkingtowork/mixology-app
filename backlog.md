@@ -249,12 +249,27 @@ vision.
 - [ ] **Starter bar** (5) — decided 2026-12-28, replacing the wizard idea. A new account is offered "Add a
       starter bar": it lists the drinks and ingredients about to be created, then asks to confirm. Added
       once, it's never offered again. Turned down, it asks "are you sure?", then never offers again. The
-      answer is kept on the account, and accounts that already have recipes are never asked. Contents
-      proposed to the user, not yet confirmed: Old Fashioned, Whiskey Sour, Manhattan, Negroni, Tom
-      Collins, Gimlet, Daiquiri, Margarita (12 ingredients between them)
+      answer is kept on the account, and accounts that already have recipes are never asked. Each
+      ingredient has an "I have this" tick; unticked ones are added as empty, so "Can make now" is true.
+      The drinks, chosen by the user (15 ingredients between them):
+      - Old Fashioned: 2 oz bourbon, ¼ oz simple syrup, 2 dashes Angostura bitters
+      - Whiskey Sour: 2 oz bourbon, ¾ oz lemon juice, ¾ oz simple syrup, ½ oz egg white
+      - Manhattan: 2 oz bourbon, 1 oz sweet vermouth, 2 dashes Angostura bitters
+      - Negroni: 1 oz gin, 1 oz Campari, 1 oz sweet vermouth
+      - Gin Fizz: 2 oz gin, 1 oz lemon juice, ¾ oz simple syrup, ½ oz egg white, 1 oz soda water
+      - Rum Espresso Martini: 2 oz light rum, 1 oz espresso, ½ oz coffee liqueur, ¼ oz simple syrup
+      - Daiquiri: 2 oz light rum, 1 oz lime juice, ¾ oz simple syrup
+      - Margarita: 2 oz tequila, 1 oz orange liqueur, 1 oz lime juice
 - [ ] **Import many recipes at once** (8) — raised by the user 2026-12-28: their own library came from a
-      one-off script, and nobody else has that. Proposed: paste or upload many recipes (text or CSV),
+      one-off script, and nobody else has that. Agreed, to build after "Take a look inside":
+      paste or upload many recipes (text or CSV),
       read each with `recipes/recipeReader.ts`, review them in one list, and create the ticked ones
+- [ ] **Share a library or a menu with a friend** (8) — the user liked this 2026-12-28 and put it here for
+      later: a friend picks some or all of your drinks and copies them into their own bar. The first
+      feature where one account sees another's data, so it starts with the `owner-scoping` skill: an
+      unguessable link the owner makes and can switch off, copies that never point back at the
+      original's rows, and nothing shown but the recipes themselves. `clone_user_data` already
+      copies a whole bar safely
 - [ ] **Recipe tags** (8) — use `tasks/prd-tags.md`, but review it first
 - [ ] **Ingredient substitutions** (8) — not yet defined; may be a 13
 - [ ] **Recipes for home-made ingredients** (8) — linking a recipe to the ingredient it
