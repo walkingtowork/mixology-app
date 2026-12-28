@@ -1,10 +1,18 @@
 import type { DrinkStat, MenuStats } from '../../types/cocktails';
 
-/** A glass is drawn for every drink up to this many of one; past it, a menu's drinks become bars. */
-export const GLASSES_UP_TO = 20;
+/** The size of a drawn glass, and the space between two, in px. */
+export const GLASS_SIZE = 28;
+export const GLASS_GAP = 2;
 
-/** `drinks` come most ordered first. All of a menu's drinks are drawn alike, so they compare. */
-export const drawAsBars = (drinks: DrinkStat[]) => (drinks[0]?.count ?? 0) > GLASSES_UP_TO;
+/**
+ * Whether to draw bars instead of a glass per drink: when the drink ordered most has more glasses
+ * than fit on one line of `lineWidth` px (0 is not measured yet). `drinks` come most ordered
+ * first. All of a menu's drinks are drawn alike, so they compare.
+ */
+export const drawAsBars = (drinks: DrinkStat[], lineWidth: number) => {
+  const most = drinks[0]?.count ?? 0;
+  return lineWidth > 0 && most * (GLASS_SIZE + GLASS_GAP) - GLASS_GAP > lineWidth;
+};
 
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
 

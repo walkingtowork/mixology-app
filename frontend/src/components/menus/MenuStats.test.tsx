@@ -1,11 +1,11 @@
 import { screen, within } from '@testing-library/react';
 import { Route, Routes } from 'react-router-dom';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as api from '../../services/cocktailsApi';
 import { renderAt } from '../../test/render';
 import type { DrinkStat, MenuStats as Stats } from '../../types/cocktails';
 import MenuStats from './MenuStats';
-import { favorite, GLASSES_UP_TO } from './stats';
+import { drawAsBars, favorite, GLASS_GAP, GLASS_SIZE } from './stats';
 
 vi.mock('../../services/cocktailsApi');
 
@@ -21,6 +21,11 @@ const party: Stats = {
     { name: 'Ben', count: 1, drinks: [{ name: 'Negroni', count: 1 }] },
   ],
 };
+
+/** The width `n` glasses take up on one line. */
+const lineOf = (n: number) => n * GLASS_SIZE + (n - 1) * GLASS_GAP;
+
+afterEach(() => { vi.restoreAllMocks(); });
 
 function renderStats(stats: Stats) {
   vi.mocked(api.fetchMenuStats).mockResolvedValue(stats);
@@ -39,10 +44,18 @@ describe('menu stats', () => {
     expect(screen.getByText('Negroni ×2, Aviation')).toBeInTheDocument();
   });
 
-  it('turns the glasses into bars once there are too many to draw', async () => {
-    renderStats({ ...party, drinks: [drink(7, 'Negroni', GLASSES_UP_TO + 1), drink(8, 'Aviation', 2)] });
+  it('turns every drink into a bar once one has more glasses than fit on a line', async () => {
+    vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(lineOf(3) - 1);
+    renderStats(party);
     expect(await screen.findByRole('region', { name: 'Drinks' })).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'A glass for every drink' })).not.toBeInTheDocument();
+  });
+
+  it('keeps the glasses when the longest line just fits', async () => {
+    vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(lineOf(3));
+    renderStats(party);
+    expect(await screen.findByRole('region', { name: 'A glass for every drink' })).toBeInTheDocument();
+    expect(drawAsBars([drink(7, 'Negroni', 4)], lineOf(3))).toBe(true);
   });
 
   it('offers another try when it fails to load', async () => {

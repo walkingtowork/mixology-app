@@ -63,7 +63,7 @@ export default function RecipeListPane({ recipes, error, selectedId, phone }: Pr
           inputRef={searchBox}
         />
 
-        <div className="library-chips library-chips--wrap" role="group" aria-label="Filters">
+        <div className="library-chips" role="group" aria-label="Filters">
           <button type="button" className="chip" aria-pressed={filters.canMake} onClick={() => update({ canMake: !filters.canMake })}>
             Can make now
           </button>

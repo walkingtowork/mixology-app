@@ -59,7 +59,7 @@ Use the `owner-scoping` skill whenever you add or change a model, endpoint, acti
 
 ### Frontend
 - React 19 + TypeScript + Vite; React Router v7 for navigation
-- **A redesign is under way** (direction A, "Island cozy"): `design/redesign-spec.md` has the tokens, components, layout and build order. Each step is a PR into the long-lived `redesign` branch, which merges to `main` once at the end. Every page is rebuilt; some glass changes and mobile polish are left
+- **A redesign is under way** (direction A, "Island cozy"): `design/redesign-spec.md` has the tokens, components, layout and build order. Each step is a PR into the long-lived `redesign` branch, which merges to `main` once at the end. Every page is rebuilt, and the glasses and mobile polish are done
 - **Theme tokens**: `src/styles/theme.css`, under `[data-theme="cozy"]`. Components use only these semantic names, never raw colours, so another theme is one more block. Shared classes (`card`, `chip`, `tag`, `page-title`) are in `src/styles/components.css`; form inputs take `form-input` and `form-label` (`index.css`)
 - **Core components** in `src/components/ui/`: `Button`, `Select` (use it instead of a native `<select>`), `GlassIcon` (every glass is SVG; the one list of glasses is `GLASSES` in `types/cocktails.ts`), `GlassPicker` (choose a glass), `FormField` (a label, an input and what's wrong with it)
 - **App shell** in `src/components/layout/`: a sidebar on desktop, an icon rail on tablets (768–1099px), a top bar and bottom tab bar on phones (`PHONE_QUERY` in `hooks/useMediaQuery.ts`; CSS breakpoints mark themselves with a `PHONE_QUERY` comment). Nav items are in `layout/nav.ts`. Page routes stay in `App.tsx`
@@ -77,6 +77,7 @@ Use the `owner-scoping` skill whenever you add or change a model, endpoint, acti
 - `orders/OrdersProvider` holds the orders waiting to be made for the whole app: it checks every 15s while the page is visible, and the nav's count and `orders/OrdersPage` both read it (`useOrders`). Which drink is open, and what the "served" button covers, are pure, in `orders/queue.ts`. `?today=true` on `/api/orders/` means the last 12 hours, not the date: the server's date is UTC and turns over mid-evening in the US
 - **Keep the user's place.** The recipe library keeps its filters in the address (`?q=…&cat=…`) and its scroll in `sessionStorage`. Anything that leaves the list and comes back (open, edit, save, cancel) carries the query string and `state: { backToList: true }`
 - `auth/AuthPage` is the layout of every signed-out page: the back bar of glasses beside the form, or above it on a phone. `auth/AccountPage` (`/account`) is a list of rows, each opening its own form; a row runs the save, so it can't be closed on a refusal nobody saw
+- **On a phone:** nothing scrolls sideways (wrap instead), a fixed bar is solid and reaches the edge it's fixed to, and text inputs are at least `1rem` or iOS zooms in. `html`/`body` clip overflow, so check elements' own widths (`design/redesign-spec.md`, step 8)
 - A layout that depends on its column's width uses a container query, not a window media query (see `recipes/RecipeDetail.css`)
 - API calls are same-origin by default (`VITE_API_BASE_URL` defaults to empty); set it only to bypass the proxy and call a backend directly
 

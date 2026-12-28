@@ -100,9 +100,7 @@
 }
 
 .stats-poured {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px;
+  display: flex; /* one line, always: glasses that wouldn't fit are drawn as bars */
 }
 
 .stats-no-glass {

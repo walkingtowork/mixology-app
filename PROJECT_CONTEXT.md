@@ -146,7 +146,7 @@ colour to reach for. Fixing the palette properly gives Orders somewhere to go.
 ## Menu order stats
 
 **Status: shipped**, and redrawn in the redesign (step 7b-1): the favorite, then a glass per
-drink ordered (bars once any drink passes 20), then guests. Task breakdown in
+drink ordered (bars for all of them once one has more than fit on a line), then guests. Task breakdown in
 `tasks/tasks-menu-theming-and-stats.md`.
 
 An admin-only, per-menu page answering "what actually got drunk." Not visible to guests.

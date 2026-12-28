@@ -34,12 +34,12 @@ export default function LookPanel({ menu, draft, onDraft, onSaved }: Props) {
   const [mixing, setMixing] = useState(() => isOwnMix(shown));
   const picks = useRef<HTMLDivElement>(null);
 
-  // Bring what's chosen into view within its own scroller, never moving the page.
+  // Beside the preview the choices scroll on their own: bring what's chosen into view there,
+  // never moving the page.
   useLayoutEffect(() => {
-    picks.current?.querySelectorAll<HTMLElement>('.look-tile.is-chosen').forEach(tile => {
-      const scroller = tile.closest<HTMLElement>(mixing ? '.look-tiles' : '.look-picks')!;
+    const scroller = picks.current;
+    scroller?.querySelectorAll<HTMLElement>('.look-tile.is-chosen').forEach(tile => {
       const [t, s] = [tile.getBoundingClientRect(), scroller.getBoundingClientRect()];
-      if (t.right > s.right) scroller.scrollLeft += t.right - s.right + 24;
       if (t.bottom > s.bottom) scroller.scrollTop += t.bottom - s.bottom + 24;
     });
   }, [mixing]);
