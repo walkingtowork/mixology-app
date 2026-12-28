@@ -29,7 +29,7 @@ Last updated: 2026-10-13
 **Frontend** — React/Vite on Vercel: `https://thebarcart.vercel.app` (renamed 2026-09-21;
 the old `mixology-app-eight.vercel.app` stays as a 307 redirect, which keeps already-printed
 QR codes working). Share URLs are built from `window.location.origin`
-(`MenuDetail.tsx:273`, `:384`), so nothing is hardcoded and new QR codes pick up the new
+(`shareUrl` in `menus/planner.ts`), so nothing is hardcoded and new QR codes pick up the new
 domain automatically.
 - Repo: `walkingtowork/mixology-app`, root directory: `frontend/`
 - **Same-origin since 2026-10-13.** `frontend/vercel.json` rewrites `/api`, `/admin` and
@@ -151,7 +151,7 @@ An admin-only, per-menu page answering "what actually got drunk." Not visible to
 Decided 2026-09-18:
 
 - Lives at **`/menus/:id/stats`** — its own page per menu, not a modal and not inline on
-  `MenuDetail` (the planning screen, which should stay free of pre-party zeros). The
+  `MenuPlanner` (the planning screen, which should stay free of pre-party zeros). The
   existing `/menus` list is already the "all menus" view, so no new list screen is needed
 - Counts are **all-time per menu** — no per-night grouping, no date filter
 - Shows headline tiles (total drinks, unique guests, top drink), a ranked by-drink bar

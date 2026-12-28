@@ -173,7 +173,16 @@ link" is shown as coming later.
    a category" banner became a "No category N" filter chip. **5c**: the recipe library's
    category chips became one "Ingredient" dropdown, and Home shows the active menu's drinks
    as cards, each opening its recipe (chosen over a calmer single card with only a link).
-6. Menus: planner, decorations picker, and menu themes.
+6. Menus. **6a**: the planner (`/menus/:id`): the drinks, with a panel beside them whose tabs
+   are Add (your recipes, those you can make now first), Look and Share (link, QR code). On a
+   phone the drinks are a tab too. Each menu reopens on the tab it was last left on, in that
+   browser; a new one starts on Add. The pencil by the name renames or deletes the menu. A menu
+   that isn't live says so and has "Go live". Recipes are written and edited in a drawer, with
+   the same form as `/recipes/new`. "All menus" is a card per menu in its own colours. **6b**:
+   the Look tab: looks in groups (corner art plus colours, one entry each, built to grow) beside
+   a large live preview of the guest page, and "Mix your own" corners. Colours follow the top
+   art, or the bottom art when the top is empty (`menus/menuPalettes.ts`), so they need no new
+   field. Black art (bats, cat, cobweb) gets the lighter dusk palette, as it vanishes on night.
 7. Guest menu with full-background theming, orders, stats, account and login.
 8. The glass set redrawn, then mobile polish.
 
