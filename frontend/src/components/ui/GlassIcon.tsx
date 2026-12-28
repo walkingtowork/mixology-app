@@ -9,7 +9,7 @@ import './GlassIcon.css';
  * them centres in a circle or tile without per-glass nudging.
  *
  * Colours come from theme tokens (--glass-* in styles/theme.css); a caller can pass `liquid`
- * to tint one drink.
+ * to tint one drink, from DRINK_COLORS (drinkVar in utils/drinkColors.ts).
  */
 
 interface Shape {
@@ -21,7 +21,7 @@ interface Shape {
   extra?: () => ReactNode;
   /** A garnish on the rim, drawn last so it sits in front of the glass. */
   garnish?: () => ReactNode;
-  /** A fixed body colour for an opaque glass, ignoring the drink's colour. */
+  /** An opaque glass's own colour, when it isn't given one. */
   body?: string;
 }
 
@@ -138,7 +138,7 @@ interface GlassIconProps {
   size?: number;
   /** Show the glass's name on hover. Off where the name would be noise, as in an avatar. */
   tooltip?: boolean;
-  /** The drink's colour; defaults to the theme's --glass-liquid. */
+  /** The drink's colour, or the glaze of an opaque glass; defaults to the theme's. */
   liquid?: string;
 }
 
@@ -146,7 +146,7 @@ export default function GlassIcon({ glass, size = 50, tooltip = true, liquid }: 
   if (!glass) return null;
   const shape = SHAPES[glass];
   if (!shape) return null;
-  const fill = shape.body ?? liquid ?? 'var(--glass-liquid)';
+  const fill = liquid ?? shape.body ?? 'var(--glass-liquid)';
   const title = tooltip ? GLASS_LABELS[glass] : undefined;
   return (
     <span className="glass-icon" title={title} style={{ width: size, height: size }}>

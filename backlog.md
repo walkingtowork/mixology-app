@@ -105,13 +105,12 @@ like it has two selected items). Both are fixed by step 1: semantic tokens in
       signed-out pages (step 7b-2)
 - [x] **A better logo** (3) — the two-shelf trolley, picked 2026-12-28 to try for a while, with a tab
       icon and a home screen icon. All five options, and how to switch, are in `design/logo/`
-- [ ] **Drinks in different colours** (8) — asked for by the user 2026-12-28: every drink being
-      the same amber is repetitive. Idea: give each ingredient a "liquid" colour from a preset
-      of about 9, and let a drink's colour follow from its ingredients (or be picked on the
-      recipe). The same presets for the glass that is your account picture. `GlassIcon` already
-      takes a `liquid` colour, so the work is the choice, storing it (additive migrations, see
-      `safe-migration`) and passing it everywhere a glass is drawn. The presets need to be
-      theme tokens. Decide first how a mixed drink gets its colour; mock it up
+- [ ] **Drinks in different colours** (5) — decided 2026-12-28. The twelve colours (`DRINK_COLORS`) and
+      the picker are in, used by account pictures. Still to do: an ingredient's colour is guessed from
+      its name, then its category, and can be changed; a drink takes the colour of the ingredient that
+      tints it most, and can be overridden on the recipe. Bottles take their ingredient's colour. A drink
+      with no glass keeps its letter on a tinted tile. Known wrong guesses to override or fix: Grasshopper
+      (green) and 21st Century (pale)
 - [ ] **Choose the circle behind your picture** (2) — asked for by the user 2026-12-28 and paused: the
       picture's colour changes the drink; the circle behind it could be a second choice
 - [x] **Revise a few glasses** (2) — step 8: one large cube in Rocks, no ice in Old Fashioned,
@@ -247,9 +246,15 @@ vision.
       page of its own, with notes, to shop from
 - [x] **Standalone "add ingredient" on the Ingredients page** (2) — "+ Add ingredient",
       step 5a
-- [ ] **Starter-ingredient wizard** (8) — a new account starts completely empty, so a
-      friend's first load is three empty pages. A guided "stock your bar" wizard on first
-      login. Deferred during multi-user planning to keep the ownership model open
+- [ ] **Starter bar** (5) — decided 2026-12-28, replacing the wizard idea. A new account is offered "Add a
+      starter bar": it lists the drinks and ingredients about to be created, then asks to confirm. Added
+      once, it's never offered again. Turned down, it asks "are you sure?", then never offers again. The
+      answer is kept on the account, and accounts that already have recipes are never asked. Contents
+      proposed to the user, not yet confirmed: Old Fashioned, Whiskey Sour, Manhattan, Negroni, Tom
+      Collins, Gimlet, Daiquiri, Margarita (12 ingredients between them)
+- [ ] **Import many recipes at once** (8) — raised by the user 2026-12-28: their own library came from a
+      one-off script, and nobody else has that. Proposed: paste or upload many recipes (text or CSV),
+      read each with `recipes/recipeReader.ts`, review them in one list, and create the ticked ones
 - [ ] **Recipe tags** (8) — use `tasks/prd-tags.md`, but review it first
 - [ ] **Ingredient substitutions** (8) — not yet defined; may be a 13
 - [ ] **Recipes for home-made ingredients** (8) — linking a recipe to the ingredient it

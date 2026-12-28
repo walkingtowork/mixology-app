@@ -6,6 +6,7 @@ export const user: User = {
   email: 'host@example.com',
   fullname: '',
   avatar_glass: '',
+  avatar_color: '',
   can_invite: false,
 };
 

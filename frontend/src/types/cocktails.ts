@@ -33,6 +33,25 @@ export type PictureType = GlassType | CartType;
 /** Every account picture, in display order. */
 export const PICTURES: readonly { value: PictureType; label: string }[] = [...GLASSES, ...CARTS];
 
+/** What a drink can look like in its glass. The backend's list is DRINK_COLOR_CHOICES
+ *  (cocktails/models.py); the colours themselves are --drink-* in styles/theme.css. */
+export const DRINK_COLORS = [
+  { value: 'clear', label: 'Clear' },
+  { value: 'cream', label: 'Cream' },
+  { value: 'lemon', label: 'Lemon' },
+  { value: 'honey', label: 'Honey' },
+  { value: 'orange', label: 'Orange' },
+  { value: 'whiskey', label: 'Whiskey' },
+  { value: 'red', label: 'Red' },
+  { value: 'pink', label: 'Pink' },
+  { value: 'berry', label: 'Berry' },
+  { value: 'blue', label: 'Blue' },
+  { value: 'green', label: 'Green' },
+  { value: 'coffee', label: 'Coffee' },
+] as const;
+
+export type DrinkColor = (typeof DRINK_COLORS)[number]['value'];
+
 export type StockLevel = 0 | 25 | 50 | 75 | 100;
 
 export interface IngredientCategory {
@@ -134,6 +153,7 @@ export interface ProfileChanges {
   fullname?: string;
   email?: string;
   avatar_glass?: PictureType | '';
+  avatar_color?: DrinkColor | '';
   current_password?: string;
 }
 
@@ -144,6 +164,8 @@ export interface User {
   fullname: string;
   /** The glass shown as their picture in the account chip; '' shows their initial. */
   avatar_glass: PictureType | '';
+  /** The colour of the drink in the picture. Blank keeps the picture's own colours. */
+  avatar_color: DrinkColor | '';
   /** Granted "Can add invite" in Django admin, so the account menu offers invites. */
   can_invite: boolean;
 }

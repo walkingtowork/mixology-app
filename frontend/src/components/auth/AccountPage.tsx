@@ -5,6 +5,7 @@ import { changePassword, updateProfile } from '../../services/cocktailsApi';
 import { PICTURES, type User } from '../../types/cocktails';
 import { pageScrollTop, scrollPageTo } from '../../utils/pageScroll';
 import Button from '../ui/Button';
+import ColorPicker from '../ui/ColorPicker';
 import FormField from '../ui/FormField';
 import GlassPicker from '../ui/GlassPicker';
 import NewPasswordFields from './NewPasswordFields';
@@ -121,15 +122,18 @@ interface UserFormProps {
 function PictureForm({ user, row }: UserFormProps) {
   const { updateUser } = useAuth();
   const [glass, setGlass] = useState(user.avatar_glass);
+  const [color, setColor] = useState(user.avatar_color);
   return (
     <RowFields
-      name="Change picture" submit="Save" row={row} ready={glass !== user.avatar_glass}
-      request={async () => updateUser(await updateProfile({ avatar_glass: glass }))}
+      name="Change picture" submit="Save" row={row}
+      ready={glass !== user.avatar_glass || color !== user.avatar_color}
+      request={async () => updateUser(await updateProfile({ avatar_glass: glass, avatar_color: color }))}
     >
       <GlassPicker
-        label="Your picture" options={PICTURES} compact value={glass} onChange={setGlass}
-        none={{ label: 'Initial', art: <UserAvatar user={{ ...user, avatar_glass: '' }} size={40} /> }}
+        label="Your picture" options={PICTURES} compact value={glass} onChange={setGlass} color={color}
+        none={{ label: 'Initial', last: true, art: <UserAvatar user={{ ...user, avatar_glass: '', avatar_color: color }} size={40} /> }}
       />
+      <ColorPicker label="Its color" none="Original" value={color} onChange={setColor} />
     </RowFields>
   );
 }

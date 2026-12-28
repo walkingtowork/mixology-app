@@ -7,7 +7,7 @@ from django.db import models
 from django.db.models.functions import Lower
 from django.utils import timezone
 
-from cocktails.models import GLASS_CHOICES
+from cocktails.models import DRINK_COLOR_CHOICES, GLASS_CHOICES
 
 # What a user's picture can be: any recipe glass, or one of the app's bar carts or its shaker.
 AVATAR_CHOICES = GLASS_CHOICES + [
@@ -45,6 +45,9 @@ class User(AbstractUser):
     # One of AVATAR_CHOICES, shown as the user's picture in the account chip.
     # Blank shows their initial instead.
     avatar_glass = models.CharField(max_length=20, choices=AVATAR_CHOICES, blank=True)
+    # The colour of the drink in it (or the cart's paint, or the circle behind an initial).
+    # Blank keeps the picture's own colours.
+    avatar_color = models.CharField(max_length=20, choices=DRINK_COLOR_CHOICES, blank=True)
 
     class Meta:
         verbose_name = "User"

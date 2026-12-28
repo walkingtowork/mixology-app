@@ -5,6 +5,7 @@ import * as api from '../../services/cocktailsApi';
 import { user } from '../../test/fixtures';
 import { renderAt } from '../../test/render';
 import { PICTURES } from '../../types/cocktails';
+import { drinkVar } from '../../utils/drinkColors';
 
 vi.mock('../../services/cocktailsApi');
 
@@ -93,19 +94,41 @@ describe('changing a row', () => {
     await u.click(form.getByRole('radio', { name: 'Coupe' }));
     await u.click(form.getByRole('button', { name: 'Save' }));
 
-    expect(api.updateProfile).toHaveBeenCalledWith({ avatar_glass: 'coupe' });
+    expect(api.updateProfile).toHaveBeenCalledWith({ avatar_glass: 'coupe', avatar_color: '' });
     await saved('Saved');
     expect(within(await accountChip()).queryByText('W')).not.toBeInTheDocument();
+  });
+
+  it('saves a color on its own, and the picture takes it', async () => {
+    vi.mocked(api.fetchSession).mockResolvedValue({ ...me, avatar_glass: 'coupe' });
+    vi.mocked(api.updateProfile).mockResolvedValue({ ...me, avatar_glass: 'coupe', avatar_color: 'blue' });
+    const { user: u } = renderAt('/account', <App />);
+    const form = await change(u, 'picture');
+    expect(form.getByRole('radio', { name: 'Original' })).toBeChecked();
+    await u.click(form.getByRole('radio', { name: 'Blue' }));
+    expect(form.getByRole('radio', { name: 'Coupe' }).innerHTML).toContain(drinkVar('blue'));
+    await u.click(form.getByRole('button', { name: 'Save' }));
+
+    expect(api.updateProfile).toHaveBeenCalledWith({ avatar_glass: 'coupe', avatar_color: 'blue' });
+    await saved('Saved');
+    expect((await accountChip()).innerHTML).toContain(drinkVar('blue'));
+  });
+
+  it('lists the glasses first and the initial last', async () => {
+    const { user: u } = renderAt('/account', <App />);
+    const form = await change(u, 'picture');
+    const pictures = within(form.getByRole('radiogroup', { name: 'Your picture' })).getAllByRole('radio');
+    expect(pictures.map(p => p.textContent?.replace(/^W(?=Initial)/, ''))).toEqual([...PICTURES.map(p => p.label), 'Initial']);
   });
 
   it('offers the bar carts and the shaker as pictures too', async () => {
     vi.mocked(api.updateProfile).mockResolvedValue({ ...me, avatar_glass: 'cart_trolley' });
     const { user: u } = renderAt('/account', <App />);
     const form = await change(u, 'picture');
-    expect(form.getAllByRole('radio')).toHaveLength(PICTURES.length + 1);   // and the initial
+    expect(within(form.getByRole('radiogroup', { name: 'Your picture' })).getAllByRole('radio')).toHaveLength(PICTURES.length + 1);   // and the initial
     await u.click(form.getByRole('radio', { name: 'Bar Cart' }));
     await u.click(form.getByRole('button', { name: 'Save' }));
-    expect(api.updateProfile).toHaveBeenCalledWith({ avatar_glass: 'cart_trolley' });
+    expect(api.updateProfile).toHaveBeenCalledWith({ avatar_glass: 'cart_trolley', avatar_color: '' });
     await saved('Saved');
   });
 

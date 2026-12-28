@@ -106,7 +106,8 @@ Orders count is a separate `--danger` circle. They no longer share a colour pair
   ↑↓ or a click. A name the bar doesn't have becomes a new ingredient, created on save.
   Built in step 3: `recipes/IngredientLines.tsx`, reading with `recipes/lineReader.ts`.
 - **Glass picker:** a radio group of glass tiles (picture + label), with a "None" tile.
-  Selected is green with a lip. `ui/GlassPicker.tsx`.
+  Selected is green with a lip. `ui/GlassPicker.tsx`. For an account picture, the ten glasses fill
+  the first row on a desktop, Initial comes last, and `ui/ColorPicker.tsx` colours the drink.
 - **Chip:** filter chips (pill, 34px; selected = dark `--text` fill with cream text) and
   status chips (soft fill + matching dark text, 12px/800). When there are too many choices
   for chips, one chip opens a list (`Select variant="chip"`): the recipe library's
