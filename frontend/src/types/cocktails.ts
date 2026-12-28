@@ -18,6 +18,21 @@ export type GlassType = (typeof GLASSES)[number]['value'];
 
 export const GLASS_LABELS = Object.fromEntries(GLASSES.map(g => [g.value, g.label])) as Record<GlassType, string>;
 
+/** What an account picture can be besides a glass. Drawn by ui/PictureIcon; the backend's list is
+ *  AVATAR_CHOICES (accounts/models.py). */
+export const CARTS = [
+  { value: 'cart_trolley', label: 'Bar Cart' },
+  { value: 'cart_round', label: 'Round Cart' },
+  { value: 'cart_push', label: 'Pushcart' },
+  { value: 'shaker', label: 'Shaker' },
+] as const;
+
+export type CartType = (typeof CARTS)[number]['value'];
+export type PictureType = GlassType | CartType;
+
+/** Every account picture, in display order. */
+export const PICTURES: readonly { value: PictureType; label: string }[] = [...GLASSES, ...CARTS];
+
 export type StockLevel = 0 | 25 | 50 | 75 | 100;
 
 export interface IngredientCategory {
@@ -110,7 +125,7 @@ export interface Order {
 export interface ProfileChanges {
   fullname?: string;
   email?: string;
-  avatar_glass?: GlassType | '';
+  avatar_glass?: PictureType | '';
   current_password?: string;
 }
 
@@ -120,7 +135,7 @@ export interface User {
   email: string;
   fullname: string;
   /** The glass shown as their picture in the account chip; '' shows their initial. */
-  avatar_glass: GlassType | '';
+  avatar_glass: PictureType | '';
   /** Granted "Can add invite" in Django admin, so the account menu offers invites. */
   can_invite: boolean;
 }

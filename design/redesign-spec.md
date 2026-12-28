@@ -213,6 +213,7 @@ link" is shown as coming later.
    - **Hurricane:** filled to just below the rim, with a pineapple wedge on it. The glass is drawn
      a little shorter (rim at y=10 of 40) to make room. The umbrella was the runner-up: liked, but
      perhaps too busy.
+   - **Coupe:** a cherry in the drink.
    - **Hurricane stays amber.** A Blue Hawaii blue was drawn and put off: the app stores no colour
      per drink, so every Hurricane drink would turn blue. It belongs with the liquid colours
      ticket in `backlog.md`.

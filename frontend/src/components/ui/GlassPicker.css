@@ -5,6 +5,7 @@
 }
 
 .glass-tile {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -51,6 +52,24 @@
 
   .glass-tile {
     padding-inline: 1px;
+  }
+
+  .glass-picker--compact {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .glass-picker--compact .glass-tile {
+    justify-content: center;
+    min-height: 60px;
+    padding-block: 6px;
+  }
+
+  .glass-picker--compact .glass-tile-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }
 

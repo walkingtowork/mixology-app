@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import { useAuth } from '../../auth/AuthContext';
 import { changePassword, updateProfile } from '../../services/cocktailsApi';
-import type { User } from '../../types/cocktails';
+import { PICTURES, type User } from '../../types/cocktails';
 import { pageScrollTop, scrollPageTo } from '../../utils/pageScroll';
 import Button from '../ui/Button';
 import FormField from '../ui/FormField';
@@ -127,7 +127,7 @@ function PictureForm({ user, row }: UserFormProps) {
       request={async () => updateUser(await updateProfile({ avatar_glass: glass }))}
     >
       <GlassPicker
-        label="Your picture" value={glass} onChange={setGlass}
+        label="Your picture" options={PICTURES} compact value={glass} onChange={setGlass}
         none={{ label: 'Initial', art: <UserAvatar user={{ ...user, avatar_glass: '' }} size={40} /> }}
       />
     </RowFields>

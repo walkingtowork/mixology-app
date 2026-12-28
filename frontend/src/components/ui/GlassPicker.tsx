@@ -1,17 +1,19 @@
 import { useRef } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
-import { GLASSES, type GlassType } from '../../types/cocktails';
-import GlassIcon from './GlassIcon';
+import type { PictureType } from '../../types/cocktails';
+import PictureIcon from './PictureIcon';
 import './GlassPicker.css';
-
-type Choice = GlassType | '';
 
 const NONE = { label: 'None', art: <span className="glass-tile-none" aria-hidden="true" /> };
 
-interface GlassPickerProps {
+interface GlassPickerProps<T extends PictureType> {
   label: string;
-  value: Choice;
-  onChange: (glass: Choice) => void;
+  /** What there is to pick from: GLASSES for a recipe, PICTURES for an account. */
+  options: readonly { value: T; label: string }[];
+  value: T | '';
+  onChange: (glass: T | '') => void;
+  /** On a phone, smaller tiles with their names hidden (still read out), to fit more on the screen. */
+  compact?: boolean;
   /** The first tile, for no glass: "None" and an empty circle unless the caller has something better. */
   none?: { label: string; art: ReactNode };
 }
@@ -20,8 +22,8 @@ interface GlassPickerProps {
  * Glass tiles that work as a radio group (design/redesign-spec.md, Glass picker): Tab enters
  * at the chosen glass, the arrow keys move the choice, Home and End jump to either end.
  */
-export default function GlassPicker({ label, value, onChange, none = NONE }: GlassPickerProps) {
-  const choices: { value: Choice; label: string }[] = [{ value: '', label: none.label }, ...GLASSES];
+export default function GlassPicker<T extends PictureType>({ label, options, value, onChange, compact = false, none = NONE }: GlassPickerProps<T>) {
+  const choices: { value: T | ''; label: string }[] = [{ value: '', label: none.label }, ...options];
   const tiles = useRef<(HTMLButtonElement | null)[]>([]);
   const current = Math.max(0, choices.findIndex(c => c.value === value));
 
@@ -39,7 +41,7 @@ export default function GlassPicker({ label, value, onChange, none = NONE }: Gla
   };
 
   return (
-    <div className="glass-picker" role="radiogroup" aria-label={label} onKeyDown={onKeyDown}>
+    <div className={`glass-picker${compact ? ' glass-picker--compact' : ''}`} role="radiogroup" aria-label={label} onKeyDown={onKeyDown}>
       {choices.map((c, i) => (
         <button
           key={c.value || 'none'}
@@ -52,7 +54,7 @@ export default function GlassPicker({ label, value, onChange, none = NONE }: Gla
           onClick={() => choose(i)}
         >
           {c.value
-            ? <GlassIcon glass={c.value} size={40} tooltip={false} />
+            ? <PictureIcon picture={c.value} size={40} />
             : none.art}
           <span className="glass-tile-label">{c.label}</span>
         </button>
