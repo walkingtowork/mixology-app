@@ -260,6 +260,11 @@ vision.
       - Rum Espresso Martini: 2 oz light rum, 1 oz espresso, ½ oz coffee liqueur, ¼ oz simple syrup
       - Daiquiri: 2 oz light rum, 1 oz lime juice, ¾ oz simple syrup
       - Margarita: 2 oz tequila, 1 oz orange liqueur, 1 oz lime juice
+- [ ] **Demo account on production** (2) — asked for by the user 2026-12-28, to do with the starter bar: an
+      account of their own for testing and showing the app, filled with a copy of their data. The
+      `clone_user_data` command does the copying (guest orders aren't copied, menus get new share links).
+      It leaves out a menu's notes and, once they exist, drink colours: add those first, with a test that
+      notices the next field someone forgets
 - [ ] **Import many recipes at once** (8) — raised by the user 2026-12-28: their own library came from a
       one-off script, and nobody else has that. Agreed, to build after "Take a look inside":
       paste or upload many recipes (text or CSV),
