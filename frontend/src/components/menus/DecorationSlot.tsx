@@ -24,7 +24,6 @@ export function DecorationSlot({ position, name, size }: {
         lineHeight: 0,
         pointerEvents: 'none',
         zIndex: 0,
-        opacity: 0.75,
       }}
     >
       <Art size={size} />

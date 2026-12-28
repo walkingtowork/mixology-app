@@ -29,6 +29,14 @@ DECORATION_CHOICES = [
     ('black_cat', 'Black Cat & Moon'),
     ('cobweb', 'Cobweb & Spider'),
     ('bats', 'Bats & Moon'),
+    ('hibiscus', 'Hibiscus & Palm'),
+    ('pineapple', 'Pineapple'),
+    ('lemon_branch', 'Lemon Branch'),
+    ('citrus', 'Citrus Slices'),
+    ('disco_ball', 'Disco Ball'),
+    ('champagne', 'Bubbly'),
+    ('pine_lights', 'Pine & Lights'),
+    ('snowman', 'Snowman'),
 ]
 
 UNIT_CHOICES = [

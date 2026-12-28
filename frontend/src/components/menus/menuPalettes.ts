@@ -49,12 +49,28 @@ export const PALETTES = {
     bg: '#DDD1EE', text: '#352A4A', muted: '#5F527A', card: '#FCF9FF', lip: '#BFAFD8', tile: '#EEE6F8',
     accent: '#66479A', accentLip: '#483070', onAccent: '#FFFFFF',
   },
+  lagoon: {
+    bg: '#BFE6DF', text: '#163E3B', muted: '#3F6461', card: '#FAFFFD', lip: '#8FCBC2', tile: '#FFE9C9',
+    accent: '#C2412A', accentLip: '#8E2C1B', onAccent: '#FFFFFF',
+  },
+  citrus: {
+    bg: '#FFE58A', text: '#4A3510', muted: '#6B5214', card: '#FFFEF5', lip: '#E6C658', tile: '#E6F2D3',
+    accent: '#2F7A48', accentLip: '#1F5732', onAccent: '#FFFFFF',
+  },
+  pine: {
+    bg: '#1F4D3C', text: '#FBF3E2', muted: '#C3D8CC', card: '#2B6150', lip: '#143629', tile: '#F6EBD6',
+    accent: '#F6C544', accentLip: '#B78A1E', onAccent: '#33260A',
+  },
+  disco: {
+    bg: '#2E1F5E', text: '#FFF3FA', muted: '#D2C4EF', card: '#41307A', lip: '#1D1342', tile: '#F1E3FF',
+    accent: '#FF8CC0', accentLip: '#B9487E', onAccent: '#3A0F2A',
+  },
 } satisfies Record<string, MenuPalette>;
 
 /** Just the part of a menu that says how it looks. */
 export type Corners = Pick<Menu, 'top_decoration' | 'bottom_decoration'>;
 
-/** Black art (bats, the cat, the cobweb) needs the lighter dusk: it vanishes on night. */
+/** Dark art (bats, the cat, the cobweb) needs the lighter dusk: it vanishes on night. */
 const PALETTE_FOR: Record<DecorationKey, keyof typeof PALETTES> = {
   none: 'plain',
   ume: 'blossom',
@@ -63,6 +79,14 @@ const PALETTE_FOR: Record<DecorationKey, keyof typeof PALETTES> = {
   pumpkin: 'autumn',
   acorn: 'autumn',
   wheat: 'autumn',
+  hibiscus: 'lagoon',
+  pineapple: 'lagoon',
+  lemon_branch: 'citrus',
+  citrus: 'citrus',
+  disco_ball: 'disco',
+  champagne: 'disco',
+  pine_lights: 'pine',
+  snowman: 'pine',
   ghost: 'night',
   black_cat: 'dusk',
   cobweb: 'dusk',

@@ -112,6 +112,8 @@ like it has two selected items). Both are fixed by step 1: semantic tokens in
       takes a `liquid` colour, so the work is the choice, storing it (additive migrations, see
       `safe-migration`) and passing it everywhere a glass is drawn. The presets need to be
       theme tokens. Decide first how a mixed drink gets its colour; mock it up
+- [ ] **Choose the circle behind your picture** (2) — asked for by the user 2026-12-28 and paused: the
+      picture's colour changes the drink; the circle behind it could be a second choice
 - [x] **Revise a few glasses** (2) — step 8: one large cube in Rocks, no ice in Old Fashioned,
       Hurricane filled almost to the rim with a pineapple wedge. Its Blue Hawaii blue waits for
       the different colours ticket above
@@ -207,12 +209,11 @@ Note from the user, 2026-12-17 (Orders page):
       only allows it once the site is added to the Home Screen, so it needs a web app manifest
       too. Sending should not hold up the guest's order. A smaller first step: a sound or
       buzz when an order arrives while the page is open
-- [ ] **More menu looks, drawn ahead of the parties that need them** (5) — asked for by the
-      user 2026-12-27, once the redesign's menu colours are built (step 6b). Start with
-      winter: a Christmas look (art and palette). Then pick from New Year, spring, summer and
-      the reserved Acorns and Wheat keys. Show the art and palettes as rendered options
-      first. Each look is an entry in `menus/looks.ts` plus a palette; new art also needs a key in
-      `DECORATION_CHOICES` (a migration, see `safe-migration`) and `DecorationKey`
+- [x] **More menu looks, and the old art redrawn** (5) — Tiki, Disco, Citrus, Winter and Acorns, with
+      all the earlier art redrawn in the glasses' ink style at full strength (2026-12-28). New art
+      takes a drawing in `menus/MenuDecorations.tsx`, an entry in `decorationRegistry.ts`, `looks.ts`
+      and `PALETTE_FOR`, and a key in `DECORATION_CHOICES` (a migration, see `safe-migration`) and
+      `DecorationKey`. Wheat is still reserved with no picture; New Year and spring are ideas
 - [ ] **Revisit: should looks save as you pick them?** (1) — look again around March 2027, after
       a party or two. The Look tab first saved on click; the user liked the intent but chose a
       "Save look" button, and a question first on a live menu (2026-12-27), so that trying

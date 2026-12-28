@@ -1,407 +1,436 @@
-
 /**
- * Decoration artwork for the public menu page.
+ * The art in a menu's corners, in the glasses' ink-and-flat-colour style.
  *
- * Each `*Art` component is a plain <svg> with no positioning of its own — placement,
- * corner and opacity belong to `DecorationSlot` so the same drawing can be used in a
- * slot, a picker thumbnail, or anywhere else. Every Art component takes an optional
- * `size` so it can be scaled down for pickers.
- *
- * Note that artwork is *composed* for a corner even though placement is generic: the
- * ume branch bleeds in from off-canvas top-right, so it reads best in the top slot.
- * Art is never auto-flipped between slots — mirroring was tried and reverted (7c62399).
+ * Each `*Art` is a drawing with no position of its own: `DecorationSlot` puts it in a corner, and
+ * pickers draw it small. It is *composed* for one corner, though: art for the top comes in from the
+ * left and top edges, art for the bottom sits on the bottom right. Never flip one to suit the other;
+ * mirroring was tried and reverted (7c62399). The pieces are in decorationShapes.tsx.
  */
 
 import { useId } from 'react';
+import {
+  Acorn, Branch, CitrusSlice, Crescent, Drawing, Flower, Frond, HollyLeaf, Leaf, Lemon, LightBulb,
+  MapleLeaf, PineBranch, Place, Pumpkin, Sparkle, type PlaceProps,
+} from './decorationShapes';
 
 type ArtProps = { size?: number };
 
-const BRANCH = '#5C3A2E';
-const PETAL = '#F9A8D4';
-const PETAL_DARK = '#F472B6';
-const CENTER = '#FDE68A';
-
-function Blossom({ x, y, r = 11, angle = 0 }: { x: number; y: number; r?: number; angle?: number }) {
-  return (
-    <g transform={`translate(${x},${y}) rotate(${angle})`}>
-      {[0, 72, 144, 216, 288].map(a => (
-        <ellipse key={a} cx={0} cy={-r * 0.85} rx={r * 0.55} ry={r * 0.75}
-          fill={PETAL} transform={`rotate(${a})`} />
-      ))}
-      <circle cx={0} cy={0} r={r * 0.36} fill={CENTER} />
-      {[30, 90, 150, 210, 270, 330].map(a => (
-        <line key={a}
-          x1={0} y1={0}
-          x2={Math.sin(a * Math.PI / 180) * r * 0.65}
-          y2={-Math.cos(a * Math.PI / 180) * r * 0.65}
-          stroke="#F59E0B" strokeWidth={0.8} />
-      ))}
-    </g>
-  );
-}
+/* ---------- Everyday ---------- */
 
 export function UmeArt({ size = 220 }: ArtProps) {
+  const [deep, pale] = ['#F48FB1', '#FFC2D4'];
   return (
-    <svg width={size} height={size} viewBox="0 0 220 220" aria-hidden="true">
-      {/* Main branch from top-right, cascading down-left */}
-      <path d="M 228 -5 C 200 18 172 32 148 62 C 128 84 105 92 78 118 C 58 135 38 158 12 198"
-        stroke={BRANCH} strokeWidth="3.5" fill="none" strokeLinecap="round" />
-      {/* Sub-branch upper */}
-      <path d="M 148 62 C 163 44 182 36 205 24"
-        stroke={BRANCH} strokeWidth="2.2" fill="none" strokeLinecap="round" />
-      {/* Sub-branch mid */}
-      <path d="M 103 94 C 122 78 138 74 152 66"
-        stroke={BRANCH} strokeWidth="1.6" fill="none" strokeLinecap="round" />
-      {/* Sub-branch lower */}
-      <path d="M 78 118 C 94 105 108 102 118 97"
-        stroke={BRANCH} strokeWidth="1.4" fill="none" strokeLinecap="round" />
-
-      {/* Blossoms */}
-      <Blossom x={146} y={60} r={13} angle={18} />
-      <Blossom x={203} y={22} r={10} angle={-12} />
-      <Blossom x={100} y={96} r={11.5} angle={8} />
-      <Blossom x={150} y={64} r={7} angle={35} />
-
-      {/* Buds */}
-      <ellipse cx={76} cy={120} rx={4} ry={6.5} fill={PETAL_DARK} transform="rotate(-28, 76, 120)" opacity={0.85} />
-      <ellipse cx={40} cy={160} rx={3.5} ry={5.5} fill={PETAL_DARK} transform="rotate(-15, 40, 160)" opacity={0.75} />
-      <ellipse cx={14} cy={196} rx={3} ry={5} fill={PETAL_DARK} transform="rotate(5, 14, 196)" opacity={0.65} />
-    </svg>
+    <Drawing size={size}>
+      <Branch d="M-8 24 C40 22 76 48 112 40 S160 14 178 18" width={7} />
+      <Branch d="M40 27 C46 62 30 92 50 136" width={5} />
+      <Branch d="M94 44 C104 62 104 76 122 90" width={4} />
+      <Flower x={48} y={40} r={27} angle={8} fill={deep} />
+      <Flower x={98} y={40} r={22} angle={30} fill={pale} />
+      <Flower x={36} y={98} r={22} angle={-18} fill={pale} />
+      <Flower x={124} y={92} r={16} angle={10} fill={deep} />
+      <Flower x={152} y={20} r={15} fill={deep} />
+      <circle cx="180" cy="18" r="6" fill="#E5698F" />
+      <circle cx="52" cy="138" r="7" fill="#E5698F" />
+    </Drawing>
   );
 }
 
-export function TacoArt({ size = 210 }: ArtProps) {
+export function TacoArt({ size = 220 }: ArtProps) {
+  const lime = '#8CBF4B';
   return (
-    <svg width={size} height={size} viewBox="0 0 210 210" aria-hidden="true">
-      {/* Taco — centered around (80, 125), tilted slightly */}
-      <g transform="translate(80, 125) rotate(-18)">
-        {/* Lettuce (back layer) */}
-        <path d="M -52 -12 C -40 -32 -22 -24 -5 -30 C 12 -36 32 -24 52 -12"
-          fill="#86EFAC" />
-        {/* Avocado accent */}
-        <ellipse cx="-18" cy="-20" rx="7" ry="9" fill="#4ADE80" opacity={0.7} />
-        <ellipse cx="-18" cy="-20" rx="3" ry="4" fill="#4A1800" opacity={0.5} />
-        {/* Meat */}
-        <path d="M -44 -6 C -30 -18 -14 -12 0 -16 C 14 -12 30 -18 44 -6 L 40 12 C 26 6 12 10 0 7 C -12 10 -26 6 -40 12 Z"
-          fill="#4A1800" />
-        {/* Cheese drizzle */}
-        <path d="M -28 -4 C -18 -10 -6 -7 6 -9 C 18 -7 27 -11 36 -6"
-          stroke="#FCD34D" strokeWidth="3" fill="none" strokeLinecap="round" />
-        {/* Taco shell back */}
-        <path d="M -58 -18 C -55 28 -32 60 0 60 C 32 60 55 28 58 -18 Z"
-          fill="#D97706" />
-        {/* Taco shell front fold */}
-        <path d="M -58 -18 C -40 -12 -22 -8 0 -6 C 22 -8 40 -12 58 -18"
-          fill="#F59E0B" />
-        {/* Shell highlight */}
-        <path d="M -50 -15 C -36 -10 -20 -7 -6 -5"
-          stroke="#FEF3C7" strokeWidth="1.8" fill="none" opacity={0.65} strokeLinecap="round" />
-      </g>
+    <Drawing size={size}>
+      <Place x={122} y={146} angle={-12} scale={1.12}>
+        <path d="M-66 26 Q-72 4 -54 -2 Q-54 -22 -34 -20 Q-24 -40 -4 -32 Q12 -46 28 -30 Q48 -34 52 -14 Q70 -8 66 26 Z" fill="#8CC759" />
+        <circle cx="-30" cy="-8" r="10" fill="#E9573F" />
+        <circle cx="8" cy="-19" r="10" fill="#E9573F" />
+        <circle cx="40" cy="-6" r="10" fill="#E9573F" />
+        <path d="M-16 -10 L-8 -24 L2 -8 Z M22 -12 L32 -26 L36 -8 Z" fill="#FFD75E" />
+        <path d="M-70 40 C-70 -26 70 -26 70 40 Q70 48 60 48 H-60 Q-70 48 -70 40 Z" fill="#F5B54A" />
+        <path d="M-36 24 h.1 M-8 8 h.1 M20 26 h.1 M44 16 h.1 M-18 36 h.1" stroke="#C97F22" strokeWidth="5" />
+        <path d="M-24 25 Q-17 17 -10 25 M10 25 Q17 17 24 25 M-6 30 Q0 37 6 30" />
+        <path d="M-33 33 h6 M27 33 h6" stroke="#F48FB1" strokeWidth="7" />
+      </Place>
+      {/* The skin faces out, the cut side the taco. */}
+      <Place x={60} y={92} angle={135}>
+        <path d="M-26 0 A26 26 0 0 0 26 0 Z" fill="#6DB35A" />
+        <path d="M-20 0 A20 20 0 0 0 20 0 Z" fill="#DDF0A8" stroke="none" />
+        <path d="M0 0 V19 M0 0 L-14 13 M0 0 L14 13" stroke={lime} strokeWidth="2" />
+        <path d="M-26 0 H26" />
+      </Place>
+    </Drawing>
+  );
+}
 
-      {/* Lime wedge */}
-      <g transform="translate(158, 62) rotate(28)">
-        <path d="M 0 0 L 0 -24 A 24 24 0 0 0 -24 0 Z" fill="#86EFAC" />
-        <path d="M 0 0 L 0 -24 A 24 24 0 0 0 -24 0 Z" fill="none" stroke="#4D7C0F" strokeWidth="1.2" />
-        {/* Lime segments */}
-        <line x1={0} y1={0} x2={-12} y2={-12} stroke="#4D7C0F" strokeWidth={0.9} />
-        <line x1={0} y1={0} x2={-17} y2={-5} stroke="#4D7C0F" strokeWidth={0.9} />
-        <line x1={0} y1={0} x2={-5} y2={-17} stroke="#4D7C0F" strokeWidth={0.9} />
-        {/* Rind */}
-        <path d="M 0 0 L 0 -24 A 24 24 0 0 0 -24 0 Z" fill="none" stroke="#A3E635" strokeWidth="3"
-          strokeDasharray="0 22 100" />
-      </g>
+/* ---------- Summer and parties ---------- */
 
-      {/* Scattered spice dots */}
-      {[
-        [32, 168, 2.2, '#F59E0B', 0.5],
-        [50, 178, 1.8, '#D97706', 0.45],
-        [18, 182, 1.6, '#4A1800', 0.4],
-        [62, 162, 1.5, '#F59E0B', 0.4],
-        [130, 155, 1.8, '#FCD34D', 0.35],
-      ].map(([x, y, r, fill, opacity], i) => (
-        <circle key={i} cx={x as number} cy={y as number} r={r as number}
-          fill={fill as string} opacity={opacity as number} />
+const [CORAL, MANGO, ROSE] = ['#FF6F61', '#FFC145', '#FF9EB5'];
+
+export function HibiscusArt({ size = 220 }: ArtProps) {
+  return (
+    <Drawing size={size}>
+      <Frond x={-12} y={62} angle={-18} length={150} fill="#3FA56B" />
+      <Frond x={-12} y={20} angle={28} length={170} fill="#2E8A5A" />
+      <Frond x={20} y={-14} angle={74} length={150} fill="#57B878" />
+      <Flower hibiscus x={44} y={46} r={40} angle={-14} fill={CORAL} />
+      <Flower hibiscus x={104} y={34} r={25} angle={20} fill={MANGO} heart="#FFF1B8" />
+      <Flower hibiscus x={38} y={112} r={22} angle={30} fill={ROSE} />
+    </Drawing>
+  );
+}
+
+const CROWN = [-34, -18, 0, 18, 34];
+
+export function PineappleArt({ size = 220 }: ArtProps) {
+  const id = useId();
+  return (
+    <Drawing size={size}>
+      {/* Behind the pineapple, crossing its middle. */}
+      <Frond x={224} y={206} angle={-164} length={176} fill="#2E8A5A" />
+      <Place x={136} y={152} angle={8}>
+        {CROWN.map((turn, i) => (
+          <path
+            key={turn} transform={`translate(0 -44) rotate(${turn})`} fill={i % 2 ? '#57B878' : '#3FA56B'}
+            d="M-9 4 Q-10 -26 0 -46 Q10 -26 9 4 Z"
+          />
+        ))}
+        <clipPath id={id}><ellipse cy="8" rx="40" ry="54" /></clipPath>
+        <ellipse cy="8" rx="40" ry="54" fill="#F8C33C" stroke="none" />
+        <path
+          clipPath={`url(#${id})`} stroke="#B97A1E" strokeWidth="2"
+          d="M-60 -8 L20 72 M-50 -28 L40 62 M-34 -42 L50 42 M-14 -52 L60 22 M10 -58 L60 -8 M60 -8 L-20 72 M50 -28 L-40 62 M34 -42 L-50 42 M14 -52 L-60 22 M-10 -58 L-60 -8"
+        />
+        <ellipse cy="8" rx="40" ry="54" />
+      </Place>
+      <Flower hibiscus x={196} y={182} r={30} angle={14} fill={CORAL} />
+      <Flower hibiscus x={76} y={196} r={22} angle={-20} fill={ROSE} />
+    </Drawing>
+  );
+}
+
+const [LEAF, LEAF_DARK] = ['#6DB35A', '#4E9A4C'];
+
+export function LemonBranchArt({ size = 220 }: ArtProps) {
+  return (
+    <Drawing size={size}>
+      <Branch d="M-8 34 C40 28 76 44 112 26 M44 32 C52 66 40 92 62 128" width={5} color="#8A5A34" />
+      <Leaf x={70} y={34} angle={-48} scale={1.1} fill={LEAF} />
+      <Leaf x={108} y={27} angle={-14} scale={1.15} fill={LEAF_DARK} />
+      <Leaf x={52} y={72} angle={18} fill={LEAF} />
+      <Leaf x={20} y={32} angle={-60} fill={LEAF_DARK} />
+      <Leaf x={48} y={94} angle={150} scale={0.95} fill={LEAF_DARK} />
+      <Lemon x={100} y={66} angle={64} scale={0.95} />
+      <Lemon x={24} y={76} angle={82} scale={1.05} />
+      <Lemon x={72} y={150} angle={78} scale={0.9} />
+      <Flower x={56} y={34} r={17} angle={10} fill="#FFFDF5" heart={MANGO} />
+      <Flower x={132} y={18} r={12} angle={40} fill="#FFFDF5" heart={MANGO} />
+    </Drawing>
+  );
+}
+
+export function CitrusArt({ size = 220 }: ArtProps) {
+  return (
+    <Drawing size={size}>
+      <Lemon x={74} y={186} angle={-16} scale={0.95} />
+      <CitrusSlice x={156} y={150} r={50} rind="#F28B30" flesh="#FBA94C" />
+      <CitrusSlice x={98} y={140} r={32} rind="#8CBF4B" flesh="#C4E27F" />
+      <CitrusSlice x={196} y={208} r={34} rind="#E9573F" flesh="#F98B74" />
+      <Leaf x={118} y={108} angle={-120} scale={0.9} fill={LEAF_DARK} />
+      <Leaf x={128} y={206} angle={8} fill={LEAF} />
+    </Drawing>
+  );
+}
+
+const BALL = { x: 62, y: 80, r: 54 };
+const FACETS = ['#FF9ACB', '#FFFFFF', '#9CC9FF', '#C9B2FF', '#FFE07A', '#C9D3F5'];
+/** The mirror tiles: 8 rows of 8, narrower toward the edges as if wrapped round the ball. */
+const TILES = Array.from({ length: 64 }, (_, i) => {
+  const [row, col] = [Math.floor(i / 8), i % 8];
+  const edge = (n: number) => BALL.r * (1 - Math.cos((Math.PI * n) / 8));
+  const [top, bottom] = [edge(row), edge(row + 1)];
+  const half = Math.sqrt(BALL.r ** 2 - ((top + bottom) / 2 - BALL.r) ** 2) + 4;
+  const across = (n: number) => BALL.x - half * Math.cos((Math.PI * n) / 8);
+  return {
+    x: across(col), y: BALL.y - BALL.r + top, width: across(col + 1) - across(col), height: bottom - top,
+    fill: FACETS[(row * 5 + col * 3 + ((row * col) % 4)) % FACETS.length],
+  };
+});
+
+export function DiscoBallArt({ size = 220 }: ArtProps) {
+  // Its own id each time: a picker shows several of the same drawing on one page.
+  const id = useId();
+  return (
+    <Drawing size={size}>
+      <path d="M62 -6 V26" strokeWidth="3" />
+      <clipPath id={id}><circle cx={BALL.x} cy={BALL.y} r={BALL.r} /></clipPath>
+      <g clipPath={`url(#${id})`} strokeWidth="1.5">
+        {TILES.map(tile => <rect key={`${tile.x} ${tile.y}`} {...tile} />)}
+      </g>
+      <circle cx={BALL.x} cy={BALL.y} r={BALL.r} strokeWidth="3" />
+      <path d="M54 20 H70 V28 H54 Z" fill="#FFD75E" />
+      <Sparkle x={98} y={42} r={24} fill="#FFFFFF" />
+      <Sparkle x={136} y={96} r={13} fill="#FFE07A" />
+      <Sparkle x={28} y={152} r={16} fill="#FF9ACB" />
+      <Sparkle x={142} y={24} r={10} fill="#9CC9FF" />
+      <Sparkle x={96} y={156} r={9} fill="#FFFFFF" />
+    </Drawing>
+  );
+}
+
+/** x, y, turn, colour */
+const CONFETTI: [number, number, number, string][] = [
+  [118, 34, 20, '#FF9ACB'], [132, 14, 60, '#9CC9FF'], [84, 70, 10, '#FFE07A'], [56, 48, 45, '#FF9ACB'],
+  [76, 14, 70, '#C9B2FF'], [48, 122, 30, '#9CC9FF'], [196, 64, 50, '#FFE07A'], [202, 102, 15, '#FF9ACB'],
+  [72, 150, 80, '#FFE07A'], [44, 186, 20, '#FF9ACB'],
+];
+
+export function ChampagneArt({ size = 220 }: ArtProps) {
+  return (
+    <Drawing size={size}>
+      <Place x={146} y={142} angle={-24}>
+        <path d="M-11 -74 H11 V-34 C11 -20 28 -16 28 6 V82 H-28 V6 C-28 -16 -11 -20 -11 -34 Z" fill="#3F8F68" />
+        <path d="M-12 -74 H12 V-36 Q0 -28 -12 -36 Z" fill="#FFD75E" />
+        <path d="M-28 20 H28 V58 H-28 Z" fill="#FFF6DC" />
+        <Sparkle x={0} y={39} r={13} fill="#E85C9B" />
+        <path d="M-19 8 V14 M-19 64 V74" stroke="#9AD6B4" strokeWidth="4" />
+      </Place>
+      <Place x={98} y={42} angle={-38}><path d="M-9 -8 Q0 -22 9 -8 L6 10 H-6 Z" fill="#E0B07A" /></Place>
+      <Sparkle x={150} y={36} r={16} fill="#FFFFFF" />
+      <Sparkle x={62} y={84} r={12} fill="#FFE07A" />
+      {CONFETTI.map(([x, y, turn, fill]) => (
+        <Place key={`${x} ${y}`} x={x} y={y} angle={turn}>
+          <rect x="-6" y="-3.5" width="12" height="7" rx="2" fill={fill} strokeWidth="1.6" />
+        </Place>
       ))}
-    </svg>
+    </Drawing>
   );
 }
 
-/** Unit maple leaf, radius 1, centred on its blade with the stem pointing down. */
-const MAPLE_PATH =
-  'M0,-1 L.18,-.56 L.47,-.68 L.37,-.31 L.8,-.39 L.58,-.05 L.98,.15 L.55,.29 ' +
-  'L.65,.57 L.25,.45 L.19,.9 L.07,.58 L.07,1.06 L-.07,1.06 L-.07,.58 L-.19,.9 ' +
-  'L-.25,.45 L-.65,.57 L-.55,.29 L-.98,.15 L-.58,-.05 L-.8,-.39 L-.37,-.31 ' +
-  'L-.47,-.68 L-.18,-.56 Z';
+/* ---------- Autumn ---------- */
 
-/** Unit oak leaf, radius 1 — used for the fallen leaf in the pumpkin cluster. */
-const OAK_PATH =
-  'M0,-1 C.3,-.95 .28,-.75 .45,-.72 C.62,-.7 .6,-.45 .42,-.38 C.6,-.3 .66,-.05 .44,.02 ' +
-  'C.64,.12 .6,.4 .38,.42 C.5,.6 .3,.8 .12,.66 L.08,1.05 L-.08,1.05 L-.12,.66 ' +
-  'C-.3,.8 -.5,.6 -.38,.42 C-.6,.4 -.64,.12 -.44,.02 C-.66,-.05 -.6,-.3 -.42,-.38 ' +
-  'C-.6,-.45 -.62,-.7 -.45,-.72 C-.28,-.75 -.3,-.95 0,-1 Z';
-
-type LeafProps = {
-  x: number;
-  y: number;
-  r: number;
-  angle?: number;
-  fill: string;
-  opacity?: number;
-};
-
-function Leaf({ d, x, y, r, angle = 0, fill, opacity = 1 }: LeafProps & { d: string }) {
-  return (
-    <path
-      d={d}
-      transform={`translate(${x},${y}) rotate(${angle}) scale(${r})`}
-      fill={fill}
-      opacity={opacity}
-    />
-  );
-}
-
-const MapleLeaf = (props: LeafProps) => <Leaf d={MAPLE_PATH} {...props} />;
-const OakLeaf = (props: LeafProps) => <Leaf d={OAK_PATH} {...props} />;
-
-/**
- * One pumpkin, built from overlapping ellipses so the outer pair reads as ribs.
- * Drawn darkest-outward-first; `r` is roughly half the pumpkin's width.
- */
-function Pumpkin({
-  x, y, r, outer, mid, core, stem = '#4D7C0F',
-}: {
-  x: number; y: number; r: number; outer: string; mid: string; core: string; stem?: string;
-}) {
-  return (
-    <g transform={`translate(${x},${y}) scale(${r})`}>
-      <path d="M0,-.92 C.04,-1.16 .26,-1.3 .44,-1.18"
-        stroke={stem} strokeWidth={0.14} fill="none" strokeLinecap="round" />
-      <ellipse cx={-0.6} cy={0} rx={0.4} ry={0.86} fill={outer} />
-      <ellipse cx={0.6} cy={0} rx={0.4} ry={0.86} fill={outer} />
-      <ellipse cx={-0.31} cy={0} rx={0.48} ry={0.95} fill={mid} />
-      <ellipse cx={0.31} cy={0} rx={0.48} ry={0.95} fill={mid} />
-      <ellipse cx={0} cy={0} rx={0.53} ry={1} fill={core} />
-    </g>
-  );
-}
+const [RUST, GOLD, BRICK] = ['#E0542B', '#F6A52E', '#C23B22'];
 
 export function MapleArt({ size = 220 }: ArtProps) {
+  // Every leaf's stem starts on a branch.
   return (
-    <svg width={size} height={size} viewBox="0 0 220 220" aria-hidden="true">
-      {/* Main branch entering off-canvas top-right, cascading down-left —
-          deliberately echoing the ume composition it replaces. */}
-      <path d="M 228 -5 C 200 20 170 34 146 64 C 126 86 104 94 76 120 C 56 137 36 160 10 200"
-        stroke={BRANCH} strokeWidth="3.5" fill="none" strokeLinecap="round" />
-      <path d="M 146 64 C 162 46 181 38 204 26"
-        stroke={BRANCH} strokeWidth="2.2" fill="none" strokeLinecap="round" />
-      <path d="M 101 96 C 120 80 136 76 150 68"
-        stroke={BRANCH} strokeWidth="1.6" fill="none" strokeLinecap="round" />
-      <path d="M 76 120 C 92 107 106 104 116 99"
-        stroke={BRANCH} strokeWidth="1.4" fill="none" strokeLinecap="round" />
-
-      <MapleLeaf x={150} y={58} r={21} angle={24} fill="#C2410C" />
-      <MapleLeaf x={201} y={24} r={15} angle={-14} fill="#EA580C" />
-      <MapleLeaf x={99} y={98} r={18} angle={12} fill="#D97706" />
-      <MapleLeaf x={118} y={78} r={12} angle={-38} fill="#CA8A04" />
-      <MapleLeaf x={62} y={136} r={13} angle={40} fill="#C2410C" />
-      <MapleLeaf x={26} y={178} r={10} angle={-20} fill="#D97706" opacity={0.8} />
-      <MapleLeaf x={178} y={52} r={8} angle={52} fill="#CA8A04" opacity={0.75} />
-    </svg>
+    <Drawing size={size}>
+      <MapleLeaf x={10} y={24} angle={194} scale={17} fill={GOLD} />
+      <MapleLeaf x={112} y={36} angle={176} scale={23} fill={GOLD} />
+      <MapleLeaf x={150} y={21} angle={158} scale={18} fill={RUST} />
+      <MapleLeaf x={39} y={66} angle={236} scale={17} fill={BRICK} />
+      <MapleLeaf x={40} y={100} angle={98} scale={20} fill={BRICK} />
+      <Branch d="M-8 22 C40 24 80 46 118 34 S164 12 180 14" width={7} />
+      <Branch d="M38 26 C44 62 30 94 46 132" width={5} />
+      <MapleLeaf x={66} y={35} angle={172} scale={22} fill={RUST} />
+      <MapleLeaf x={124} y={32} angle={24} scale={14} fill={BRICK} />
+      <MapleLeaf x={180} y={14} angle={104} scale={15} fill={GOLD} />
+      <MapleLeaf x={46} y={130} angle={170} scale={23} fill={GOLD} />
+    </Drawing>
   );
 }
 
-export function PumpkinArt({ size = 210 }: ArtProps) {
+export function PumpkinArt({ size = 220 }: ArtProps) {
   return (
-    <svg width={size} height={size} viewBox="0 0 210 210" aria-hidden="true">
-      <Pumpkin x={74} y={148} r={40} outer="#C2410C" mid="#EA580C" core="#F97316" />
-      <Pumpkin x={140} y={170} r={26} outer="#C2410C" mid="#EA580C" core="#F97316" />
-      {/* Pale gourd, lighter so it reads as a different squash */}
-      <Pumpkin x={168} y={186} r={18} outer="#CA8A04" mid="#CA8A04" core="#FCD34D" />
+    <Drawing size={size}>
+      <Pumpkin x={128} y={152} scale={1.2} />
+      <Pumpkin x={188} y={184} scale={0.75} />
+      <Pumpkin x={76} y={196} scale={0.55} />
+      <Branch d="M104 104 C88 92 96 74 108 82 S104 100 96 92" width={2.5} color="#6E8F3E" />
+    </Drawing>
+  );
+}
 
-      <OakLeaf x={30} y={178} r={22} angle={-52} fill="#A16207" />
+export function AcornArt({ size = 220 }: ArtProps) {
+  return (
+    <Drawing size={size}>
+      <MapleLeaf x={96} y={196} angle={-80} scale={28} fill={GOLD} />
+      <MapleLeaf x={182} y={128} angle={24} scale={20} fill={BRICK} />
+      <Acorn x={150} y={150} angle={14} scale={1.25} />
+      <Acorn x={92} y={166} angle={-24} scale={0.95} />
+      <Acorn x={190} y={188} angle={30} scale={0.8} />
+    </Drawing>
+  );
+}
 
-      {/* Vine and tendril curl */}
-      <path d="M 20 150 C 34 140 30 126 42 120 C 54 114 50 100 62 96"
-        stroke="#4D7C0F" strokeWidth="2" fill="none" strokeLinecap="round" opacity={0.8} />
-      <path d="M 110 104 C 118 96 130 98 130 108 C 130 118 116 120 112 112"
-        stroke="#4D7C0F" strokeWidth="1.8" fill="none" strokeLinecap="round" opacity={0.7} />
-    </svg>
+/* ---------- Winter ---------- */
+
+const BERRY = '#D8402F';
+
+export function PineLightsArt({ size = 220 }: ArtProps) {
+  return (
+    <Drawing size={size}>
+      <PineBranch x={-10} y={24} angle={20} length={140} />
+      <PineBranch x={8} y={-10} angle={62} length={150} />
+      <PineBranch x={-12} y={8} angle={-4} length={110} />
+      <path d="M-6 60 Q40 92 78 66 T168 28" />
+      <LightBulb x={18} y={73} angle={10} fill="#F6C544" />
+      <LightBulb x={52} y={77} fill="#E4573D" />
+      <LightBulb x={88} y={60} angle={-14} fill="#6CB8D6" />
+      <LightBulb x={124} y={46} angle={-6} fill="#F6C544" />
+      <LightBulb x={158} y={33} angle={-12} fill="#E4573D" />
+      <circle cx="48" cy="28" r="17" fill={BERRY} />
+      <path d="M43 6 H53 V13 H43 Z" fill="#F6C544" strokeWidth="1.8" />
+      <path d="M39 24 Q42 17 48 16" stroke="#FFB6A6" strokeWidth="3" />
+    </Drawing>
+  );
+}
+
+export function SnowmanArt({ size = 220 }: ArtProps) {
+  return (
+    <Drawing size={size}>
+      <path d="M6 232 Q50 186 122 200 T232 184 V232 Z" fill="#F4F8F6" />
+      <circle cx="140" cy="164" r="42" fill="#FFFFFF" />
+      <circle cx="140" cy="100" r="30" fill="#FFFFFF" />
+      <Branch d="M178 146 L206 122 M202 126 L212 128 M203 124 L202 112 M102 150 L76 136" width={3} color="#8A5A34" />
+      <path d="M154 134 L166 170 L152 174 L145 138 Z" fill={BERRY} />
+      <path d="M112 122 Q140 138 168 122 L169 134 Q140 150 111 134 Z" fill={BERRY} />
+      <path d="M121 76 L118 40 H160 L159 76 Q140 71 121 76 Z" fill="#4A4066" />
+      <path d="M120 62 H159.5 V73 Q140 68 121 73 Z" fill="#F6C544" strokeWidth="1.8" />
+      <path d="M112 78 Q140 70 168 78 L166 85 Q140 78 114 85 Z" fill="#4A4066" />
+      <path d="M130 97 h.1 M151 97 h.1 M140 160 h.1 M140 178 h.1" strokeWidth="6.5" />
+      <path d="M140 102 L166 107 L140 111 Z" fill="#F28B30" />
+      {/* Holly, in the snow at its feet */}
+      <HollyLeaf x={62} y={194} angle={-152} scale={1.05} fill="#3F9A5E" />
+      <HollyLeaf x={64} y={190} angle={-88} scale={1.05} fill="#57B878" />
+      <HollyLeaf x={68} y={194} angle={-26} scale={0.95} fill="#3F9A5E" />
+      <circle cx="56" cy="190" r="8.5" fill={BERRY} />
+      <circle cx="72" cy="188" r="8.5" fill={BERRY} />
+      <circle cx="65" cy="202" r="8.5" fill={BERRY} />
+      <path d="M53 187 h.1 M69 185 h.1 M62 199 h.1" stroke="#FFB6A6" strokeWidth="4" />
+    </Drawing>
   );
 }
 
 /* ---------- Halloween ---------- */
 
-const NIGHT = '#2A2230';
-const MOON = '#F2C45A';
-const STAR = '#E8B64A';
+const [PLUM, STAR, LAVENDER] = ['#6A5590', '#F6CB5E', '#B9ABD6'];
 
-/**
- * A crescent: a disc with a second circle masked out of it. The mask id comes from
- * `useId` because a picker shows several copies of the same art on one page.
- */
-function Crescent({ cx, cy, r, cutX, cutY, cutR }: {
-  cx: number; cy: number; r: number; cutX: number; cutY: number; cutR: number;
-}) {
-  const id = useId();
+function Ghost(place: PlaceProps) {
   return (
-    <>
-      <mask id={id}>
-        <rect x={-20} y={-20} width={260} height={260} fill="#fff" />
-        <circle cx={cutX} cy={cutY} r={cutR} fill="#000" />
-      </mask>
-      <circle cx={cx} cy={cy} r={r} fill={MOON} mask={`url(#${id})`} />
-    </>
-  );
-}
-
-/** Four-pointed twinkle, radius `s`. */
-function Sparkle({ x, y, s, fill }: { x: number; y: number; s: number; fill: string }) {
-  return (
-    <path transform={`translate(${x},${y}) scale(${s})`}
-      d="M0,-1 Q.12,-.12 1,0 Q.12,.12 0,1 Q-.12,.12 -1,0 Q-.12,-.12 0,-1Z" fill={fill} />
-  );
-}
-
-/**
- * One ghost, roughly 100 units wide at scale 1. White art disappears at the slot's 30%
- * opacity, so it carries a lavender outline that survives the fade.
- */
-function Ghost({ x, y, s, angle }: { x: number; y: number; s: number; angle: number }) {
-  const stroke = '#7C6F93';
-  const sw = 2.6 / s;
-  const eye = '#2E2438';
-  return (
-    <g transform={`translate(${x},${y}) rotate(${angle}) scale(${s})`}>
-      <ellipse cx={-47} cy={8} rx={11} ry={6.5} transform="rotate(-35,-47,8)"
-        fill="#fff" stroke={stroke} strokeWidth={sw} />
-      <ellipse cx={47} cy={6} rx={11} ry={6.5} transform="rotate(30,47,6)"
-        fill="#fff" stroke={stroke} strokeWidth={sw} />
-      <path d="M -45 50 L -45 -15 A 45 45 0 0 1 45 -15 L 45 50 Q 37.5 38 30 50 Q 22.5 62 15 50 Q 7.5 38 0 50 Q -7.5 62 -15 50 Q -22.5 38 -30 50 Q -37.5 62 -45 50 Z"
-        fill="#fff" stroke={stroke} strokeWidth={sw} strokeLinejoin="round" />
-      <ellipse cx={25} cy={10} rx={11} ry={30} fill="#E6E0F0" opacity={0.85} />
-      <ellipse cx={-15} cy={-14} rx={5.5} ry={7.5} fill={eye} />
-      <ellipse cx={15} cy={-14} rx={5.5} ry={7.5} fill={eye} />
-      <circle cx={-13.2} cy={-16.5} r={1.9} fill="#fff" />
-      <circle cx={16.8} cy={-16.5} r={1.9} fill="#fff" />
-      <ellipse cx={-26} cy={1} rx={7} ry={4} fill={PETAL} opacity={0.85} />
-      <ellipse cx={26} cy={1} rx={7} ry={4} fill={PETAL} opacity={0.85} />
-      <ellipse cx={0} cy={3} rx={4} ry={5} fill={eye} />
-    </g>
+    <Place {...place}>
+      <ellipse cx="-47" cy="8" rx="11" ry="6.5" transform="rotate(-35 -47 8)" fill="#FFFFFF" />
+      <ellipse cx="47" cy="6" rx="11" ry="6.5" transform="rotate(30 47 6)" fill="#FFFFFF" />
+      <path
+        fill="#FFFFFF"
+        d="M-45 50 L-45 -15 A45 45 0 0 1 45 -15 L45 50 Q37.5 38 30 50 Q22.5 62 15 50 Q7.5 38 0 50 Q-7.5 62 -15 50 Q-22.5 38 -30 50 Q-37.5 62 -45 50 Z"
+      />
+      <path d="M32 -16 Q36 8 32 32" stroke="#DCD3EE" strokeWidth="8" />
+      <g stroke="none">
+        <ellipse cx="-15" cy="-14" rx="5.5" ry="7.5" fill="var(--glass-ink)" />
+        <ellipse cx="15" cy="-14" rx="5.5" ry="7.5" fill="var(--glass-ink)" />
+        <circle cx="-13.2" cy="-16.5" r="1.9" fill="#FFFFFF" />
+        <circle cx="16.8" cy="-16.5" r="1.9" fill="#FFFFFF" />
+        <ellipse cx="-26" cy="1" rx="7" ry="4" fill="#F9A8D4" />
+        <ellipse cx="26" cy="1" rx="7" ry="4" fill="#F9A8D4" />
+        <ellipse cy="3" rx="4" ry="5" fill="var(--glass-ink)" />
+      </g>
+    </Place>
   );
 }
 
 export function GhostArt({ size = 220 }: ArtProps) {
-  const lavender = '#A89BC2';
   return (
-    <svg width={size} height={size} viewBox="0 0 220 220" aria-hidden="true">
-      <Ghost x={92} y={88} s={1} angle={-9} />
-      <Ghost x={180} y={46} s={0.4} angle={12} />
-      <text x={150} y={128} transform="rotate(-8,150,128)" fill="#7C6F93"
-        fontFamily="'Playfair Display', Georgia, serif" fontStyle="italic" fontWeight={600} fontSize={20}>
+    <Drawing size={size}>
+      <Ghost x={76} y={80} angle={-9} />
+      <Ghost x={164} y={44} scale={0.4} angle={12} />
+      <text
+        x="134" y="124" transform="rotate(-8 134 124)" fill={LAVENDER} stroke="none"
+        fontFamily="var(--font-display)" fontWeight="600" fontSize="22"
+      >
         boo!
       </text>
-      <Sparkle x={30} y={168} s={6} fill={lavender} />
-      <Sparkle x={190} y={96} s={4.5} fill={lavender} />
-      <Sparkle x={150} y={18} s={3.5} fill={lavender} />
-    </svg>
+      <Sparkle x={30} y={166} r={9} fill={STAR} />
+      <Sparkle x={176} y={90} r={7} fill={LAVENDER} />
+      <Sparkle x={128} y={18} r={6} fill={STAR} />
+    </Drawing>
   );
 }
 
 export function BlackCatArt({ size = 220 }: ArtProps) {
-  const cat = '#241E2B';
-  const eye = '#D9E86A';
+  const [coat, eye] = ['#4A4066', '#E4F07A'];
+  const tail = 'M-20 -6 C-42 0 -46 24 -34 39 C-28 46 -18 44 -20 36';
   return (
-    <svg width={size} height={size} viewBox="0 0 220 220" aria-hidden="true">
-      <Crescent cx={92} cy={92} r={72} cutX={122} cutY={72} cutR={62} />
-      {/* Cat sits in the hollow of the crescent; its tail hangs over the outer edge */}
-      <g transform="translate(120,140)" fill={cat}>
-        <path d="M -22,-8 C -42,-2 -46,22 -34,38 C -28,46 -18,44 -21,35"
-          fill="none" stroke={cat} strokeWidth={6.5} strokeLinecap="round" />
-        <ellipse cx={-6} cy={-15} rx={19} ry={15} />
-        <ellipse cx={3} cy={-30} rx={14} ry={23} />
-        <ellipse cx={9} cy={-1.5} rx={8} ry={3.5} />
-        <circle cx={8} cy={-56} r={14.5} />
-        <path d="M -4,-62 L -2,-80 L 9,-68 Z" />
-        <path d="M 8,-68 L 20,-79 L 21,-60 Z" />
-        <ellipse cx={2.5} cy={-57} rx={3} ry={4} fill={eye} />
-        <ellipse cx={13.5} cy={-57} rx={3} ry={4} fill={eye} />
-        <ellipse cx={2.5} cy={-57} rx={0.9} ry={3.2} />
-        <ellipse cx={13.5} cy={-57} rx={0.9} ry={3.2} />
-      </g>
-      <Sparkle x={182} y={36} s={7} fill={STAR} />
-      <Sparkle x={200} y={100} s={4.5} fill={STAR} />
-      <Sparkle x={30} y={192} s={5} fill={STAR} />
-      <Sparkle x={166} y={168} s={3.5} fill={STAR} />
-    </svg>
+    <Drawing size={size}>
+      <Crescent x={80} y={84} r={68} cut={{ x: 110, y: 64, r: 58 }} />
+      {/* Sitting in the hollow of the moon, its tail over the edge */}
+      <Place x={106} y={131} scale={1.08}>
+        <path d={tail} strokeWidth="11" />
+        <path d={tail} stroke={coat} strokeWidth="6.5" />
+        <path d="M-25 -4 C-28 -18 -12 -28 -5 -52 H17 C22 -32 23 -12 19 -3 Q-3 5 -25 -4 Z" fill={coat} />
+        <path d="M-7 -60 L-5 -80 L6 -70 H11 L21 -79 L23 -60 A15.5 14.5 0 1 1 -7 -60 Z" fill={coat} />
+        <ellipse cx="2" cy="-57" rx="3.4" ry="4.4" fill={eye} strokeWidth="1.4" />
+        <ellipse cx="14" cy="-57" rx="3.4" ry="4.4" fill={eye} strokeWidth="1.4" />
+        <path d="M2 -59 V-55 M14 -59 V-55" strokeWidth="1.8" />
+        <path d="M6.5 -50 H9.5 L8 -48.5 Z" fill="#F48FB1" strokeWidth="1" />
+      </Place>
+      <Sparkle x={166} y={36} r={11} fill="#FFFFFF" />
+      <Sparkle x={176} y={98} r={7} fill={STAR} />
+      <Sparkle x={26} y={178} r={8} fill="#FFFFFF" />
+    </Drawing>
   );
 }
 
-/** Spokes fan out from the canvas corner (0,0); rings sag back toward it between spokes. */
+/** Spokes fan out from the corner (0,0); rings sag back toward it between spokes. */
 const WEB_SPOKES = [6, 22, 38, 54, 70, 86].map(a => a * Math.PI / 180);
-const WEB_RINGS = [38, 74, 112, 150, 190];
-const webPoint = (r: number, a: number) => `${(r * Math.cos(a)).toFixed(1)},${(r * Math.sin(a)).toFixed(1)}`;
-const WEB_RING_PATHS = WEB_RINGS.map(r =>
-  WEB_SPOKES.map((a, i) => i === 0
+const WEB_RINGS = [38, 74, 112, 150];
+const webPoint = (r: number, a: number) => `${(r * Math.cos(a)).toFixed(1)} ${(r * Math.sin(a)).toFixed(1)}`;
+const WEB = [
+  ...WEB_SPOKES.map(a => `M0 0 L${webPoint(166, a)}`),
+  ...WEB_RINGS.flatMap(r => WEB_SPOKES.map((a, i) => i === 0
     ? `M${webPoint(r, a)}`
-    : `Q${webPoint(r * 0.86, (a + WEB_SPOKES[i - 1]) / 2)} ${webPoint(r, a)}`,
-  ).join(' '),
-);
+    : `Q${webPoint(r * 0.86, (a + WEB_SPOKES[i - 1]) / 2)} ${webPoint(r, a)}`)),
+].join(' ');
+const LEGS = [0, 1, 2, 3].map(k => {
+  const [y0, y1, y2] = [-5 + k * 4, -14 + k * 7, -2 + k * 8];
+  return `M9 ${y0} Q24 ${y1} 27 ${y2} M-9 ${y0} Q-24 ${y1} -27 ${y2}`;
+}).join(' ');
 
 export function CobwebArt({ size = 220 }: ArtProps) {
-  const thread = '#6F6680';
   return (
-    <svg width={size} height={size} viewBox="0 0 220 220" aria-hidden="true">
-      <g stroke={thread} strokeWidth={1.3} strokeLinecap="round" fill="none">
-        {WEB_SPOKES.map(a => <path key={a} d={`M0,0 L${webPoint(205, a)}`} />)}
-        {WEB_RING_PATHS.map(d => <path key={d} d={d} />)}
-      </g>
-      {/* Spider hanging from the outer ring on its own thread */}
-      <line x1={146} y1={104} x2={146} y2={146} stroke={thread} strokeWidth={1.2} />
-      <g transform="translate(146,158)">
-        <g fill="none" stroke={NIGHT} strokeWidth={2.4} strokeLinecap="round">
-          {[0, 1, 2, 3].map(k => {
-            const y0 = -5 + k * 4, y1 = -14 + k * 7, y2 = -2 + k * 8;
-            return (
-              <g key={k}>
-                <path d={`M 9,${y0} Q 24,${y1} 27,${y2}`} />
-                <path d={`M -9,${y0} Q -24,${y1} -27,${y2}`} />
-              </g>
-            );
-          })}
+    <Drawing size={size}>
+      <path d={WEB} strokeWidth="4.4" />
+      <path d={WEB} stroke="#FFFFFF" strokeWidth="1.8" />
+      {/* A spider on its own thread */}
+      <path d="M118 92 V140" strokeWidth="2" />
+      <Place x={118} y={154} scale={1.15}>
+        <path d={LEGS} strokeWidth="2.8" />
+        <circle r="14" fill={PLUM} />
+        <g stroke="none">
+          <circle cx="-4.8" cy="-2" r="4.4" fill="#FFFFFF" />
+          <circle cx="4.8" cy="-2" r="4.4" fill="#FFFFFF" />
+          <circle cx="-4.2" cy="-1.4" r="2" fill="var(--glass-ink)" />
+          <circle cx="5.4" cy="-1.4" r="2" fill="var(--glass-ink)" />
         </g>
-        <circle r={13} fill={NIGHT} />
-        <circle cx={-4.6} cy={-2} r={3.8} fill="#fff" />
-        <circle cx={4.6} cy={-2} r={3.8} fill="#fff" />
-        <circle cx={-4} cy={-1.4} r={1.7} fill={NIGHT} />
-        <circle cx={5.2} cy={-1.4} r={1.7} fill={NIGHT} />
-        <path d="M -3.5,5 Q 0,8 3.5,5" fill="none" stroke="#fff" strokeWidth={1.3} strokeLinecap="round" />
-        <ellipse cx={-8.5} cy={3.5} rx={2.6} ry={1.6} fill={PETAL} opacity={0.8} />
-        <ellipse cx={8.5} cy={3.5} rx={2.6} ry={1.6} fill={PETAL} opacity={0.8} />
-      </g>
-    </svg>
+        <path d="M-3.5 6 Q0 9 3.5 6" strokeWidth="1.6" />
+      </Place>
+    </Drawing>
   );
 }
 
-/** Unit bat, wingspan 2, centred on its body. */
-const BAT_PATH =
-  'M0,-.18 L.07,-.36 L.13,-.16 C.35,-.25 .6,-.5 1,-.32 Q.82,-.12 .84,.06 Q.68,-.06 .56,.1 ' +
-  'Q.44,-.02 .3,.16 Q.2,.06 .12,.12 L0,.3 L-.12,.12 Q-.2,.06 -.3,.16 Q-.44,-.02 -.56,.1 ' +
-  'Q-.68,-.06 -.84,.06 Q-.82,-.12 -1,-.32 C-.6,-.5 -.35,-.25 -.13,-.16 L-.07,-.36 Z';
-
-const Bat = (props: Omit<LeafProps, 'fill'>) => <Leaf d={BAT_PATH} fill={NIGHT} {...props} />;
+/** A bat with a wingspan of twice its scale, facing out. */
+function Bat(place: PlaceProps) {
+  return (
+    <Place {...place}>
+      <path
+        fill={PLUM}
+        d="M0 -.18 L.09 -.4 L.17 -.18 C.35 -.27 .6 -.5 1 -.32 Q.82 -.12 .84 .1 Q.68 -.04 .56 .14 Q.44 .02 .3 .22 Q.2 .12 .13 .2 L0 .36 L-.13 .2 Q-.2 .12 -.3 .22 Q-.44 .02 -.56 .14 Q-.68 -.04 -.84 .1 Q-.82 -.12 -1 -.32 C-.6 -.5 -.35 -.27 -.17 -.18 L-.09 -.4 Z"
+      />
+      <path d="M-.065 -.06 h.001 M.065 -.06 h.001" stroke="#FFFFFF" strokeWidth=".085" />
+    </Place>
+  );
+}
 
 export function BatsArt({ size = 220 }: ArtProps) {
   return (
-    <svg width={size} height={size} viewBox="0 0 220 220" aria-hidden="true">
-      <Crescent cx={62} cy={60} r={46} cutX={84} cutY={46} cutR={40} />
-      {/* Flock flying out of the corner toward the menu, shrinking with distance */}
-      <Bat x={132} y={72} r={36} angle={-10} />
-      <Bat x={184} y={122} r={24} angle={14} />
-      <Bat x={96} y={140} r={19} angle={-18} opacity={0.9} />
-      <Bat x={192} y={36} r={15} angle={22} opacity={0.85} />
-      <Bat x={50} y={188} r={12} angle={8} opacity={0.75} />
-      <Sparkle x={150} y={16} s={4} fill={STAR} />
-      <Sparkle x={20} y={126} s={4} fill={STAR} />
-    </svg>
+    <Drawing size={size}>
+      <Crescent x={58} y={58} r={46} cut={{ x: 80, y: 44, r: 40 }} />
+      {/* Flying out of the corner toward the drinks, smaller with distance */}
+      <Bat x={112} y={76} scale={42} angle={-10} />
+      <Bat x={48} y={136} scale={28} angle={12} />
+      <Bat x={156} y={32} scale={22} angle={16} />
+      <Bat x={112} y={134} scale={17} angle={-14} />
+      <Sparkle x={134} y={14} r={7} fill="#FFFFFF" />
+      <Sparkle x={20} y={174} r={8} fill={STAR} />
+      <Sparkle x={166} y={98} r={6} fill="#FFFFFF" />
+    </Drawing>
   );
 }

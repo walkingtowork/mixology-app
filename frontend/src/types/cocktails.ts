@@ -94,7 +94,15 @@ export type DecorationKey =
   | 'ghost'
   | 'black_cat'
   | 'cobweb'
-  | 'bats';
+  | 'bats'
+  | 'hibiscus'
+  | 'pineapple'
+  | 'lemon_branch'
+  | 'citrus'
+  | 'disco_ball'
+  | 'champagne'
+  | 'pine_lights'
+  | 'snowman';
 
 export interface Menu {
   id: number;
