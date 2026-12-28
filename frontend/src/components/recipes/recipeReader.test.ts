@@ -41,6 +41,11 @@ describe('reading a pasted recipe', () => {
     ].join('\n'));
   });
 
+  it('reads amounts written as decimals, with or without the zero', () => {
+    const r = readRecipe('Gimlet\n2 oz gin\n.75 oz lime juice\n0.5 oz simple syrup');
+    expect(r.ingredients.map(i => [i.amount, i.rest])).toEqual([[2, 'gin'], [0.75, 'lime juice'], [0.5, 'simple syrup']]);
+  });
+
   it('skips headings and list markers, and picks out the garnish and the link', () => {
     const r = readRecipe(WEBSITE);
     expect(r.name).toBe('Sazerac');

@@ -93,7 +93,8 @@ export function usedCategories(recipes: LibraryRecipe[]): { id: number; name: st
 export const summary = (r: LibraryRecipe) => r.ingredients.map(ri => ri.ingredient.name).join(', ');
 
 const FRACTIONS: [number, string][] = [
-  [0.125, '⅛'], [0.25, '¼'], [1 / 3, '⅓'], [0.5, '½'], [2 / 3, '⅔'], [0.75, '¾'],
+  [0.125, '⅛'], [0.25, '¼'], [1 / 3, '⅓'], [0.375, '⅜'], [0.5, '½'], [0.625, '⅝'], [2 / 3, '⅔'], [0.75, '¾'],
+  [0.875, '⅞'],
 ];
 
 /** 0.75 → "¾", 1.5 → "1½", 0.33 → "⅓", 2 → "2". Anything else keeps up to two decimals. */

@@ -60,6 +60,12 @@ describe('typing ingredient lines', () => {
     expect(await nextLine()).toHaveFocus();
   });
 
+  it.each(['.5oz lime juice', '0.5 oz lime juice'])('takes a decimal, and writes it as a fraction: %s', async line => {
+    const { user } = renderAt('/recipes/new', editor);
+    await user.type(await nextLine(), `${line}{Enter}`);
+    expect(screen.getByRole('button', { name: 'Edit ½ oz Lime juice' })).toBeInTheDocument();
+  });
+
   it('keeps every keystroke when typing straight on after Enter', async () => {
     const { user } = renderAt('/recipes/new', editor);
     await user.type(await nextLine(), '2 oz gin{Enter}¾ oz lime juice{Enter}½ oz dry');

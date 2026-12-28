@@ -25,6 +25,7 @@ describe('the recipe library rules', () => {
     expect(formatAmount(1.5)).toBe('1½');
     expect(formatAmount(0.67)).toBe('⅔');
     expect(formatAmount(0.4)).toBe('0.4');
+    expect([0.125, 0.375, 0.625, 0.875].map(formatAmount)).toEqual(['⅛', '⅜', '⅝', '⅞']);
   });
 
   it('searches names, ingredients and garnish, ignoring case and accents, with every word', () => {
