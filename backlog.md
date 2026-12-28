@@ -101,7 +101,21 @@ like it has two selected items). Both are fixed by step 1: semantic tokens in
       big tidy is done, so it isn't urgent. Mock it up first. Sketch: "Merge into…" near
       Delete, pick the one to keep, see how many recipes change, confirm
 - [x] **Menus and the public menu** (8) — steps 6 and 7a
-- [ ] **Orders and account screens** (5)
+- [ ] **Orders and account screens** (5) — orders and stats done (step 7b-1); account and the
+      signed-out pages next (7b-2: the tidy list, and the back bar beside the sign-in form)
+- [ ] **A better logo** (3) — asked for by the user 2026-12-28: the bar cart in the top left
+      corner looks a bit like a robot's head. Draw a few different approaches and show them
+      rendered, at the sizes they are used. `layout/BrandMark.tsx`
+- [ ] **Drinks in different colours** (8) — asked for by the user 2026-12-28: every drink being
+      the same amber is repetitive. Idea: give each ingredient a "liquid" colour from a preset
+      of about 9, and let a drink's colour follow from its ingredients (or be picked on the
+      recipe). The same presets for the glass that is your account picture. `GlassIcon` already
+      takes a `liquid` colour, so the work is the choice, storing it (additive migrations, see
+      `safe-migration`) and passing it everywhere a glass is drawn. The presets need to be
+      theme tokens. Decide first how a mixed drink gets its colour; mock it up
+- [ ] **Revise a few glasses** (2) — asked for by the user 2026-12-28: the rocks glass (and
+      highball, to confirm which) should hold one large block of ice, not small cubes. Belongs
+      with step 8 of the redesign, the glass set redrawn; show them rendered first
 - [ ] **Mobile polish** (5)
 - [x] **Paste a recipe to import** (5) — step 4: `/recipes/import`, read by
       `recipes/recipeReader.ts` on top of the line reader. Lines with no amount ("Absinthe,
@@ -167,8 +181,16 @@ Note from the user, 2026-12-17 (Orders page):
 - [ ] **Guest name hint on the order form** (1) — nudge guests toward distinct names. Names
       are self-entered and not unique, so two "Sam"s merge into one row in menu stats, and
       share the order limit
-- [ ] **View recipes from the stats page** (2) — link drink names on `/menus/:id/stats`
-      through to the recipe
+- [x] **View recipes from the stats page** (2) — each drink's name links to its recipe
+      (redesign step 7b-1)
+- [ ] **Push notifications for new orders** (8) — asked for by the user 2026-12-28. The app
+      checks for orders every 15 seconds while it is open and on screen; this would reach a
+      locked phone. Possible from a website: a service worker, permission asked for from a
+      button, a table of subscriptions (one per device, owner-scoped) and the server sending
+      through the browsers' push services (free, with a key pair of our own). The catch: an iPhone
+      only allows it once the site is added to the Home Screen, so it needs a web app manifest
+      too. Sending should not hold up the guest's order. A smaller first step: a sound or
+      buzz when an order arrives while the page is open
 - [ ] **More menu looks, drawn ahead of the parties that need them** (5) — asked for by the
       user 2026-12-27, once the redesign's menu colours are built (step 6b). Start with
       winter: a Christmas look (art and palette). Then pick from New Year, spring, summer and

@@ -1,9 +1,8 @@
-import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { fetchOrders } from '../../services/cocktailsApi';
 import { PHONE_QUERY, useMediaQuery } from '../../hooks/useMediaQuery';
 import AccountMenu from '../auth/AccountMenu';
+import { useOrders } from '../orders/ordersContext';
 import BrandMark from './BrandMark';
 import { NAV_ITEMS, ORDERS_ICON } from './nav';
 import NavIcon from './NavIcon';
@@ -30,14 +29,8 @@ function OrdersLink({ className, waiting }: { className: string; waiting: number
  * there is one nav landmark and one account menu on the page.
  */
 export default function AppShell({ children }: { children: ReactNode }) {
-  const [waiting, setWaiting] = useState(0);
+  const waiting = useOrders().waiting?.length ?? 0;
   const phone = useMediaQuery(PHONE_QUERY);
-
-  useEffect(() => {
-    fetchOrders({ today: true, fulfilled: false })
-      .then(orders => setWaiting(orders.length))
-      .catch(() => {});
-  }, []);
 
   if (phone) {
     return (

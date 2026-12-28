@@ -10,7 +10,6 @@ import { negroni, user as host } from '../test/fixtures';
 import { renderAt } from '../test/render';
 import type { MenuStats as MenuStatsData } from '../types/cocktails';
 import MenuStats from './menus/MenuStats';
-import OrdersPage from './orders/OrdersPage';
 
 vi.mock('../services/cocktailsApi');
 
@@ -35,36 +34,6 @@ function stats(overrides: Partial<MenuStatsData> = {}): MenuStatsData {
   };
 }
 
-describe('orders', () => {
-  beforeEach(() => {
-    vi.mocked(api.fetchOrders).mockResolvedValue([]);
-  });
-
-  it('asks for every order of the day once history is shown, and only open ones again after', async () => {
-    const { user } = renderAt('/orders', <OrdersPage />);
-    expect(await screen.findByText('No orders today.')).toBeInTheDocument();
-    expect(api.fetchOrders).toHaveBeenLastCalledWith({ today: true, fulfilled: false });
-
-    await user.click(screen.getByRole('button', { name: 'Show history' }));
-    expect(await screen.findByRole('button', { name: 'Hide history' })).toBeInTheDocument();
-    expect(api.fetchOrders).toHaveBeenLastCalledWith({ today: true });
-
-    await user.click(screen.getByRole('button', { name: 'Hide history' }));
-    await screen.findByRole('button', { name: 'Show history' });
-    expect(api.fetchOrders).toHaveBeenLastCalledWith({ today: true, fulfilled: false });
-  });
-
-  it('fetches again on Refresh', async () => {
-    const { user } = renderAt('/orders', <OrdersPage />);
-    await screen.findByText('No orders today.');
-
-    await user.click(screen.getByRole('button', { name: '↻ Refresh' }));
-
-    expect(await screen.findByText('No orders today.')).toBeInTheDocument();
-    expect(api.fetchOrders).toHaveBeenCalledTimes(2);
-  });
-});
-
 describe('menu stats', () => {
   function renderStats() {
     return renderAt('/menus/3/stats', (
@@ -75,18 +44,18 @@ describe('menu stats', () => {
   it('refreshes in place, with the button disabled until the new numbers arrive', async () => {
     vi.mocked(api.fetchMenuStats).mockResolvedValueOnce(stats());
     const { user } = renderStats();
-    expect(await screen.findByText('This menu has no drinks yet.')).toBeInTheDocument();
+    expect(await screen.findByText('This menu has no drinks yet')).toBeInTheDocument();
 
     const next = deferred<MenuStatsData>();
     vi.mocked(api.fetchMenuStats).mockReturnValueOnce(next.promise);
-    await user.click(screen.getByRole('button', { name: '↻ Refresh' }));
+    await user.click(screen.getByRole('button', { name: 'Refresh' }));
 
-    expect(screen.getByRole('button', { name: '↻ Refresh' })).toBeDisabled();
-    expect(screen.getByText('This menu has no drinks yet.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Refresh' })).toBeDisabled();
+    expect(screen.getByText('This menu has no drinks yet')).toBeInTheDocument();
 
-    next.resolve(stats({ drinks: [{ recipe_id: 7, name: 'Negroni', count: 0, on_menu: true }] }));
-    expect(await screen.findByText('No orders yet.')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '↻ Refresh' })).toBeEnabled();
+    next.resolve(stats({ drinks: [{ recipe_id: 7, name: 'Negroni', glass: 'rocks', count: 0, on_menu: true }] }));
+    expect(await screen.findByText('No orders yet')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Refresh' })).toBeEnabled();
     expect(api.fetchMenuStats).toHaveBeenLastCalledWith(3);
   });
 });

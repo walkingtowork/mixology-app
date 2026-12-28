@@ -16,7 +16,7 @@ describe('StatCard', () => {
   });
 
   it('is not a link otherwise', () => {
-    renderAt('/', <StatCard value="Negroni" label="Most ordered" variant="text" />);
+    renderAt('/', <StatCard value={49} label="Recipes" />);
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
   });
 });

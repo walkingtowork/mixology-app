@@ -153,6 +153,7 @@ export interface BuyListItem {
 export interface DrinkStat {
   recipe_id: number;
   name: string;
+  glass: GlassType | '';
   count: number;
   /** False for orders whose drink was removed from the menu after the fact. */
   on_menu: boolean;

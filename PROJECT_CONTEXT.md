@@ -145,7 +145,8 @@ colour to reach for. Fixing the palette properly gives Orders somewhere to go.
 
 ## Menu order stats
 
-**Status: planned**, not started. Full task breakdown in
+**Status: shipped**, and redrawn in the redesign (step 7b-1): the favorite, then a glass per
+drink ordered (bars once any drink passes 20), then guests. Task breakdown in
 `tasks/tasks-menu-theming-and-stats.md`.
 
 An admin-only, per-menu page answering "what actually got drunk." Not visible to guests.
@@ -155,8 +156,8 @@ Decided 2026-09-18:
   `MenuPlanner` (the planning screen, which should stay free of pre-party zeros). The
   existing `/menus` list is already the "all menus" view, so no new list screen is needed
 - Counts are **all-time per menu** — no per-night grouping, no date filter
-- Shows headline tiles (total drinks, unique guests, top drink), a ranked by-drink bar
-  chart, an explicit **"nobody ordered"** section, and a **by-guest** breakdown
+- Shows the top drink with the totals, every drink ranked with those **nobody ordered** in the
+  same list, and a **by-guest** breakdown
 - Must be **reachable on mobile** — the host checks it behind the bar during ordering
   lulls. Mirror the Orders badge treatment from `525bf73`
 - **No chart library**; a bar is a div with a percentage width
