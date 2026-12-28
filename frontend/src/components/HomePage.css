@@ -153,6 +153,7 @@
 @media (max-width: 767px) { /* PHONE_QUERY: two columns, the glass beside the name */
   .home-drinks {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
   }
 
   .home-drinks li:last-child:nth-child(odd) {
@@ -161,7 +162,7 @@
 
   .home-drink {
     flex-direction: row;
-    padding: 10px;
+    padding: 6px 8px;
     text-align: left;
     font-size: 0.9rem;
   }
@@ -174,7 +175,8 @@
   }
 
   .home-menu {
-    margin-bottom: 24px;
+    flex-shrink: 0;
+    margin-bottom: 0;
   }
 }
 
@@ -200,41 +202,65 @@
   align-items: flex-end;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 767px) { /* PHONE_QUERY: fits the screen, so it doesn't scroll */
   .home-page {
-    padding: 16px;
-    padding-top: 7vh;
+    height: 100%;
+    padding: 14px 16px;
   }
 
   .home-hero {
-    margin-bottom: 12px;
+    margin-bottom: 14px;
   }
 
   .home-title-row {
-    flex-direction: column;
     gap: 12px;
+    margin-bottom: 0;
   }
 
   .home-title-row .home-halo:last-child {
     display: none;
   }
 
+  .home-halo {
+    width: 56px;
+    height: 56px;
+  }
+
   .home-title {
-    font-size: 1.5rem;
+    margin: 0;
+    font-size: 1.4rem;
+    text-align: left;
   }
 
-  .home-stats {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px;
-    margin-bottom: 0;
-  }
-
-  /* Glass art row below stat cards */
+  /* Whatever room is left. The glasses show only if they fit in it. */
   .home-glasses {
-    display: flex;
-    justify-content: center;
-    align-items: flex-end;
+    container: home-glasses / size;
+    flex: 1;
+    min-height: 0;
     gap: min(24px, 5vw);
-    margin-top: 24px;
+  }
+
+  @container home-glasses (max-height: 60px) {
+    .home-glasses > * {
+      display: none;
+    }
+  }
+}
+
+@media (max-width: 767px) and (max-height: 600px) { /* PHONE_QUERY, and a short screen: smaller tiles, so a full menu still fits */
+  .home-page {
+    padding-block: 8px;
+  }
+
+  .home-hero {
+    margin-bottom: 8px;
+  }
+
+  .home-halo {
+    display: none;
+  }
+
+  .home-drinks {
+    gap: 8px;
   }
 }

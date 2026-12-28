@@ -7,6 +7,7 @@ import { negroni, user as host } from '../../test/fixtures';
 import { asPhone } from '../../test/media';
 import { renderAt } from '../../test/render';
 import type { Order, Recipe } from '../../types/cocktails';
+import { PAGE_SCROLLER_ID } from '../../utils/pageScroll';
 import { CHECK_ORDERS_MS } from './queue';
 
 vi.mock('../../services/cocktailsApi');
@@ -151,6 +152,14 @@ describe('checking for new orders', () => {
     }
   });
 
+  it('checks at once when asked', async () => {
+    const { user } = renderAt('/orders', <App />);
+    expect(await rows()).toHaveLength(3);
+    waiting = [...waiting, order(4, 'Di', 'aviation', 0)];
+    await user.click(screen.getByRole('button', { name: 'Check for new orders' }));
+    await waitFor(async () => expect(await rows()).toHaveLength(4));
+  });
+
   it('says when a check fails, keeps the queue, and recovers', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {
@@ -179,6 +188,18 @@ describe('checking for new orders', () => {
 });
 
 describe('on a phone', () => {
+  it('moves a drink up under the top bar when it is opened, not when it is closed', async () => {
+    asPhone();
+    const { user } = renderAt('/orders', <App />);
+    await queue();
+    const scrollTo = vi.fn();
+    document.getElementById(PAGE_SCROLLER_ID)!.scrollTo = scrollTo;
+    await user.click(screen.getByRole('button', { name: /AviationBen/ }));
+    expect(scrollTo).toHaveBeenCalledTimes(1);
+    await user.click(screen.getByRole('button', { name: /AviationBen/ }));
+    expect(scrollTo).toHaveBeenCalledTimes(1);
+  });
+
   it('opens the drink inside the queue, the same drink further down staying folded', async () => {
     asPhone();
     const { user } = renderAt('/orders', <App />);

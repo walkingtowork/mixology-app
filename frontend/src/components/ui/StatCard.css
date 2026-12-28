@@ -45,21 +45,3 @@ a.stat-card:hover {
   letter-spacing: 0.07em;
   text-align: center;
 }
-
-@media (max-width: 640px) {
-  .stat-card {
-    padding: 12px 4px;
-  }
-
-  .stat-card-value {
-    margin-bottom: 2px;
-    min-height: 0;
-    font-size: 1.5rem;
-  }
-
-  .stat-card-label {
-    font-size: 0.8rem;
-    letter-spacing: 0;
-    text-transform: none;
-  }
-}

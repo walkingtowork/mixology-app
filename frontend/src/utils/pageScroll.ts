@@ -21,6 +21,18 @@ export function scrollPageTo(top: number) {
   requestAnimationFrame(() => { el.style.overflowY = ''; });
 }
 
+/** Glides a phone's page until `el` is just under the top bar. `from` is where `el` was on the
+ *  screen before the page changed around it: it starts from there, so it doesn't jump first. */
+export function glideToTop(el: Element, from: number) {
+  const page = scroller();
+  if (!page) return;
+  page.scrollTop += el.getBoundingClientRect().top - from;
+  const gap = 4;   // less than the space between cards, or the edge of the one above shows
+  const top = page.scrollTop + el.getBoundingClientRect().top - page.getBoundingClientRect().top - gap;
+  const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  page.scrollTo?.({ top, behavior: still ? 'auto' : 'smooth' });
+}
+
 /** Scrolls to `top` once the page is long enough, as one still loading isn't. Gives up after two
  *  seconds, or as soon as the person does something. Returns a way to stop it. */
 export function settlePageAt(top: number): () => void {

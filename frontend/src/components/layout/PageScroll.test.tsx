@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { useNavigate } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../../App';
@@ -57,6 +57,18 @@ describe('where a page is scrolled on a phone', () => {
     await u.click(screen.getByRole('button', { name: 'Browser back' }));
     await screen.findByRole('heading', { name: 'Menus' });
     await waitFor(() => expect(scroller().scrollTop).toBe(300));
+  });
+
+  it('offers a way back to the top once a page is well scrolled', async () => {
+    const { user: u } = renderAt('/recipes', <Browser />);
+    await screen.findByRole('link', { name: /Negroni/ });
+    expect(screen.queryByRole('button', { name: 'Back to top' })).not.toBeInTheDocument();
+    scroller().scrollTop = 900;
+    fireEvent.scroll(scroller());
+    await u.click(screen.getByRole('button', { name: 'Back to top' }));
+    expect(scroller().scrollTop).toBe(0);
+    fireEvent.scroll(scroller());
+    expect(screen.queryByRole('button', { name: 'Back to top' })).not.toBeInTheDocument();
   });
 
   it('keeps its place while a list is filtered', async () => {

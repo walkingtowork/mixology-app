@@ -200,6 +200,29 @@
     border-bottom: 2px dashed var(--line);
   }
 
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .to-top {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 2px solid var(--line-strong);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  .to-top:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
   .tabbar {
     position: relative;
     z-index: 50;

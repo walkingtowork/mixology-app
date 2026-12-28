@@ -121,6 +121,13 @@ like it has two selected items). Both are fixed by step 1: semantic tokens in
 - [x] **Paste a recipe to import** (5) — step 4: `/recipes/import`, read by
       `recipes/recipeReader.ts` on top of the line reader. Lines with no amount ("Absinthe,
       to rinse", "Top with soda") go to the notes rather than guessing an amount
+- [ ] **Ingredients with their own recipe** (8) — asked for by the user 2026-12-28: recipes for
+      things that aren't a cocktail. Two examples: a blend of several spirits that a drink calls
+      for as one line, and a syrup made at home (pumpkin spice syrup). The cocktail formula doesn't
+      fit them: they need a yield, batch amounts (cups, grams, parts) and steps, and no glass or
+      garnish. To decide first: whether it hangs off the `Ingredient` (its line in a drink then
+      links to how it's made) or is a kind of `Recipe`, and whether having everything to make it
+      counts as having it in stock. Mock it up
 - [ ] **Import from a link** (5) — the "Paste a link" tab, shown as "later". Many recipe
       sites publish structured recipe data (schema.org `Recipe`); fetching a page needs the
       backend (the browser can't read other sites), so it's a small proxy endpoint plus

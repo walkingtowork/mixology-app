@@ -1,10 +1,11 @@
 import { screen, within } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as api from '../services/cocktailsApi';
 import { menu, negroni } from '../test/fixtures';
+import { asPhone } from '../test/media';
 import { renderAt } from '../test/render';
 import type { GlassType, MenuItem } from '../types/cocktails';
-import { MAX_DRINKS } from './ActiveMenu';
+import { MAX_DRINKS, MAX_DRINKS_PHONE } from './ActiveMenu';
 import HomePage from './HomePage';
 
 vi.mock('../services/cocktailsApi');
@@ -25,6 +26,8 @@ beforeEach(() => {
   vi.mocked(api.fetchMenu).mockResolvedValue(friday);
 });
 
+afterEach(() => { vi.unstubAllGlobals(); });
+
 describe('the home page', () => {
   it("shows the active menu's drinks, each opening its recipe", async () => {
     renderAt('/', <HomePage />);
@@ -42,6 +45,17 @@ describe('the home page', () => {
     renderAt('/', <HomePage />);
     expect(within(await current()).getAllByRole('listitem')).toHaveLength(MAX_DRINKS);
     expect(screen.getByRole('link', { name: '+ 3 more on the full menu' })).toHaveAttribute('href', '/menus/3');
+  });
+
+  it('on a phone, leaves out the counts and shows as many drinks as fit', async () => {
+    asPhone();
+    const items = Array.from({ length: MAX_DRINKS_PHONE + 1 }, (_, i) => drink(i + 1, `Drink ${i + 1}`));
+    vi.mocked(api.fetchMenu).mockResolvedValue({ ...friday, items });
+    renderAt('/', <HomePage />);
+    expect(within(await current()).getAllByRole('listitem')).toHaveLength(MAX_DRINKS_PHONE);
+    expect(screen.getByRole('link', { name: '+ 1 more on the full menu' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Categories/ })).not.toBeInTheDocument();
+    expect(api.fetchRecipes).not.toHaveBeenCalled();
   });
 
   it('says so when the active menu has no drinks', async () => {

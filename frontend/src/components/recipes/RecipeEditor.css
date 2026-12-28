@@ -20,6 +20,18 @@
   gap: 4px;
 }
 
+/* On a phone: Cancel beside the title, and Save across the bottom of the form. */
+.editor-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.editor-ingredients {
+  scroll-margin-top: 8px;
+}
+
 .editor-actions {
   display: flex;
   gap: 10px;
@@ -76,7 +88,7 @@
   align-items: start;
 }
 
-.editor-grid .section-title {
+.editor-ingredients .section-title {
   margin-bottom: 8px;
 }
 

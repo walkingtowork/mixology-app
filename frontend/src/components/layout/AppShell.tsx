@@ -7,6 +7,7 @@ import { useOrders } from '../orders/ordersContext';
 import BrandMark from './BrandMark';
 import { NAV_ITEMS, ORDERS_ICON } from './nav';
 import NavIcon from './NavIcon';
+import ToTop from './ToTop';
 import './AppShell.css';
 
 /** "Orders" with how many are waiting. The count is its own badge colour, never the active one. */
@@ -39,7 +40,10 @@ export default function AppShell({ children }: { children: ReactNode }) {
       <div className="app app--phone">
         <header className="topbar">
           <BrandMark />
-          <AccountMenu />
+          <div className="topbar-actions">
+            <ToTop />
+            <AccountMenu />
+          </div>
         </header>
         <main className="app-main" id={PAGE_SCROLLER_ID}>{children}</main>
         <nav className="tabbar" aria-label="Main">

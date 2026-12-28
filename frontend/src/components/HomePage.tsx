@@ -1,16 +1,18 @@
 import { useState, useEffect } from 'react';
 import { fetchRecipes, fetchIngredients, fetchCategories } from '../services/cocktailsApi';
+import { PHONE_QUERY, useMediaQuery } from '../hooks/useMediaQuery';
 import type { GlassType } from '../types/cocktails';
-import ActiveMenu from './ActiveMenu';
+import ActiveMenu, { MAX_DRINKS, MAX_DRINKS_PHONE } from './ActiveMenu';
 import GlassIcon from './ui/GlassIcon';
 import StatCard from './ui/StatCard';
 import './HomePage.css';
 
-/** Decoration only: the glasses beside the greeting, and the row under the counts. */
+/** Decoration only: the glasses beside the greeting, and the row at the bottom. */
 const HERO_GLASSES: [GlassType, GlassType] = ['martini', 'coupe'];
 const FOOTER_GLASSES: GlassType[] = ['rocks', 'collins', 'champagne_flute', 'hurricane', 'old_fashioned'];
 
-export default function HomePage() {
+/** How much is in the bar, each a way in. */
+function Counts() {
   const [counts, setCounts] = useState<{ recipes: number; ingredients: number; categories: number } | null>(null);
 
   useEffect(() => {
@@ -22,6 +24,18 @@ export default function HomePage() {
   }, []);
 
   return (
+    <div className="home-stats">
+      <StatCard to="/recipes" value={counts?.recipes ?? '—'} label="Recipes" />
+      <StatCard to="/ingredients" value={counts?.ingredients ?? '—'} label="Ingredients" />
+      <StatCard to="/ingredients/categories" value={counts?.categories ?? '—'} label="Categories" />
+    </div>
+  );
+}
+
+/** On a phone it fits the screen, and leaves out the counts: the tab bar goes to the same places. */
+export default function HomePage() {
+  const phone = useMediaQuery(PHONE_QUERY);
+  return (
     <div className="home-page">
       <div className="home-hero">
         <div className="home-title-row">
@@ -31,13 +45,9 @@ export default function HomePage() {
         </div>
       </div>
 
-      <ActiveMenu />
+      <ActiveMenu max={phone ? MAX_DRINKS_PHONE : MAX_DRINKS} />
 
-      <div className="home-stats">
-        <StatCard to="/recipes" value={counts?.recipes ?? '—'} label="Recipes" />
-        <StatCard to="/ingredients" value={counts?.ingredients ?? '—'} label="Ingredients" />
-        <StatCard to="/ingredients/categories" value={counts?.categories ?? '—'} label="Categories" />
-      </div>
+      {!phone && <Counts />}
 
       <div className="home-glasses" aria-hidden="true">
         {FOOTER_GLASSES.map(g => (

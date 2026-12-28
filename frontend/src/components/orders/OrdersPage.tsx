@@ -1,5 +1,7 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { PHONE_QUERY, useMediaQuery } from '../../hooks/useMediaQuery';
+import { glideToTop } from '../../utils/pageScroll';
+import NavIcon from '../layout/NavIcon';
 import DrinkTile from '../menus/DrinkTile';
 import Button from '../ui/Button';
 import LoadingSpinner from '../ui/LoadingSpinner';
@@ -10,6 +12,26 @@ import ServedOrders from './ServedOrders';
 import WaitTag from './WaitTag';
 import './OrdersPage.css';
 
+const REFRESH_ICON = 'M16 10A6 6 0 1 1 13.5 5.1M13.8 1.8V5.4H10.2';
+/** One turn of the icon: a check is usually too quick to see. */
+const TURN_MS = 600;
+
+/** Checks for orders now. A phone has no pull-to-refresh here (AppShell.css). */
+function RefreshButton({ check }: { check: () => Promise<void> }) {
+  const [checking, setChecking] = useState(false);
+  const refresh = async () => {
+    if (checking) return;
+    setChecking(true);
+    await Promise.all([check(), new Promise(done => setTimeout(done, TURN_MS))]);
+    setChecking(false);
+  };
+  return (
+    <button type="button" className={`orders-refresh${checking ? ' is-checking' : ''}`} aria-label="Check for new orders" aria-busy={checking} onClick={refresh}>
+      <NavIcon d={REFRESH_ICON} />
+    </button>
+  );
+}
+
 /**
  * The bar's queue: every order, longest waiting first, with the open one's drink beside it (in
  * the queue itself on a phone). The drink lists everyone who ordered it, to make them together.
@@ -19,6 +41,13 @@ export default function OrdersPage() {
   const phone = useMediaQuery(PHONE_QUERY);
   const [opened, setOpened] = useState<Opened | null>(null);
   const [folded, setFolded] = useState(false);   // a phone can close every drink
+
+  // On a phone, a drink opened by hand moves up under the top bar. One that opens by itself doesn't.
+  const tapped = useRef<{ row: Element; from: number } | null>(null);
+  useLayoutEffect(() => {
+    if (tapped.current) glideToTop(tapped.current.row, tapped.current.from);
+    tapped.current = null;
+  }, [opened, folded]);
 
   // Whatever is showing is held on to, picked or not: orders coming and going around it must
   // never swap the drink being made. It lets go only when nobody is left waiting for it.
@@ -44,7 +73,10 @@ export default function OrdersPage() {
   return (
     <div className="orders-page">
       <header className="orders-head">
-        <h1 className="page-title">Orders</h1>
+        <div className="orders-title">
+          <h1 className="page-title">Orders</h1>
+          <RefreshButton check={check} />
+        </div>
         <p className="muted" role="status">
           {waiting.length > 0 && `${waiting.length} waiting · `}updates by itself
         </p>
@@ -71,7 +103,9 @@ export default function OrdersPage() {
                       type="button"
                       className="order-row"
                       aria-expanded={isOpen}
-                      onClick={() => {
+                      onClick={e => {
+                        const row = e.currentTarget.parentElement!;
+                        if (phone && !isOpen) tapped.current = { row, from: row.getBoundingClientRect().top };
                         setFolded(phone && isOpen);
                         setOpened({ orderId: order.id, recipeId: order.recipe.id });
                       }}

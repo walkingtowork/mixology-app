@@ -15,6 +15,41 @@
   font-weight: 700;
 }
 
+.orders-title {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.orders-refresh {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--primary);
+  cursor: pointer;
+}
+
+.orders-refresh:hover {
+  background: var(--primary-soft);
+}
+
+.orders-refresh:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.orders-refresh.is-checking svg {
+  animation: orders-refresh 0.6s linear infinite;
+}
+
+@keyframes orders-refresh {
+  to { transform: rotate(360deg); }
+}
+
 .orders-failed {
   margin-bottom: 16px;
   color: var(--danger);
