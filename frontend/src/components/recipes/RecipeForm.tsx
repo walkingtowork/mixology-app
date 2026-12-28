@@ -17,6 +17,9 @@ import './RecipeEditor.css';
 const snapshot = (f: RecipeFields, lines: Line[]) =>
   JSON.stringify([f, lines.filter(l => l.text.trim()).map(l => [l.text, l.pinnedId])]);
 
+/** What a phone folds away: everything after the ingredients. */
+const hasDetails = (f: RecipeFields) => [f.garnish, f.notes, f.glass, f.description, f.sourceUrl].some(Boolean);
+
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
 
 /** A labelled field, styled with the shared .form-label and .form-input classes. */
@@ -60,6 +63,7 @@ export default function RecipeForm({ recipeId, draft, className = '', back, back
   const [ingredients, setIngredients] = useState<Ingredient[]>([]);
   const [fields, setFields] = useState<RecipeFields>(EMPTY_FIELDS);
   const [lines, setLines] = useState<Line[]>(() => [newLine()]);
+  const [showDetails, setShowDetails] = useState(false);   // on a phone; always shown otherwise
   const [original, setOriginal] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [nameError, setNameError] = useState<string | null>(null);
@@ -77,6 +81,7 @@ export default function RecipeForm({ recipeId, draft, className = '', back, back
         if (draft) {
           const l = [...draft.lines.map(d => newLine(d.text, d.pinnedId)), newLine()];
           setFields(draft.fields);
+          setShowDetails(hasDetails(draft.fields));
           setLines(l);
           // Lines the import couldn't read in full show what's wrong straight away.
           setShown(new Set(l.filter(x => x.text.trim()).map(x => x.key)));
@@ -98,6 +103,7 @@ export default function RecipeForm({ recipeId, draft, className = '', back, back
           newLine(),
         ];
         setFields(f);
+        setShowDetails(hasDetails(f));   // never hides what the recipe already has
         setLines(l);
         setOriginal(snapshot(f, l));
       })
@@ -257,12 +263,23 @@ export default function RecipeForm({ recipeId, draft, className = '', back, back
         </header>
         <div className="card">{name}</div>
         {ingredientLines}
-        <section className="card editor-more" aria-label="Details">
-          {garnish}
-          {method}
-          {glass}
-          {description}
-          {source}
+        <section className="card editor-details" aria-label="More details">
+          <button type="button" className="editor-details-toggle" aria-expanded={showDetails} onClick={() => setShowDetails(s => !s)}>
+            <span>
+              <span className="section-title">More details</span>
+              {!showDetails && <span className="muted">Garnish, method, glass, description, source</span>}
+            </span>
+            <span className="editor-details-show">{showDetails ? 'Hide' : 'Show'}</span>
+          </button>
+          {showDetails && (
+            <div className="editor-more">
+              {garnish}
+              {method}
+              {glass}
+              {description}
+              {source}
+            </div>
+          )}
         </section>
         {failed}
         {saveButton}

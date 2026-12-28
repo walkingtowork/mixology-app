@@ -35,7 +35,7 @@ export default function ActiveMenu({ max }: { max: number }) {
     return () => { ignore = true; };
   }, []);
 
-  // Holds the space, so the counts below don't jump when the drinks arrive.
+  // Holds the space, so the glasses below don't jump when the drinks arrive.
   if (state.status === 'loading') return <div className="home-menu home-menu--loading" />;
 
   if (state.status === 'failed') {

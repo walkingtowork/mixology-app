@@ -231,12 +231,13 @@ link" is shown as coming later.
      pull-to-refresh. The guest page works the same way.
      In their place: a "Back to top" arrow in the top bar once you're a screen down, and a
      refresh button beside the Orders heading.
-   - **Home fits a phone's screen**: no counts (the tab bar is right there), at most 8 drinks, and
-     the row of glasses only if there's room. Desktop keeps the counts for now.
-   - **The recipe form on a phone** is for jotting down: Name, Ingredients, Garnish, Method, Glass,
-     Description, Source, then Save; Cancel is small, beside the title. To try next if it's still
-     too long: fold the later fields away.
+   - **Home has no counts**, at any width: the nav goes to the same places. On a phone it fits the
+     screen: at most 8 drinks, and the row of glasses only if there's room.
+   - **The recipe form on a phone** is for jotting down: Name, Ingredients, then Save. Garnish,
+     Method, Glass, Description and Source fold under "More details", which starts open when the
+     recipe already has any of them. Cancel is small, beside the title.
    - **An order opened by hand on a phone** glides up to sit just under the top bar.
+     Closing it, or serving everyone waiting for it, goes back to the start of the queue.
    - **A new page starts at its top**; Back, and a list's own "← Recipes" link, return to where
      you were (`layout/PageScroll.tsx`).
    - **Text inputs are at least 1rem.** iOS zooms the page in on smaller ones, which then pans

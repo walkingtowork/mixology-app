@@ -240,9 +240,11 @@ describe('on a phone', () => {
   beforeEach(asPhone);
   afterEach(() => { vi.unstubAllGlobals(); });
 
-  it('asks for what matters first, and ends with Save', async () => {
-    renderAt('/recipes/new', editor);
+  it('asks for the name and ingredients, with the rest a tap away, and ends with Save', async () => {
+    const { user } = renderAt('/recipes/new', editor);
     const name = await screen.findByLabelText('Name');
+    expect(screen.queryByLabelText('Garnish')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /More details/ }));
     const inOrder = [
       screen.getByRole('button', { name: 'Cancel' }), name, screen.getByRole('heading', { name: 'Ingredients' }),
       screen.getByLabelText('Garnish'), screen.getByLabelText('Method and notes'), screen.getByRole('radiogroup', { name: 'Glass' }),
@@ -250,6 +252,22 @@ describe('on a phone', () => {
     ];
     inOrder.slice(1).forEach((el, i) =>
       expect(inOrder[i].compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy());
+  });
+
+  it('keeps what was typed in the details while they are folded away', async () => {
+    const { user } = renderAt('/recipes/new', editor);
+    const toggle = await screen.findByRole('button', { name: /More details/ });
+    await user.click(toggle);
+    await user.type(screen.getByLabelText('Garnish'), 'Lime wheel');
+    await user.click(toggle);
+    expect(screen.queryByLabelText('Garnish')).not.toBeInTheDocument();
+    await user.click(toggle);
+    expect(screen.getByLabelText('Garnish')).toHaveValue('Lime wheel');
+  });
+
+  it('shows the details of a recipe that has some', async () => {
+    renderAt('/recipes/5/edit', editor);
+    expect(await screen.findByLabelText('Garnish')).toHaveValue('Lemon twist');
   });
 
   it('goes up to the ingredients when they stop it saving', async () => {

@@ -188,16 +188,47 @@ describe('checking for new orders', () => {
 });
 
 describe('on a phone', () => {
-  it('moves a drink up under the top bar when it is opened, not when it is closed', async () => {
+  /** Where the page is sent, with every row 100px below the last and nothing scrolled. */
+  const watchScroll = () => {
+    const page = document.getElementById(PAGE_SCROLLER_ID)!;
+    const scrollTo = vi.fn();
+    page.scrollTo = scrollTo;
+    vi.spyOn(HTMLLIElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLLIElement) {
+      return { top: 100 * (1 + [...this.parentElement!.children].indexOf(this)) } as DOMRect;
+    });
+    return () => scrollTo.mock.calls.map(([to]) => to.top);
+  };
+
+  it('moves an opened drink up under the top bar, and goes back to the start when it closes', async () => {
     asPhone();
     const { user } = renderAt('/orders', <App />);
     await queue();
-    const scrollTo = vi.fn();
-    document.getElementById(PAGE_SCROLLER_ID)!.scrollTo = scrollTo;
+    const sentTo = watchScroll();
     await user.click(screen.getByRole('button', { name: /AviationBen/ }));
-    expect(scrollTo).toHaveBeenCalledTimes(1);
+    expect(sentTo()).toHaveLength(1);
+    expect(sentTo()[0]).toBeGreaterThan(0);
     await user.click(screen.getByRole('button', { name: /AviationBen/ }));
-    expect(scrollTo).toHaveBeenCalledTimes(1);
+    expect(sentTo().slice(1)).toEqual([0]);
+  });
+
+  it('goes back to the start once everyone waiting for the drink is served', async () => {
+    asPhone();
+    const { user } = renderAt('/orders', <App />);
+    await user.click(await screen.findByRole('button', { name: /AviationBen/ }));
+    const sentTo = watchScroll();
+    await user.click(screen.getByRole('button', { name: 'Served, Ben' }));
+    await waitFor(() => expect(sentTo()).toEqual([0]));
+    expect(guests('Negroni')).toHaveLength(2);
+  });
+
+  it("follows the drink to the next guest's row while some are still waiting for it", async () => {
+    asPhone();
+    const { user } = renderAt('/orders', <App />);
+    await queue();
+    const sentTo = watchScroll();
+    await user.click(screen.getByRole('button', { name: 'Served, Ana' }));   // Cy's is the last row
+    await waitFor(() => expect(sentTo()).toHaveLength(1));
+    expect(sentTo()[0]).toBeGreaterThan(100);
   });
 
   it('opens the drink inside the queue, the same drink further down staying folded', async () => {

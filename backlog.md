@@ -128,6 +128,11 @@ like it has two selected items). Both are fixed by step 1: semantic tokens in
       garnish. To decide first: whether it hangs off the `Ingredient` (its line in a drink then
       links to how it's made) or is a kind of `Recipe`, and whether having everything to make it
       counts as having it in stock. Mock it up
+- [ ] **Where categories belong** (2) — asked for by the user 2026-12-28: a page they expect to visit
+      very rarely, maybe better as a subpage of Ingredients. It already opens inside Ingredients
+      (`/ingredients/categories`), and since the counts left Home, "Manage categories" there and in an
+      ingredient's panel are the ways in. So the question is whether that button should be quieter,
+      such as in a menu or at the end of the category filter
 - [ ] **Import from a link** (5) — the "Paste a link" tab, shown as "later". Many recipe
       sites publish structured recipe data (schema.org `Recipe`); fetching a page needs the
       backend (the browser can't read other sites), so it's a small proxy endpoint plus

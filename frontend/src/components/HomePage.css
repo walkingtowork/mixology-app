@@ -186,14 +186,6 @@
   }
 }
 
-/* ── Stat cards ──────────────────────────────────────────────── */
-.home-stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-  margin-bottom: 48px;
-}
-
 /* ── Glass art row ───────────────────────────────────────────── */
 .home-glasses {
   display: flex;

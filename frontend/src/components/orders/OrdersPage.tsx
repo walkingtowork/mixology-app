@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { PHONE_QUERY, useMediaQuery } from '../../hooks/useMediaQuery';
-import { glideToTop } from '../../utils/pageScroll';
+import { glideToStart, glideToTop } from '../../utils/pageScroll';
 import NavIcon from '../layout/NavIcon';
 import DrinkTile from '../menus/DrinkTile';
 import Button from '../ui/Button';
@@ -42,17 +42,28 @@ export default function OrdersPage() {
   const [opened, setOpened] = useState<Opened | null>(null);
   const [folded, setFolded] = useState(false);   // a phone can close every drink
 
-  // On a phone, a drink opened by hand moves up under the top bar. One that opens by itself doesn't.
-  const tapped = useRef<{ row: Element; from: number } | null>(null);
-  useLayoutEffect(() => {
-    if (tapped.current) glideToTop(tapped.current.row, tapped.current.from);
-    tapped.current = null;
-  }, [opened, folded]);
-
   // Whatever is showing is held on to, picked or not: orders coming and going around it must
   // never swap the drink being made. It lets go only when nobody is left waiting for it.
   const open = waiting ? openOrder(waiting, opened) : undefined;
   if (open && open.id !== opened?.orderId) setOpened({ orderId: open.id, recipeId: open.recipe.id });
+
+  // Where a phone's page goes as drinks open and close: a drink opened by hand moves up under the
+  // top bar, and closing or finishing one goes back to the start of the queue. Serving one guest of
+  // several can move the open drink to the next guest's row, so the page follows it there.
+  const tapped = useRef<{ row: Element; from: number } | null>(null);
+  const openRow = useRef<HTMLLIElement>(null);
+  const before = useRef<{ order?: number; drink?: number; folded: boolean }>({ folded: false });
+  const [order, drinkId] = [open?.id, open?.recipe.id];
+  useLayoutEffect(() => {
+    const was = before.current;
+    before.current = { order, drink: drinkId, folded };
+    if (tapped.current) glideToTop(tapped.current.row, tapped.current.from);
+    else if (was.order !== undefined && !was.folded) {
+      if (folded || was.drink !== drinkId) glideToStart();
+      else if (was.order !== order && openRow.current) glideToTop(openRow.current);
+    }
+    tapped.current = null;
+  }, [order, drinkId, folded]);
 
   if (!waiting) {
     return (
@@ -98,7 +109,7 @@ export default function OrdersPage() {
                 const isOpen = order.id === open?.id && !(phone && folded);
                 const alongside = !isOpen && order.recipe.id === open?.recipe.id && !(phone && folded);
                 return (
-                  <li key={order.id} className={`order${isOpen ? ' is-open' : ''}${alongside ? ' is-alongside' : ''}`}>
+                  <li key={order.id} ref={isOpen ? openRow : undefined} className={`order${isOpen ? ' is-open' : ''}${alongside ? ' is-alongside' : ''}`}>
                     <button
                       type="button"
                       className="order-row"
