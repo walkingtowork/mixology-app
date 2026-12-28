@@ -4,6 +4,10 @@ import type { Order } from '../../types/cocktails';
  *  address, and the server's limit on it (settings.py, `anon`) has to cover everyone's phone. */
 export const CHECK_ORDERS_MS = 30_000;
 
+/** How long a drink's button says "Ordered" before it can be ordered again. Its border drains
+ *  away over the same time. */
+export const ORDERED_MS = 3_000;
+
 export const waitingFor = (orders: Order[] | null): Order[] => (orders ?? []).filter(o => !o.is_fulfilled);
 
 /** The status bar's words, or null when there's nothing to say. */

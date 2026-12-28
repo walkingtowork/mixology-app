@@ -189,7 +189,7 @@ link" is shown as coming later.
    preview is its own component (`menus/GuestPage.tsx`) for step 7 to put on the real page.
 7. The rest of the pages. **7a**: the guest menu, with full-background theming. As built: the
    status bar appears with the first order and opens "Your orders" (cancel, change name); it
-   checks for served drinks by itself; "Ordered" turns back into "Order" after 5 seconds, as a
+   checks for served drinks by itself; "Ordered" turns back into "Order" after 3 seconds, its border draining away meanwhile, as a
    second of the same drink is allowed; the name sheet sits near the top, clear of the keyboard;
    a menu that isn't live says "Not taking orders right now"; every ingredient shows, and the
    description if there is one; on a computer the art goes out to the window's corners. **Next**:

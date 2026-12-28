@@ -4,7 +4,7 @@ import { useParams } from 'react-router-dom';
 import { fetchPublicMenu } from '../../services/cocktailsApi';
 import type { Menu, Order } from '../../types/cocktails';
 import LoadingSpinner from '../ui/LoadingSpinner';
-import { orderStatus } from './guestOrders';
+import { ORDERED_MS, orderStatus } from './guestOrders';
 import GuestPage from './GuestPage';
 import GuestSheet from './GuestSheet';
 import { menuPalette, paletteStyle } from './menuPalettes';
@@ -108,7 +108,7 @@ function OrderingMenu({ menu, shareToken }: { menu: Menu; shareToken: string }) 
     }
     // Then "Order" again: a second of the same drink, for a friend, is fine.
     setButton(recipeId, 'ordered');
-    setTimeout(() => setButton(recipeId), 5000);
+    setTimeout(() => setButton(recipeId), ORDERED_MS);
   };
 
   const saveName = (name: string, asked: Extract<Sheet, { kind: 'name' }>) => {
@@ -136,7 +136,7 @@ function OrderingMenu({ menu, shareToken }: { menu: Menu; shareToken: string }) 
               disabled={buttons[recipe.id] !== undefined}
               onClick={() => (guestName ? void placeOrder(recipe.id, guestName) : open({ kind: 'name', order: recipe.id }))}
             >
-              {buttons[recipe.id] === 'ordered' ? 'Ordered' : 'Order'}
+              {buttons[recipe.id] === 'ordered' ? <>Ordered<Countdown /></> : 'Order'}
             </button>
           ) : undefined}
         />
@@ -171,6 +171,19 @@ function OrderingMenu({ menu, shareToken }: { menu: Menu; shareToken: string }) 
         </GuestSheet>
       )}
     </div>
+  );
+}
+
+/** The border of an "Ordered" button, draining clockwise from the top until it can be tapped again. */
+function Countdown() {
+  return (
+    <svg className="guest-countdown" viewBox="0 0 92 44" preserveAspectRatio="none" aria-hidden="true">
+      <path
+        d="M46 1H70A21 21 0 0 1 70 43H22A21 21 0 0 1 22 1Z"
+        pathLength={1}
+        style={{ animationDuration: `${ORDERED_MS}ms` }}
+      />
+    </svg>
   );
 }
 

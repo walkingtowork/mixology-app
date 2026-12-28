@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as api from '../../services/cocktailsApi';
 import { menu, negroni } from '../../test/fixtures';
 import { renderAt } from '../../test/render';
-import { CHECK_ORDERS_MS } from './guestOrders';
+import { CHECK_ORDERS_MS, ORDERED_MS } from './guestOrders';
 import { PALETTES } from './menuPalettes';
 import PublicMenu from './PublicMenu';
 
@@ -126,6 +126,20 @@ describe('PublicMenu', () => {
     expect(api.createGuestOrder).toHaveBeenCalledTimes(1);
     await act(async () => answer(order(1)));
     expect(screen.getByRole('button', { name: 'Ordered Negroni' })).toBeDisabled();
+  });
+
+  it('lets the same drink be ordered again after a moment', async () => {
+    localStorage.setItem('barCart_guestName', 'Sam');
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const { user } = renderMenu();
+      await user.click(await screen.findByRole('button', { name: 'Order Negroni' }));
+      expect(await screen.findByRole('button', { name: 'Ordered Negroni' })).toBeDisabled();
+      await act(() => vi.advanceTimersByTimeAsync(ORDERED_MS));
+      expect(screen.getByRole('button', { name: 'Order Negroni' })).toBeEnabled();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('has no status bar until something is ordered, then says it is being made', async () => {
