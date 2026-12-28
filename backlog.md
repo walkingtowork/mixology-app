@@ -120,7 +120,10 @@ like it has two selected items). Both are fixed by step 1: semantic tokens in
       with unsaved changes loses them silently. React Router's `useBlocker` needs a data
       router, so this means moving `App.tsx` from `BrowserRouter` to `createBrowserRouter`
       first; then the same guard can cover the menu and category forms
-- [ ] **Full-background menu theming** (3) — palette per decoration set
+- [ ] **Menus** — planner and All menus page done (step 6a). Next, 6b: the Look tab, with
+      grouped looks and a live guest preview (it links to the old decorations page until then)
+- [ ] **Full-background menu theming** (3) — palette per decoration set. The palettes exist
+      (`menus/menuPalettes.ts`, used by the All menus cards); the guest page takes them in step 7
 - [ ] **Theme switcher** (later) — add B or C as another `[data-theme]`
 
 Notes for the redesign (from 14.6, 2026-10-16):
@@ -165,6 +168,12 @@ Note from the user, 2026-12-17 (Orders page):
       share the order limit
 - [ ] **View recipes from the stats page** (2) — link drink names on `/menus/:id/stats`
       through to the recipe
+- [ ] **More menu looks, drawn ahead of the parties that need them** (5) — asked for by the
+      user 2026-12-27, once the redesign's menu colours are built (step 6b). Start with
+      winter: a Christmas look (art and palette). Then pick from New Year, spring, summer and
+      the reserved Acorns and Wheat keys. Show the art and palettes as rendered options
+      first. Each look is a corner pair plus a palette; new art also needs a key in
+      `DECORATION_CHOICES` (a migration, see `safe-migration`) and `DecorationKey`
 - [ ] **Background images for menu theming** (5 / 13) — 5 for curated images, 13 for user
       uploads, which need file storage. Revisit once the fall decorations have seen use
 

@@ -10,7 +10,7 @@ import CategoryManager from './components/ingredients/CategoryManager';
 import HomePage from './components/HomePage';
 import MenuList from './components/menus/MenuList';
 import MenuForm from './components/menus/MenuForm';
-import MenuDetail from './components/menus/MenuDetail';
+import MenuPlanner from './components/menus/MenuPlanner';
 import MenuStats from './components/menus/MenuStats';
 import PublicMenu from './components/menus/PublicMenu';
 import OrdersPage from './components/orders/OrdersPage';
@@ -48,7 +48,7 @@ function SignedInApp() {
         <Route path="/categories" element={<Navigate to="/ingredients/categories" replace />} />
         <Route path="/menus" element={<MenuList />} />
         <Route path="/menus/new" element={<MenuForm />} />
-        <Route path="/menus/:id" element={<MenuDetail />} />
+        <Route path="/menus/:id" element={<MenuPlanner />} />
         <Route path="/menus/:id/edit" element={<MenuForm />} />
         <Route path="/menus/:id/stats" element={<MenuStats />} />
         <Route path="/orders" element={<OrdersPage />} />
