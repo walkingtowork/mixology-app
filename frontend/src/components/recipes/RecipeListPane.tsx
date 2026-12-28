@@ -6,6 +6,8 @@ import { useListParams } from '../../hooks/useListParams';
 import { useRememberedScroll } from '../../hooks/useRememberedScroll';
 import { useSlashToSearch } from '../../hooks/useSlashToSearch';
 import { groupByLetter, letterOf } from '../../utils/letters';
+import { BOTTLE_ICON } from '../layout/nav';
+import NavIcon from '../layout/NavIcon';
 import Button from '../ui/Button';
 import GlassIcon from '../ui/GlassIcon';
 import LetterRail from '../ui/LetterRail';
@@ -61,24 +63,28 @@ export default function RecipeListPane({ recipes, error, selectedId, phone }: Pr
           inputRef={searchBox}
         />
 
-        <div className="library-chips" role="group" aria-label="Filters">
+        <div className="library-chips library-chips--wrap" role="group" aria-label="Filters">
           <button type="button" className="chip" aria-pressed={filters.canMake} onClick={() => update({ canMake: !filters.canMake })}>
             Can make now
           </button>
           <button type="button" className="chip" aria-pressed={filters.onMenu} onClick={() => update({ onMenu: !filters.onMenu })}>
             On a menu
           </button>
-          {categories.map(c => (
-            <button
-              key={c.id}
-              type="button"
-              className="chip"
-              aria-pressed={filters.category === c.id}
-              onClick={() => update({ category: filters.category === c.id ? null : c.id })}
-            >
-              {c.name}
-            </button>
-          ))}
+          {categories.length > 0 && (
+            <Select
+              label="Filter by ingredient"
+              variant="chip"
+              className="library-ingredient-filter"
+              icon={<NavIcon d={BOTTLE_ICON} />}
+              placeholder="Ingredient"
+              value={filters.category ? String(filters.category) : ''}
+              options={[
+                { value: 'any', label: 'Any ingredient' },
+                ...categories.map(c => ({ value: String(c.id), label: c.name, hint: String(c.count) })),
+              ]}
+              onChange={v => update({ category: v === 'any' ? null : Number(v) })}
+            />
+          )}
         </div>
 
         <div className="library-status">

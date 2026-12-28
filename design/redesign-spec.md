@@ -108,7 +108,9 @@ Orders count is a separate `--danger` circle. They no longer share a colour pair
 - **Glass picker:** a radio group of glass tiles (picture + label), with a "None" tile.
   Selected is green with a lip. `ui/GlassPicker.tsx`.
 - **Chip:** filter chips (pill, 34px; selected = dark `--text` fill with cream text) and
-  status chips (soft fill + matching dark text, 12px/800).
+  status chips (soft fill + matching dark text, 12px/800). When there are too many choices
+  for chips, one chip opens a list (`Select variant="chip"`): the recipe library's
+  "Ingredient" filter, which replaced a sideways-scrolling chip per category.
 - **Card:** `--surface`, radius 28, 4px lip.
 - **Nav item:** a 46px pill. Active = primary fill. A badge sits at the right.
 - **Bottom tab bar (phone):** the same items as icons with labels, the active one filled.

@@ -22,12 +22,18 @@ interface SelectProps<T extends string> {
   invalid?: boolean;
   /** `sm` for a compact control in a toolbar, such as a sort. */
   size?: 'md' | 'sm';
+  /** `chip` looks like the filter chips beside it: a pill, dark while something is picked. */
+  variant?: 'field' | 'chip';
+  /** Drawn at the start of the button, whatever is picked. */
+  icon?: ReactNode;
   className?: string;
   id?: string;
 }
 
 /** Room the open list needs: its max-height in Select.css, plus the gap and a margin. */
 const LIST_ROOM = 320;
+/** Width a list of long names can take. With less than this to the right, it lines up on the right. */
+const LIST_WIDTH = 300;
 
 /**
  * A styled replacement for a native <select>: a button that opens a listbox of options.
@@ -36,10 +42,11 @@ const LIST_ROOM = 320;
  * upwards when there's no room under the button, as in a bar at the bottom of the window.
  */
 export default function Select<T extends string>({
-  label, value, options, onChange, placeholder = 'Choose…', invalid, size = 'md', className = '', id,
+  label, value, options, onChange, placeholder = 'Choose…', invalid, size = 'md', variant = 'field', icon, className = '', id,
 }: SelectProps<T>) {
   const [open, setOpen] = useState(false);
   const [upwards, setUpwards] = useState(false);
+  const [alignEnd, setAlignEnd] = useState(false);
   const [active, setActive] = useState(0);
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -64,9 +71,10 @@ export default function Select<T extends string>({
 
   const openList = () => {
     if (button.current) {
-      const { top, bottom } = button.current.getBoundingClientRect();
+      const { top, bottom, left } = button.current.getBoundingClientRect();
       const below = window.innerHeight - bottom;
       setUpwards(below < LIST_ROOM && top > below);
+      setAlignEnd(left + LIST_WIDTH > window.innerWidth);
     }
     setActive(Math.max(0, options.findIndex(o => o.value === value)));
     setOpen(true);
@@ -102,7 +110,13 @@ export default function Select<T extends string>({
   };
 
   return (
-    <div className={['select', size === 'sm' && 'select--sm', open && 'select--open', open && upwards && 'select--upwards', className].filter(Boolean).join(' ')} ref={root}>
+    <div
+      className={[
+        'select', size === 'sm' && 'select--sm', variant === 'chip' && 'select--chip', variant === 'chip' && selected && 'select--picked',
+        open && 'select--open', open && upwards && 'select--upwards', open && alignEnd && 'select--align-end', className,
+      ].filter(Boolean).join(' ')}
+      ref={root}
+    >
       <button
         ref={button}
         id={id}
@@ -118,6 +132,7 @@ export default function Select<T extends string>({
         onClick={() => (open ? setOpen(false) : openList())}
         onKeyDown={onKeyDown}
       >
+        {icon}
         {selected?.icon}
         <span className={selected ? 'select-value' : 'select-placeholder'}>{selected?.label ?? placeholder}</span>
         <svg className="select-chevron" width="12" height="12" viewBox="0 0 10 10" aria-hidden="true">

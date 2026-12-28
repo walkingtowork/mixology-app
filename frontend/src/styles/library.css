@@ -90,6 +90,12 @@
   flex-shrink: 0;
 }
 
+/* Few enough to fit, or with a dropdown among them, which a scrolling line would cut off. */
+.library-chips--wrap {
+  flex-wrap: wrap;
+  overflow: visible;
+}
+
 .library-status {
   display: flex;
   align-items: center;
@@ -264,6 +270,14 @@
   .library-chips {
     margin: 0 -16px;
     padding: 2px 16px 6px;
+  }
+
+  .library-chips--wrap {
+    gap: 6px;
+  }
+
+  .library-chips--wrap .chip {
+    padding: 0 9px;
   }
 
   .library-scroller {

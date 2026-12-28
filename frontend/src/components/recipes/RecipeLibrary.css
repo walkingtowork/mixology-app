@@ -4,6 +4,13 @@
   width: 156px;
 }
 
+/* Stays on the chips' line where "Ingredient" fits: a longer name picked is cut short, so
+   picking one never pushes the list down. */
+.library-ingredient-filter {
+  flex: 1 1 130px;
+  max-width: max-content;
+}
+
 .library-row-glass {
   width: 40px;
   height: 40px;

@@ -87,7 +87,7 @@ describe('the recipe library', () => {
   it('opens with the filters from the address', async () => {
     renderAt('/recipes?cat=2', library);
     expect(await screen.findByText('Showing 1 of 3')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Rum' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('combobox', { name: 'Filter by ingredient' })).toHaveTextContent('Rum');
   });
 
   it('filters to what you can make now, and to what is on a menu', async () => {
@@ -98,13 +98,19 @@ describe('the recipe library', () => {
     expect(rowNames()).toEqual(['Daiquiri']);
   });
 
-  it('filters by a category, and a second click clears it', async () => {
+  it('filters by a kind of ingredient, with how many recipes use each, and clears it', async () => {
     const { user } = renderAt('/recipes', library);
-    const chip = await screen.findByRole('button', { name: 'Gin' });
-    await user.click(chip);
+    const filter = await screen.findByRole('combobox', { name: 'Filter by ingredient' });
+    expect(filter).toHaveTextContent('Ingredient');
+    await user.click(filter);
+    expect(screen.getAllByRole('option').map(o => o.textContent)).toEqual(['Any ingredient', 'Gin2', 'Rum1']);
+    await user.click(screen.getByRole('option', { name: /^Gin/ }));
     expect(rowNames()).toEqual(['Aviation', 'Bramble']);
-    await user.click(chip);
+    expect(filter).toHaveTextContent('Gin');
+    await user.click(filter);
+    await user.click(screen.getByRole('option', { name: 'Any ingredient' }));
     expect(rowNames()).toHaveLength(3);
+    expect(filter).toHaveTextContent('Ingredient');
   });
 
   it('says when nothing matches, and clears the filters but keeps the sort', async () => {
@@ -143,7 +149,8 @@ describe('the recipe library', () => {
       const { user } = renderAt('/recipes', library);
       const rail = await screen.findByRole('navigation', { name: 'Jump to letter' });
       await user.click(within(rail).getByRole('button', { name: 'Jump to D' }));
-      await user.click(screen.getByRole('button', { name: 'Gin' }));   // Aviation, Bramble: no D
+      await user.click(screen.getByRole('combobox', { name: 'Filter by ingredient' }));
+      await user.click(screen.getByRole('option', { name: /^Gin/ }));   // Aviation, Bramble: no D
       expect(within(rail).getByRole('button', { name: 'Jump to A' })).toHaveAttribute('aria-current', 'true');
     } finally {
       restore();

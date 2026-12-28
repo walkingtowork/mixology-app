@@ -96,7 +96,9 @@ like it has two selected items). Both are fixed by step 1: semantic tokens in
       Shelves view, on phones too) done
 - [ ] **Merge duplicate ingredients from the app** (3) — a "Merge into…" action on an
       ingredient, moving its recipe lines and buy-list entry to another, as the one-off
-      `tidy_ingredients` command does (stops if a recipe uses both). Agreed as a later PR
+      `tidy_ingredients` command does (stops if a recipe uses both). Paused 2026-12-27: the
+      big tidy is done, so it isn't urgent. Mock it up first. Sketch: "Merge into…" near
+      Delete, pick the one to keep, see how many recipes change, confirm
 - [ ] **Menus and the public menu** (8)
 - [ ] **Orders and account screens** (5)
 - [ ] **Mobile polish** (5)
