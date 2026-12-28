@@ -7,14 +7,18 @@
 }
 
 .public-menu-page {
-  display: grid;
-  min-height: 100vh;
-  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
 }
 
-/* Room to scroll the end of the page clear of the bar. */
-.public-menu-page.has-bar {
-  padding-bottom: 88px;
+/* Only the menu scrolls, above the status bar, so a phone's browser has no reason to move its own
+   toolbar and leave the bar floating (as in AppShell.css). */
+.public-menu-page > .guest-fit {
+  display: block; /* as a grid it would squeeze the menu to the screen and cut the rest off */
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
 }
 
 .public-menu-message {
@@ -105,28 +109,13 @@ button.guest-order.is-ordered {
 
 /* ── The status bar ──────────────────────────────────────────────── */
 
-.guest-bar-place {
-  position: fixed;
-  z-index: 100;
-  inset: auto 0 0;
-}
-
-/* A solid strip to the bottom of the screen, so drinks don't show again below the bar. It carries
-   on past the edge, as the app's own bars do (AppShell.css). */
+/* A solid strip to the bottom of the screen, so drinks don't show again below the bar. */
 .guest-bar-place:not(:empty) {
   display: grid;
   justify-items: center;
   padding: 10px 16px calc(14px + env(safe-area-inset-bottom));
   border-top: 2px dashed var(--menu-lip);
   background: var(--menu-bg);
-}
-
-.guest-bar-place:not(:empty)::after {
-  content: '';
-  position: absolute;
-  inset: 100% 0 auto;
-  height: 100px;
-  background: inherit;
 }
 
 .guest-bar {

@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import { useAuth } from '../../auth/AuthContext';
 import { changePassword, updateProfile } from '../../services/cocktailsApi';
 import type { User } from '../../types/cocktails';
+import { pageScrollTop, scrollPageTo } from '../../utils/pageScroll';
 import Button from '../ui/Button';
 import FormField from '../ui/FormField';
 import GlassPicker from '../ui/GlassPicker';
@@ -33,8 +34,17 @@ function Row({ label, value, savedMessage, form }: {
 
   // The form that had the focus is gone once it saves.
   useEffect(() => {
-    if (saved) toggle.current?.focus();
+    if (saved) toggle.current?.focus({ preventScroll: true });
   }, [saved]);
+
+  // Opening brings the whole form into view, button included; closing goes back to where the page was.
+  const row = useRef<HTMLLIElement>(null);
+  useLayoutEffect(() => {
+    if (!open) return;
+    const before = pageScrollTop();
+    row.current?.scrollIntoView?.({ block: 'nearest' });
+    return () => scrollPageTo(before);
+  }, [open]);
 
   const save = async (request: () => Promise<void>) => {
     setSaving(true);
@@ -59,7 +69,7 @@ function Row({ label, value, savedMessage, form }: {
 
   const action = open ? 'Close' : 'Change';
   return (
-    <li className="account-row">
+    <li className="account-row" ref={row}>
       <span className="account-row-label">{label}</span>
       <span className="account-row-value">{value}</span>
       <button

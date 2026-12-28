@@ -23,6 +23,7 @@ import AccountPage from './components/auth/AccountPage';
 import AuthProvider from './auth/AuthProvider';
 import RequireAuth from './auth/RequireAuth';
 import AppShell from './components/layout/AppShell';
+import PageScroll from './components/layout/PageScroll';
 
 const RecipeDetailWrapper = () => <RecipeDetail key={useParams().id} />;
 
@@ -75,6 +76,7 @@ function App() {
         path="*"
         element={
           <AuthProvider>
+            <PageScroll />
             <Routes>
               <Route path="/login" element={<LoginPage />} />
               <Route path="/invite/:token" element={<SignupPage />} />

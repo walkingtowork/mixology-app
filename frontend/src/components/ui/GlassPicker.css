@@ -44,6 +44,16 @@
   text-align: center;
 }
 
+@media (max-width: 767px) { /* PHONE_QUERY: four across, so every glass and the button below fit on the screen */
+  .glass-picker {
+    grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+  }
+
+  .glass-tile {
+    padding-inline: 1px;
+  }
+}
+
 /* "None": an empty dashed circle where a glass would be. */
 .glass-tile-none {
   width: 40px;

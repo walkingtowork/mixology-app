@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link, NavLink } from 'react-router-dom';
+import { PAGE_SCROLLER_ID } from '../../utils/pageScroll';
 import { PHONE_QUERY, useMediaQuery } from '../../hooks/useMediaQuery';
 import AccountMenu from '../auth/AccountMenu';
 import { useOrders } from '../orders/ordersContext';
@@ -26,7 +27,8 @@ function OrdersLink({ className, waiting }: { className: string; waiting: number
 /**
  * The navigation around the signed-in pages: a sidebar on desktop (an icon rail on tablets,
  * by CSS), or a top bar and bottom tab bar on phones. Only one set is rendered at a time, so
- * there is one nav landmark and one account menu on the page.
+ * there is one nav landmark and one account menu on the page. On a phone only what's between the
+ * bars scrolls, never the window (utils/pageScroll.ts).
  */
 export default function AppShell({ children }: { children: ReactNode }) {
   const waiting = useOrders().waiting?.length ?? 0;
@@ -39,7 +41,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
           <BrandMark />
           <AccountMenu />
         </header>
-        <main className="app-main">{children}</main>
+        <main className="app-main" id={PAGE_SCROLLER_ID}>{children}</main>
         <nav className="tabbar" aria-label="Main">
           {NAV_ITEMS.filter(item => !item.desktopOnly).map(item => (
             <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => `tab-item${isActive ? ' active' : ''}`}>

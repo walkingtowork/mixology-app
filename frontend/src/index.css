@@ -16,7 +16,7 @@ html {
 body {
   margin: 0;
   min-width: 320px;
-  min-height: 100vh;
+  min-height: 100dvh; /* not vh: on a phone that's taller than the screen while its toolbar shows */
   overflow-x: clip;
   background-color: var(--bg);
   color: var(--text);
@@ -118,6 +118,12 @@ input::placeholder {
 @media (max-width: 767px) { /* PHONE_QUERY in hooks/useMediaQuery.ts */
   .page {
     padding: 20px 16px 32px;
+  }
+}
+
+@media (max-width: 767px) { /* PHONE_QUERY: no stretching past the ends, which drags the bars along */
+  html {
+    overscroll-behavior-y: none;
   }
 }
 

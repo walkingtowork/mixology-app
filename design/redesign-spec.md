@@ -224,7 +224,13 @@ link" is shown as coming later.
      cut off: measure the elements, not the page.
    - **A bar fixed to an edge is solid and reaches that edge**, so what scrolled behind it never
      shows again on the far side: the bar of ticked actions rests on the tab bar, the guest's order
-     bar stands on a solid strip, and the top and tab bars carry on past the screen's edge.
+     bar stands on a solid strip.
+   - **The phone app is locked to the screen**, and only its middle scrolls, between the bars. When
+     the page itself scrolled, Safari hid its toolbar, which left the tab bar floating above the
+     bottom and stretched the top. The cost: Safari's toolbar stays on screen, and there's no
+     pull-to-refresh. The guest page works the same way.
+   - **A new page starts at its top**; Back, and a list's own "← Recipes" link, return to where
+     you were (`layout/PageScroll.tsx`).
    - **Text inputs are at least 1rem.** iOS zooms the page in on smaller ones, which then pans
      sideways.
 

@@ -45,12 +45,10 @@ export default function RecipeLibrary() {
     return () => { ignore = true; };
   }, []);
 
-  // A newly opened recipe starts at its top: the detail column on desktop, the page on a phone.
+  // A newly opened recipe starts at the top of its column. On a phone it's a page (PageScroll).
   useLayoutEffect(() => {
-    if (!id) return;
-    if (phone) window.scrollTo?.(0, 0);
-    else if (detail.current) detail.current.scrollTop = 0;
-  }, [id, phone]);
+    if (id && detail.current) detail.current.scrollTop = 0;
+  }, [id]);
 
   const onDeleted = useCallback((deleted: number) => {
     setRecipes(rs => rs?.filter(r => r.id !== deleted) ?? rs);
