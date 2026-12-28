@@ -53,18 +53,33 @@ When a category is created, a generic ingredient is auto-created for it (e.g., c
 - Never mark owner-scoped or per-guest responses `Cache-Control: public` (`PublicCacheMixin` is for the shared menu only): Vercel sits in front of the API, and a cached private response is served to the next person
 - New names are unique per owner, not globally (`unique_name_per_owner`, `UniqueNamePerOwnerMixin`)
 
+**Before opening or updating any PR, or calling a task done, run the `done-check` skill** and fix what it finds.
+
 Use the `owner-scoping` skill whenever you add or change a model, endpoint, action or serializer field, and the `safe-migration` skill for any migration: Railway runs `migrate` in its start command, so a failed migration is an outage.
 
 ### Frontend
 - React 19 + TypeScript + Vite; React Router v7 for navigation
-- **No component library or design system** — currently vanilla CSS with inline styles
+- **The design** is direction A, "Island cozy": `design/redesign-spec.md` has the tokens, components, layout and what each step built (merged to `main` as one PR at the end of December 2026)
+- **Theme tokens**: `src/styles/theme.css`, under `[data-theme="cozy"]`. Components use only these semantic names, never raw colours, so another theme is one more block. Shared classes (`card`, `chip`, `tag`, `page-title`) are in `src/styles/components.css`; form inputs take `form-input` and `form-label` (`index.css`)
+- **Core components** in `src/components/ui/`: `Button`, `Select` (use it instead of a native `<select>`), `GlassIcon` (every glass is SVG; the one list of glasses is `GLASSES` in `types/cocktails.ts`), `GlassPicker` (choose a glass), `FormField` (a label, an input and what's wrong with it)
+- **App shell** in `src/components/layout/`: a sidebar on desktop, an icon rail on tablets (768–1099px), a top bar and bottom tab bar on phones (`PHONE_QUERY` in `hooks/useMediaQuery.ts`; CSS breakpoints mark themselves with a `PHONE_QUERY` comment). Nav items are in `layout/nav.ts`. Page routes stay in `App.tsx`
 - Single service module: `frontend/src/services/cocktailsApi.ts` — all fetch calls go here, typed against `frontend/src/types/cocktails.ts`
-- Routes: `/` (home), `/recipes`, `/recipes/:id`, `/recipes/new`, `/recipes/:id/edit`, `/ingredients`, `/categories`
-- Navigation and the "+ New Recipe" button live in `App.tsx`, not in page components
+- Routes: `/` (home: the active menu's drinks; on a phone it fits the screen without scrolling), `/recipes` and `/recipes/:id` (the library: list and open recipe side by side, list kept mounted), `/recipes/new`, `/recipes/import` (paste a recipe), `/recipes/:id/edit`, `/ingredients` (List, Table or Shelves, `?view=table`) with `/ingredients/:id`, `/ingredients/new` and `/ingredients/categories` opening beside the list or in a drawer over the table or shelves (`/categories` redirects there), `/menus`, `/menus/new` (just a name, then the planner), `/menus/:id` (`/menus/:id/edit` redirects there), `/menus/:id/stats`, `/orders`, `/account`; signed out: `/login`, `/invite/:token`, `/forgot-password`, `/reset-password/:uid/:token`; public: `/share/:shareToken`
 
 ### Key Patterns
-- The `RecipeForm` component handles both create and edit via the same route wrapper
-- Inline styles are used throughout `App.tsx` nav; component-level CSS is minimal
+- `recipes/RecipeForm` is the recipe form (on a phone: Name, Ingredients, the rest folded under "More details", then Save); `RecipeEditor` puts it on `/recipes/new` and `/recipes/:id/edit`, and `menus/RecipeSheet` in a drawer over the menu planner. Ingredients are typed measure first, one per line ("¾ oz lime juice"); `recipes/lineReader.ts` reads them (pure, tested on its own). New ingredients typed there are created at save
+- `recipes/RecipeImport` (`/recipes/import`) reads a pasted recipe with `recipes/recipeReader.ts` (name, lines, glass, garnish, notes; pure and tested) and either saves it or hands it to the editor as a `RecipeDraft` in navigation state. Both pages save through `saveRecipe` in `recipes/recipeDraft.ts`
+- **Long lists share one layout** (`styles/library.css`: list and open item side by side, one column on a phone) and its pieces: `ui/SearchBox`, `ui/LetterRail`, `hooks/useListParams` (filters in the address, a search box that never drops letters), `hooks/useRememberedScroll`, `hooks/useCurrentLetter`, `hooks/useSlashToSearch`, and `utils/letters.ts` (accent-free matching, A–Z grouping). The recipe library and the Ingredients page both use them
+- `ingredients/IngredientsPage` owns the bar's data (`ingredients/useIngredientsData.ts`) and hands its panels a context (`ingredientsContext.ts`), so a change in a panel shows in the view behind it at once. Ticking ingredients and changing them together (`useTickedIngredients.ts`, `TickedBar`) is shared by the table and the shelves. A phone has List and Shelves, not Table. Stock and category changes show immediately and are put back if the save fails; a late answer to an older save is ignored. The page's rules (filters, sort, counts, shelves) are pure, in `ingredients/ingredients.ts`
+- `menus/MenuPlanner` (`/menus/:id`) owns the menu and hands it to its parts: the drinks, and a panel with the tabs Add, Look and Share (plus Drinks on a phone). Its rules (which tab opens, stock labels, merging an added drink) are pure, in `menus/planner.ts`. A menu's colours follow its art and live in `menus/menuPalettes.ts`, apart from the app theme; components read them as `--menu-*`
+- The Look tab (`menus/LookPanel`) offers ready-made looks, one entry each in `menus/looks.ts`, or a pick for each corner. A choice is a draft, held by the planner and shown in the preview, until Save look (which asks first on a live menu). The preview is `menus/GuestPage`, the guest page as drawing only
+- The real guest page (`menus/PublicMenu`, `/share/:shareToken`) is `GuestPage` plus ordering, all in `--menu-*` colours, never the app's tokens. `useGuestOrders` holds the guest's orders and checks for served drinks every 30s, only while one is being made and the page is visible (a party shares one IP and its rate limit). `GuestSheet` is the panel for their name and orders
+- `orders/OrdersProvider` holds the orders waiting to be made for the whole app: it checks every 15s while the page is visible, and the nav's count and `orders/OrdersPage` both read it (`useOrders`). Which drink is open, and what the "served" button covers, are pure, in `orders/queue.ts`. `?today=true` on `/api/orders/` means the last 12 hours, not the date: the server's date is UTC and turns over mid-evening in the US
+- **Keep the user's place.** The recipe library keeps its filters in the address (`?q=…&cat=…`) and its scroll in `sessionStorage`. Anything that leaves the list and comes back (open, edit, save, cancel) carries the query string and `state: { backToList: true }`
+- `auth/AuthPage` is the layout of every signed-out page: the back bar of glasses beside the form, or above it on a phone. `auth/AccountPage` (`/account`) is a list of rows, each opening its own form; a row runs the save, so it can't be closed on a refusal nobody saw
+- **Where a page is scrolled** is `layout/PageScroll`'s job, not each page's: a new page starts at its top, the browser's Back and Forward return to where you were, and a list then restores its own remembered place. On a phone the window never scrolls, only `.app-main` between the bars (and `.guest-fit` on the guest page), so Safari's toolbar stays put: read and set the position through `utils/pageScroll.ts`, never `window`, and use `dvh`, never `vh`. That loses pull-to-refresh and tapping the clock, so the top bar has `layout/ToTop` and Orders a refresh button
+- **On a phone:** nothing scrolls sideways (wrap instead), a fixed bar is solid and reaches the edge it's fixed to, and text inputs are at least `1rem` or iOS zooms in. `html`/`body` clip overflow, so check elements' own widths (`design/redesign-spec.md`, step 8)
+- A layout that depends on its column's width uses a container query, not a window media query (see `recipes/RecipeDetail.css`)
 - API calls are same-origin by default (`VITE_API_BASE_URL` defaults to empty); set it only to bypass the proxy and call a backend directly
 
 ### Frontend tests
@@ -72,6 +87,7 @@ Use the `owner-scoping` skill whenever you add or change a model, endpoint, acti
 - Components never call `fetch`; they go through `services/cocktailsApi`. So a component test mocks that one module (`vi.mock('…/services/cocktailsApi')`) and gives each call it makes a return value. Only `cocktailsApi.test.ts` stubs `fetch`
 - `src/test/render.tsx` has `renderAt(route, ui)` and the full convention; `src/test/fixtures.ts` has shared sample data
 - Test globals are off: import `describe`, `it`, `expect`, `vi` from `vitest`
+- `src/test/media.ts` has `asPhone()`, to lay a page out as on a phone
 - Use the `frontend-test` skill when writing or changing frontend tests
 
 ## Project Context

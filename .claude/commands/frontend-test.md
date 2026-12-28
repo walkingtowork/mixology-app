@@ -83,6 +83,8 @@ beforeEach(() => {
   `queryBy…` with `.not.toBeInTheDocument()` to show that something is absent.
 - Use `waitFor` only for assertions that are not about the DOM, such as
   `await waitFor(() => expect(api.fetchMenus).toHaveBeenCalled())`.
+- After a click that saves, wait for where it leads (`waitFor`, `findBy`), including the
+  address. Reading it straight away can pass on a fast Mac and fail on CI, as in PR #53.
 - Use `within(dialog)` to scope queries to a menu, drawer or dialog.
 - For errors, assert on `findByRole('alert')` and `toHaveTextContent(...)`.
 - Matchers from `@testing-library/jest-dom` are available: `toBeInTheDocument`,

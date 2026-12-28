@@ -156,3 +156,19 @@ describe('guest order calls', () => {
     await expect(api.createGuestOrder(TOKEN, 7, 'Sam')).rejects.toThrow("This menu isn't taking orders right now.");
   });
 });
+
+describe('recipe calls', () => {
+  const recipe = {
+    name: 'Bramble', description: null, notes: null, garnish: null, glass: null,
+    source_url: 'https://example.com/bramble', ingredients: [],
+  };
+
+  it('createRecipe and updateRecipe send the source link', async () => {
+    respond(201, { id: 3 });
+    await api.createRecipe(recipe);
+    expect(JSON.parse(lastRequest().init.body as string)).toMatchObject({ source_url: 'https://example.com/bramble' });
+    respond(200, { id: 3 });
+    await api.updateRecipe(3, { ...recipe, source_url: null });
+    expect(JSON.parse(lastRequest().init.body as string)).toMatchObject({ source_url: null });
+  });
+});

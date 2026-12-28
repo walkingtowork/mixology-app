@@ -1,4 +1,4 @@
-import type { Ingredient, Recipe, IngredientCategory, Menu, BuyListItem, StockLevel, Order, DecorationKey, MenuStats, User, Invite, SignupDetails, ProfileChanges } from '../types/cocktails';
+import type { Ingredient, Recipe, LibraryRecipe, IngredientCategory, Menu, BuyListItem, StockLevel, Order, DecorationKey, MenuStats, User, Invite, SignupDetails, ProfileChanges } from '../types/cocktails';
 
 // Empty by default: every path below already starts with /api, which the Vercel rewrite
 // (and the Vite dev proxy) forwards to Django, so the app is same-origin with no
@@ -152,26 +152,12 @@ export async function deleteIngredient(id: number): Promise<void> {
 }
 
 /**
- * Fetches all recipes from the API, optionally filtered by ingredient or category
- * @param ingredientId - Optional ingredient ID to filter recipes
- * @param categoryId - Optional category ID to filter recipes
- * @returns Promise resolving to an array of Recipe objects
+ * Fetches all of your recipes, each with the menus it is on. The library searches and
+ * filters them in the browser.
  * @throws Error if the API request fails
  */
-export async function fetchRecipes(ingredientId?: number, categoryId?: number): Promise<Recipe[]> {
-  let path = '/api/recipes/';
-  const params = new URLSearchParams();
-  if (ingredientId) {
-    params.append('ingredient', ingredientId.toString());
-  }
-  if (categoryId) {
-    params.append('category', categoryId.toString());
-  }
-  if (params.toString()) {
-    path += `?${params.toString()}`;
-  }
-
-  return request<Recipe[]>(path, {
+export async function fetchRecipes(): Promise<LibraryRecipe[]> {
+  return request<LibraryRecipe[]>('/api/recipes/', {
     error: (res) => `Failed to fetch recipes: ${res.status} ${res.statusText}`,
   });
 }
@@ -182,8 +168,8 @@ export async function fetchRecipes(ingredientId?: number, categoryId?: number): 
  * @returns Promise resolving to the Recipe object
  * @throws Error if the API request fails
  */
-export async function fetchRecipe(id: number): Promise<Recipe> {
-  return request<Recipe>(`/api/recipes/${id}/`, {
+export async function fetchRecipe(id: number): Promise<LibraryRecipe> {
+  return request<LibraryRecipe>(`/api/recipes/${id}/`, {
     error: (res) =>
       res.status === 404
         ? `Recipe with ID ${id} not found`
@@ -205,6 +191,7 @@ export async function createRecipe(recipe: Omit<Recipe, 'id'>): Promise<Recipe> 
     notes: recipe.notes || '',
     garnish: recipe.garnish || '',
     glass: recipe.glass || '',
+    source_url: recipe.source_url || null,
     ingredients: recipe.ingredients.map(ri => ({
       ingredient_id: ri.ingredient.id,
       amount: ri.amount,
@@ -239,6 +226,7 @@ export async function updateRecipe(id: number, recipe: Partial<Recipe>): Promise
   if (recipe.notes !== undefined) recipeData.notes = recipe.notes || '';
   if (recipe.garnish !== undefined) recipeData.garnish = recipe.garnish || '';
   if (recipe.glass !== undefined) recipeData.glass = recipe.glass || '';
+  if (recipe.source_url !== undefined) recipeData.source_url = recipe.source_url || null;
 
   if (recipe.ingredients !== undefined) {
     recipeData.ingredients = recipe.ingredients.map(ri => ({
@@ -404,13 +392,10 @@ export async function fetchPublicMenu(shareToken: string): Promise<Menu> {
   });
 }
 
-export async function createMenu(
-  name: string,
-  decorations?: { top_decoration?: DecorationKey; bottom_decoration?: DecorationKey },
-): Promise<Menu> {
+export async function createMenu(name: string): Promise<Menu> {
   return request<Menu>('/api/menus/', {
     method: 'POST',
-    body: { name, ...decorations },
+    body: { name },
     error: (res) => `Failed to create menu: ${res.status}`,
   });
 }

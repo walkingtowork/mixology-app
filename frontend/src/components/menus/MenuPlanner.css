@@ -1,0 +1,507 @@
+/*
+ * The menu planner (design/redesign-spec.md, step 6): the drinks, and a working panel beside
+ * them, each scrolling on its own. On a phone, one column with the drinks as a tab.
+ */
+.planner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(300px, 36%, 380px);
+  height: 100dvh;
+}
+
+/* Look needs room for the guest preview; the drinks stay in view beside it. */
+.planner--look {
+  grid-template-columns: minmax(0, 1fr) clamp(340px, 52%, 610px);
+}
+
+.planner-main {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 28px 32px 40px;
+  /* The rows lay themselves out by this column's width, not the window's. */
+  container: planner / inline-size;
+}
+
+.planner-side {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--surface-sunken);
+  border-left: 2px dashed var(--line);
+}
+
+/* ── Head ── */
+.planner-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.planner-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  width: 100%;
+}
+
+.planner-name {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.planner-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.planner-title .page-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.planner-pencil {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--text-muted);
+}
+
+.planner-pencil:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.planner-actions,
+.planner-edit-actions,
+.planner-share-actions,
+.planner-notes-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.planner-edit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.planner-name-input {
+  flex: 1 1 260px;
+  width: auto;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+.planner-edit .form-error {
+  flex-basis: 100%;
+}
+
+.planner-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--primary);
+}
+
+/* ── The drinks ── */
+.planner-drinks,
+.planner-pool,
+.planner-measures {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.planner-drinks {
+  gap: 10px;
+}
+
+.planner-drink {
+  border-radius: 22px;
+  background: var(--surface);
+  box-shadow: var(--lip-card);
+}
+
+.planner-drink.is-dragging {
+  position: relative;
+  z-index: 1;
+  box-shadow: var(--shadow-popover);
+}
+
+.planner-drink-row {
+  display: flex;
+  align-items: center;
+  padding: 4px 6px;
+}
+
+.planner-grip {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 48px;
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  cursor: grab;
+  touch-action: none;
+}
+
+.planner-drink-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px;
+  border: none;
+  border-radius: 16px;
+  background: none;
+  color: var(--text);
+  text-align: left;
+}
+
+.planner-drink-name {
+  font-size: 1.06rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.drink-tile {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--primary-soft);
+  color: var(--on-primary-soft);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+
+.planner-remove {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--danger);
+  font-size: 1.4rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.planner-remove:hover {
+  background: var(--danger-soft);
+}
+
+.planner-details {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 18px;
+  padding: 14px 0 18px;
+  border-top: 2px dotted var(--line-dotted);
+}
+
+.planner-measures {
+  gap: 4px;
+}
+
+.planner-measures b {
+  color: var(--primary);
+}
+
+.planner-drink-notes {
+  white-space: pre-line;
+}
+
+.planner-empty {
+  padding: 40px 24px;
+  text-align: center;
+}
+
+/* ── Notes ── */
+.planner-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 20px;
+  border: 2px dashed var(--line-strong);
+  border-radius: 22px;
+}
+
+.planner-notes-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.planner-notes-head .link-button {
+  flex-shrink: 0;
+  min-height: 44px;
+}
+
+.planner-notes-title {
+  font-family: var(--font-ui);
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.planner-notes .menu-notes {
+  margin-top: 0;
+  padding-top: 12px;
+}
+
+.planner-notes textarea {
+  padding: 12px 14px;
+  resize: vertical;
+}
+
+/* ── The working panel ── */
+.planner-tabs {
+  display: flex;
+  gap: 4px;
+  margin: 24px 20px 0;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--line);
+}
+
+.planner-tabs [role='tab'] {
+  flex: 1;
+  min-height: 40px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--text);
+  font-size: 0.92rem;
+  font-weight: 800;
+}
+
+.planner-tabs [aria-selected='true'] {
+  background: var(--surface);
+  box-shadow: 0 2px 0 var(--line-strong);
+}
+
+.planner-panel {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow-y: auto;
+  padding: 16px 20px 32px;
+}
+
+.planner-panel > * {
+  flex-shrink: 0;
+}
+
+.planner-chips {
+  display: flex;
+  gap: 8px;
+}
+
+.planner-new,
+.planner-hidden {
+  align-self: flex-start;
+  min-height: 32px;
+  font-size: 0.9rem;
+}
+
+.planner-pool {
+  gap: 8px;
+}
+
+.planner-pool-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px 6px 10px;
+  border-radius: var(--radius-card-sm);
+  background: var(--surface);
+}
+
+.planner-add {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 50%;
+  background: var(--primary-soft);
+  color: var(--on-primary-soft);
+  font-size: 1.4rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.planner-add:hover:not(:disabled) {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.planner-add:disabled {
+  opacity: 0.5;
+}
+
+.planner-share {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.planner-share-state {
+  font-weight: 700;
+}
+
+.planner-qr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 18px;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--lip-card);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+/* Drawn large so it prints sharp; shown at the panel's size. */
+.planner-qr canvas {
+  width: min(220px, 100%) !important;
+  height: auto !important;
+}
+
+.planner-share-actions .btn {
+  flex: 1;
+}
+
+.planner-share-note {
+  min-height: 1.5em;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+/* ── A recipe over the planner ── */
+.recipe-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  background: rgba(0, 0, 0, 0.3); /* a neutral dim over the page, as in ConfirmModal */
+}
+
+.recipe-sheet {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 151;
+  width: min(680px, 100%);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--bg);
+  border-left: 2px dashed var(--line);
+  box-shadow: var(--shadow-popover);
+}
+
+.recipe-sheet:focus {
+  outline: none;
+}
+
+.recipe-sheet-form {
+  padding: 24px 24px 40px;
+}
+
+.recipe-sheet-back {
+  align-self: flex-start;
+  font-size: 0.9rem;
+}
+
+/* A narrow column drops the stock under the name, and only when something is wrong. */
+@container planner (max-width: 520px) {
+  .planner-stock--ready {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) { /* PHONE_QUERY: one column, scrolling with the page */
+  .planner {
+    display: block;
+    height: auto;
+  }
+
+  .planner-main {
+    overflow: visible;
+    padding: 18px 14px 0;
+    gap: 12px;
+    container-type: normal;
+  }
+
+  .planner-side {
+    border-left: none;
+    background: none;
+  }
+
+  .planner-tabs {
+    margin: 14px 14px 0;
+  }
+
+  .planner-panel {
+    overflow: visible;
+    padding: 14px 14px 24px;
+  }
+
+  .planner-stock--ready {
+    display: none;
+  }
+
+  .planner-drink-main {
+    flex-wrap: wrap;
+  }
+
+  /* Name beside the tile; a stock warning on its own line below. */
+  .planner-drink-main .library-row-text {
+    flex: 1 1 60%;
+  }
+
+  .recipe-sheet {
+    border-left: none;
+  }
+
+  .recipe-sheet-form {
+    padding: 18px 14px 32px;
+  }
+}

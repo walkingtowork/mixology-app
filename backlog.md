@@ -57,7 +57,9 @@ are live. → `tasks/tasks-multi-user-accounts.md`, decisions in `PROJECT_CONTEX
 
 A redesign rewrites every page; these are the safety net that catches it breaking things.
 
-- [ ] **Quality checklist in the task workflow** (3) — an ISO 25010-based "done means…"
+- [ ] **Quality checklist in the task workflow** (3) — started: the `done-check` skill
+      (`.claude/commands/done-check.md`, 2026-12-26) covers bugs, UX, conventions, tests,
+      docs and a browser pass before every PR. Still to do: an ISO 25010-based "done means…"
       checklist (functional suitability, reliability, usability, security, maintainability,
       performance, compatibility, portability) applied to every task, plus what
       "production-ready" means for this app. Kano belongs in backlog prioritisation rather
@@ -76,20 +78,80 @@ Full visual and UI/UX redesign and implementation. Absorbs the colour system cle
 (`--color-primary` is an alias of `--color-accent`; see `PROJECT_CONTEXT.md`) and the
 Orders nav badge collision (`.nav-orders` and `.nav-link.active` use the identical
 `--color-accent` on `--color-accent-light` pair, `App.css:88` and `:62`, so a nav page looks
-like it has two selected items).
+like it has two selected items). Both are fixed by step 1: semantic tokens in
+`styles/theme.css`, and an Orders count badge distinct from the current-page pill. The old
+`--color-*` aliases are gone (step 7b-2).
 
 - [x] **Design direction** (5) — chose A "Island cozy" on 2026-12-26 over B "Last call" and
       C "Card catalog". Spec, build order and the B/C tokens (for a future theme switcher):
       `design/redesign-spec.md`. Also decided: measure-first ingredient lines, paste-to-import
       with a built-in reader (no paid AI), full-background menu theming
-- [ ] **Design tokens and core components** (8) — real primary colour, type, spacing,
-      buttons, inputs, cards
-- [ ] **Recipes and ingredients** (8)
-- [ ] **Menus and the public menu** (8)
-- [ ] **Orders and account screens** (5)
-- [ ] **Mobile polish** (5)
-- [ ] **Paste a recipe to import** (5) — built-in reader shared with ingredient entry
-- [ ] **Full-background menu theming** (3) — palette per decoration set
+- [x] **Design tokens and core components** (8) — real primary colour, type, spacing,
+      buttons, inputs, cards. Step 1, PR #45 (with the app shell and the SVG glass set)
+- [x] **Recipes and ingredients** (8) — recipe library done (step 2, PRs #46 and the
+      follow-up fixes); recipe editor done (step 3: measure-first lines, glass picker, the
+      shared line reader in `recipes/lineReader.ts`). No drag-to-reorder: the backend
+      doesn't store ingredient order. Ingredients and categories: step 5a (List and Table
+      views, the tick-and-set bar, categories folded into the page) and step 5b (the
+      Shelves view, on phones too) done. Step 5c: one ingredient dropdown on Recipes, and the
+      active menu's drinks on Home
+- [ ] **Merge duplicate ingredients from the app** (3) — a "Merge into…" action on an
+      ingredient, moving its recipe lines and buy-list entry to another, as the one-off
+      `tidy_ingredients` command does (stops if a recipe uses both). Paused 2026-12-27: the
+      big tidy is done, so it isn't urgent. Mock it up first. Sketch: "Merge into…" near
+      Delete, pick the one to keep, see how many recipes change, confirm
+- [x] **Menus and the public menu** (8) — steps 6 and 7a
+- [x] **Orders and account screens** (5) — orders and stats (step 7b-1), account and the
+      signed-out pages (step 7b-2)
+- [ ] **A better logo** (3) — asked for by the user 2026-12-28: the bar cart in the top left
+      corner looks a bit like a robot's head. Draw a few different approaches and show them
+      rendered, at the sizes they are used. `layout/BrandMark.tsx`
+- [ ] **Drinks in different colours** (8) — asked for by the user 2026-12-28: every drink being
+      the same amber is repetitive. Idea: give each ingredient a "liquid" colour from a preset
+      of about 9, and let a drink's colour follow from its ingredients (or be picked on the
+      recipe). The same presets for the glass that is your account picture. `GlassIcon` already
+      takes a `liquid` colour, so the work is the choice, storing it (additive migrations, see
+      `safe-migration`) and passing it everywhere a glass is drawn. The presets need to be
+      theme tokens. Decide first how a mixed drink gets its colour; mock it up
+- [x] **Revise a few glasses** (2) — step 8: one large cube in Rocks, no ice in Old Fashioned,
+      Hurricane filled almost to the rim with a pineapple wedge. Its Blue Hawaii blue waits for
+      the different colours ticket above
+- [x] **Mobile polish** (5) — step 8: no sideways scrolling, solid bars that reach the edge, stats
+      glasses that turn to bars when they'd wrap
+- [x] **Paste a recipe to import** (5) — step 4: `/recipes/import`, read by
+      `recipes/recipeReader.ts` on top of the line reader. Lines with no amount ("Absinthe,
+      to rinse", "Top with soda") go to the notes rather than guessing an amount
+- [ ] **Ingredients with their own recipe** (8) — asked for by the user 2026-12-28: recipes for
+      things that aren't a cocktail. Two examples: a blend of several spirits that a drink calls
+      for as one line, and a syrup made at home (pumpkin spice syrup). The cocktail formula doesn't
+      fit them: they need a yield, batch amounts (cups, grams, parts) and steps, and no glass or
+      garnish. To decide first: whether it hangs off the `Ingredient` (its line in a drink then
+      links to how it's made) or is a kind of `Recipe`, and whether having everything to make it
+      counts as having it in stock. Mock it up
+- [ ] **Where categories belong** (2) — asked for by the user 2026-12-28: a page they expect to visit
+      very rarely, maybe better as a subpage of Ingredients. It already opens inside Ingredients
+      (`/ingredients/categories`), and since the counts left Home, "Manage categories" there and in an
+      ingredient's panel are the ways in. So the question is whether that button should be quieter,
+      such as in a menu or at the end of the category filter
+- [ ] **Import from a link** (5) — the "Paste a link" tab, shown as "later". Many recipe
+      sites publish structured recipe data (schema.org `Recipe`); fetching a page needs the
+      backend (the browser can't read other sites), so it's a small proxy endpoint plus
+      mapping that data onto the same reader
+- [ ] **Reorder a recipe's ingredients** (5) — the editor spec has a drag handle, left out
+      of step 3 because the backend doesn't store ingredient order (rows come back in
+      creation order). Needs a `position` on `RecipeIngredient` (additive migration, see
+      `safe-migration`), the serializer to read and write it, then drag (and a keyboard
+      alternative) in `IngredientLines`
+- [ ] **Warn before leaving the editor by an in-app link** (3) — step 3 only warns on
+      closing or reloading the tab (`beforeunload`). Following a nav link or the back link
+      with unsaved changes loses them silently. React Router's `useBlocker` needs a data
+      router, so this means moving `App.tsx` from `BrowserRouter` to `createBrowserRouter`
+      first; then the same guard can cover the category forms and an unsaved menu look
+- [x] **Menus** — the planner and All menus page (step 6a), and the Look tab with grouped
+      looks and a live guest preview (step 6b)
+- [x] **Full-background menu theming** (3) — palette per decoration set. The palettes are data
+      (`menus/menuPalettes.ts`) and the Look tab previews them on `menus/GuestPage.tsx`; the real
+      guest page (`menus/PublicMenu.tsx`) draws with both since step 7a
 - [ ] **Theme switcher** (later) — add B or C as another `[data-theme]`
 
 Notes for the redesign (from 14.6, 2026-10-16):
@@ -132,8 +194,27 @@ Note from the user, 2026-12-17 (Orders page):
 - [ ] **Guest name hint on the order form** (1) — nudge guests toward distinct names. Names
       are self-entered and not unique, so two "Sam"s merge into one row in menu stats, and
       share the order limit
-- [ ] **View recipes from the stats page** (2) — link drink names on `/menus/:id/stats`
-      through to the recipe
+- [x] **View recipes from the stats page** (2) — each drink's name links to its recipe
+      (redesign step 7b-1)
+- [ ] **Push notifications for new orders** (8) — asked for by the user 2026-12-28. The app
+      checks for orders every 15 seconds while it is open and on screen; this would reach a
+      locked phone. Possible from a website: a service worker, permission asked for from a
+      button, a table of subscriptions (one per device, owner-scoped) and the server sending
+      through the browsers' push services (free, with a key pair of our own). The catch: an iPhone
+      only allows it once the site is added to the Home Screen, so it needs a web app manifest
+      too. Sending should not hold up the guest's order. A smaller first step: a sound or
+      buzz when an order arrives while the page is open
+- [ ] **More menu looks, drawn ahead of the parties that need them** (5) — asked for by the
+      user 2026-12-27, once the redesign's menu colours are built (step 6b). Start with
+      winter: a Christmas look (art and palette). Then pick from New Year, spring, summer and
+      the reserved Acorns and Wheat keys. Show the art and palettes as rendered options
+      first. Each look is an entry in `menus/looks.ts` plus a palette; new art also needs a key in
+      `DECORATION_CHOICES` (a migration, see `safe-migration`) and `DecorationKey`
+- [ ] **Revisit: should looks save as you pick them?** (1) — look again around March 2027, after
+      a party or two. The Look tab first saved on click; the user liked the intent but chose a
+      "Save look" button, and a question first on a live menu (2026-12-27), so that trying
+      other combinations can't lose one they liked. If finding an earlier combination is still
+      a problem once there are more looks, consider a short list of recent ones too
 - [ ] **Background images for menu theming** (5 / 13) — 5 for curated images, 13 for user
       uploads, which need file storage. Revisit once the fall decorations have seen use
 
@@ -151,10 +232,11 @@ vision.
 
 ## 9. Features
 
-- [ ] **Buy list page** (3) — the model, API and "add to buy list" from `IngredientDetail`
-      all exist; there is no page that shows the list
-- [ ] **Standalone "add ingredient" on the Ingredients page** (2) — ingredients can only be
-      created inline from `RecipeForm` today (`RecipeForm.tsx:83`)
+- [ ] **Buy list page** (3) — the model, API and "add to buy list" (an ingredient's panel,
+      the table) all exist, and the Ingredients page filters to "On buy list"; there is no
+      page of its own, with notes, to shop from
+- [x] **Standalone "add ingredient" on the Ingredients page** (2) — "+ Add ingredient",
+      step 5a
 - [ ] **Starter-ingredient wizard** (8) — a new account starts completely empty, so a
       friend's first load is three empty pages. A guided "stock your bar" wizard on first
       login. Deferred during multi-user planning to keep the ownership model open

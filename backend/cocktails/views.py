@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from rest_framework import viewsets, filters, generics, status
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied
@@ -5,7 +7,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle
 from django.db import transaction
-from django.db.models import Count, Max, Min
+from django.db.models import Count, F, Max, Min, Q
 from django.utils.cache import patch_cache_control
 from backend.throttling import GuestOrderCreateThrottle
 
@@ -30,7 +32,7 @@ from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from .models import Ingredient, Recipe, IngredientCategory, RecipeIngredient, Menu, MenuItem, BuyListItem, Order
 from .serializers import (
-    IngredientSerializer, RecipeSerializer, IngredientCategorySerializer,
+    IngredientSerializer, RecipeSerializer, LibraryRecipeSerializer, IngredientCategorySerializer,
     MenuSerializer, MenuListSerializer, MenuItemSerializer,
     BuyListItemSerializer, OrderSerializer, GuestOrderSerializer,
 )
@@ -60,6 +62,18 @@ class IngredientViewSet(OwnerScopedMixin, viewsets.ModelViewSet):
     ordering_fields = ['name']
     ordering = ['name']
 
+    def get_queryset(self):
+        # How many recipes use each ingredient, counted in the same query. Only recipes with
+        # the ingredient's own owner count: the serializers already refuse anything else, so
+        # this is a second line, not the only one.
+        return super().get_queryset().select_related('category').annotate(
+            recipe_count=Count(
+                'recipe_ingredients__recipe',
+                filter=Q(recipe_ingredients__recipe__owner=F('owner')),
+                distinct=True,
+            ),
+        )
+
     @action(detail=True, methods=['get'], url_path='recipes')
     def recipes(self, request, pk=None):
         ingredient = self.get_object()
@@ -69,8 +83,10 @@ class IngredientViewSet(OwnerScopedMixin, viewsets.ModelViewSet):
 
 
 class RecipeViewSet(OwnerScopedMixin, viewsets.ModelViewSet):
-    queryset = Recipe.objects.prefetch_related('recipe_ingredients__ingredient').all()
-    serializer_class = RecipeSerializer
+    queryset = Recipe.objects.prefetch_related(
+        'recipe_ingredients__ingredient__category', 'menu_items__menu',
+    ).all()
+    serializer_class = LibraryRecipeSerializer
     filter_backends = [filters.SearchFilter, filters.OrderingFilter]
     search_fields = ['name', 'notes', 'garnish']
     ordering_fields = ['name']
@@ -192,12 +208,13 @@ class MenuViewSet(OwnerScopedMixin, viewsets.ModelViewSet):
         }
 
         names = {}
-        drinks = []
+        drinks = []  # each with its glass, which the stats page draws one of per order
         for item in menu.items.select_related('recipe'):
             names[item.recipe_id] = item.recipe.name
             drinks.append({
                 'recipe_id': item.recipe_id,
                 'name': item.recipe.name,
+                'glass': item.recipe.glass,
                 'count': counts.get(item.recipe_id, 0),
                 'on_menu': True,
             })
@@ -207,6 +224,7 @@ class MenuViewSet(OwnerScopedMixin, viewsets.ModelViewSet):
             drinks.append({
                 'recipe_id': recipe.id,
                 'name': recipe.name,
+                'glass': recipe.glass,
                 'count': counts[recipe.id],
                 'on_menu': False,
             })
@@ -290,6 +308,12 @@ class PublicMenuView(PublicCacheMixin, generics.RetrieveAPIView):
     lookup_field = 'share_token'
 
 
+# What the bar calls "today": long enough for a whole party, short enough that last night's
+# orders are gone by the next one. Not the calendar date, which here is the UTC one: it turns
+# over in the middle of an American evening, dropping orders that were still waiting.
+ORDERS_TODAY = timedelta(hours=12)
+
+
 class OrderViewSet(viewsets.ModelViewSet):
     """The bartender's side of ordering: the signed-in owner's orders, to fulfil or cancel.
 
@@ -297,7 +321,7 @@ class OrderViewSet(viewsets.ModelViewSet):
     below. There is no POST: an order only ever starts from a shared menu.
     """
     queryset = Order.objects.select_related('recipe').prefetch_related(
-        'recipe__recipe_ingredients__ingredient'
+        'recipe__recipe_ingredients__ingredient__category'
     ).all()
     serializer_class = OrderSerializer
     http_method_names = ['get', 'patch', 'delete', 'head', 'options']
@@ -308,7 +332,7 @@ class OrderViewSet(viewsets.ModelViewSet):
         today = self.request.query_params.get('today')
         fulfilled = self.request.query_params.get('fulfilled')
         if today == 'true':
-            queryset = queryset.filter(created_at__date=timezone.now().date())
+            queryset = queryset.filter(created_at__gte=timezone.now() - ORDERS_TODAY)
         if fulfilled is not None:
             queryset = queryset.filter(is_fulfilled=fulfilled.lower() == 'true')
         return queryset
@@ -338,7 +362,7 @@ class GuestOrderMixin:
 
     def get_queryset(self):
         return Order.objects.select_related('recipe').prefetch_related(
-            'recipe__recipe_ingredients__ingredient'
+            'recipe__recipe_ingredients__ingredient__category'
         ).filter(
             menu=self.get_menu(),
             guest_name=self.request.query_params.get('guest_name', ''),

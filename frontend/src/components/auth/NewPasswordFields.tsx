@@ -12,7 +12,7 @@ interface NewPasswordFieldsProps {
   label?: string;
 }
 
-/** A new password typed twice, each with its own Show/Hide button. Used at signup, reset and on Personal Info. */
+/** A new password typed twice, each with its own Show/Hide button. Used at signup, on a reset and on the account page. */
 export default function NewPasswordFields({
   idPrefix, password, confirm, onPasswordChange, onConfirmChange, label = 'Password',
 }: NewPasswordFieldsProps) {

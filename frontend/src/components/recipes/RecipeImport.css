@@ -1,0 +1,233 @@
+/* Paste to import (design/redesign-spec.md, Paste to import). Shares .editor-* field styles. */
+.import {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  container: import / inline-size;
+}
+
+.import-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.import-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 5px;
+  align-self: flex-start;
+  border-radius: var(--radius-chip);
+  background: var(--surface);
+  border: 2px solid var(--line);
+}
+
+.import-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 16px;
+  border-radius: var(--radius-chip);
+  color: var(--text);
+  font-weight: 800;
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+
+a.import-tab:hover {
+  background: var(--bg);
+}
+
+.import-tab[aria-current='page'] {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.import-tab--later {
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+
+.import-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.import-paste {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+textarea.form-input.import-text {
+  min-height: 420px;
+  line-height: 1.55;
+}
+
+.import-read {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.import-read-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.import-summary {
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.import-name {
+  min-height: 48px;
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.import-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+}
+
+.import-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.import-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  min-height: 48px;
+  padding: 6px 12px;
+  border-radius: 16px;
+  background: var(--bg);
+}
+
+.import-amount {
+  min-width: 64px;
+  color: var(--primary);
+  font-weight: 800;
+}
+
+.import-name-cell {
+  flex: 1;
+  min-width: 120px;
+  display: flex;
+  flex-direction: column;
+  font-weight: 700;
+}
+
+.import-row-error {
+  color: var(--danger);
+  font-size: 0.82rem;
+}
+
+.import-change {
+  width: 190px;
+}
+
+.import-new {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--warm-soft);
+  font-size: 0.92rem;
+}
+
+.import-categories {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.import-categories li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-weight: 700;
+}
+
+.import-categories .select {
+  width: 200px;
+}
+
+.import-garnish {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  overflow-wrap: anywhere;
+}
+
+.import-notes p {
+  margin-top: 4px;
+  white-space: pre-wrap;
+  color: var(--text-muted);
+}
+
+.import-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+@container import (max-width: 820px) {
+  .import-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  textarea.form-input.import-text {
+    min-height: 220px;
+  }
+}
+
+@container import (max-width: 480px) {
+  .import-tabs {
+    align-self: stretch;
+  }
+
+  .import-tab {
+    flex: 1;
+    justify-content: center;
+    padding: 0 8px;
+  }
+
+  .import-tab--later .tag {
+    display: none;
+  }
+
+  .import-change,
+  .import-categories .select {
+    width: 100%;
+  }
+
+  .import-actions > * {
+    flex: 1;
+  }
+}

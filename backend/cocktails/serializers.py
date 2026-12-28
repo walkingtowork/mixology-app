@@ -75,10 +75,13 @@ class IngredientSerializer(UniqueNamePerOwnerMixin, serializers.ModelSerializer)
         required=False,
         allow_null=True,
     )
+    # Annotated by IngredientViewSet. Left out where the ingredient comes nested in a recipe,
+    # or straight from a create, which have no count to give (DRF skips a missing read-only).
+    recipe_count = serializers.IntegerField(read_only=True)
 
     class Meta:
         model = Ingredient
-        fields = ['id', 'name', 'category', 'category_id', 'is_generic', 'stock_level']
+        fields = ['id', 'name', 'category', 'category_id', 'is_generic', 'stock_level', 'recipe_count']
 
 
 class RecipeIngredientSerializer(serializers.ModelSerializer):
@@ -153,6 +156,24 @@ class RecipeSerializer(serializers.ModelSerializer):
                     unit=ing['unit'],
                 )
         return instance
+
+
+class LibraryRecipeSerializer(RecipeSerializer):
+    """A recipe as its owner sees it in their library: also which of their menus it is on.
+
+    Only RecipeViewSet uses this. The public menu and guest orders embed the plain
+    RecipeSerializer, so a guest never sees the names of the host's other menus.
+    """
+    menus = serializers.SerializerMethodField()
+
+    class Meta(RecipeSerializer.Meta):
+        fields = RecipeSerializer.Meta.fields + ['menus']
+
+    def get_menus(self, obj):
+        # Through the recipe's own menu items (prefetched by RecipeViewSet). A recipe can only
+        # be added to its owner's menus, and the owner check keeps that true here regardless.
+        menus = [item.menu for item in obj.menu_items.all() if item.menu.owner_id == obj.owner_id]
+        return [{'id': m.id, 'name': m.name} for m in sorted(menus, key=lambda m: m.name.lower())]
 
 
 class MenuItemSerializer(serializers.ModelSerializer):

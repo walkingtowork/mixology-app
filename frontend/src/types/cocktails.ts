@@ -1,8 +1,7 @@
 export type Unit = 'oz' | 'ml' | 'tsp' | 'tbsp' | 'barspoon' | 'dash' | 'drops' | 'spritz' | 'rinse' | 'pinch';
 
-export type GlassType = 'rocks' | 'old_fashioned' | 'martini' | 'coupe' | 'champagne_flute' | 'collins' | 'shot' | 'glencairn' | 'hurricane' | 'tiki_mug';
-
-export const GLASS_OPTIONS: { value: GlassType; label: string }[] = [
+/** Every glass the app knows, in display order. The one place a glass is named. */
+export const GLASSES = [
   { value: 'rocks', label: 'Rocks' },
   { value: 'old_fashioned', label: 'Old Fashioned' },
   { value: 'martini', label: 'Martini' },
@@ -13,7 +12,11 @@ export const GLASS_OPTIONS: { value: GlassType; label: string }[] = [
   { value: 'glencairn', label: 'Glencairn' },
   { value: 'hurricane', label: 'Hurricane' },
   { value: 'tiki_mug', label: 'Tiki Mug' },
-];
+] as const;
+
+export type GlassType = (typeof GLASSES)[number]['value'];
+
+export const GLASS_LABELS = Object.fromEntries(GLASSES.map(g => [g.value, g.label])) as Record<GlassType, string>;
 
 export type StockLevel = 0 | 25 | 50 | 75 | 100;
 
@@ -31,6 +34,8 @@ export interface Ingredient {
   category: IngredientCategory | null;
   is_generic: boolean;
   stock_level: StockLevel;
+  /** How many recipes use it. Only from the ingredient endpoints, not nested in a recipe. */
+  recipe_count?: number;
 }
 
 export interface RecipeIngredient {
@@ -49,6 +54,12 @@ export interface Recipe {
   glass: GlassType | null;
   source_url: string | null;
   ingredients: RecipeIngredient[];
+}
+
+/** A recipe as it comes from your own library (/api/recipes/), with the menus it is on.
+ *  Recipes embedded in a menu or an order don't carry `menus`. */
+export interface LibraryRecipe extends Recipe {
+  menus: { id: number; name: string }[];
 }
 
 export interface MenuItem {
@@ -139,6 +150,7 @@ export interface BuyListItem {
 export interface DrinkStat {
   recipe_id: number;
   name: string;
+  glass: GlassType | '';
   count: number;
   /** False for orders whose drink was removed from the menu after the fact. */
   on_menu: boolean;

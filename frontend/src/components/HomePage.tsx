@@ -1,84 +1,32 @@
-import { useState, useEffect } from 'react';
-import { fetchRecipes, fetchIngredients, fetchCategories } from '../services/cocktailsApi';
-import StatCard from './ui/StatCard';
+import { PHONE_QUERY, useMediaQuery } from '../hooks/useMediaQuery';
+import type { GlassType } from '../types/cocktails';
+import ActiveMenu, { MAX_DRINKS, MAX_DRINKS_PHONE } from './ActiveMenu';
+import GlassIcon from './ui/GlassIcon';
 import './HomePage.css';
 
+/** Decoration only: the glasses beside the greeting, and the row at the bottom. */
+const HERO_GLASSES: [GlassType, GlassType] = ['martini', 'coupe'];
+const FOOTER_GLASSES: GlassType[] = ['rocks', 'collins', 'champagne_flute', 'hurricane', 'old_fashioned'];
+
+/** The active menu, one tap from each drink. On a phone it fits the screen, without scrolling. */
 export default function HomePage() {
-  const [counts, setCounts] = useState<{ recipes: number; ingredients: number; categories: number } | null>(null);
-
-  useEffect(() => {
-    Promise.all([fetchRecipes(), fetchIngredients(), fetchCategories()])
-      .then(([recipes, ingredients, categories]) =>
-        setCounts({ recipes: recipes.length, ingredients: ingredients.length, categories: categories.length })
-      )
-      .catch(() => setCounts({ recipes: 0, ingredients: 0, categories: 0 }));
-  }, []);
-
+  const phone = useMediaQuery(PHONE_QUERY);
   return (
     <div className="home-page">
       <div className="home-hero">
         <div className="home-title-row">
-          <div className="home-divider-glass-inner">
-            <div className="martini-glass">
-              <div className="glass" />
-              <div className="glass-left-edge" />
-              <div className="glass-right-edge" />
-              <div className="stem" />
-              <div className="base" />
-            </div>
-          </div>
+          <span className="home-halo"><GlassIcon glass={HERO_GLASSES[0]} size={48} tooltip={false} /></span>
           <h1 className="home-title">What are we making tonight?</h1>
-          <div className="home-divider-glass-inner">
-            <div className="martini-glass">
-              <div className="glass" />
-              <div className="glass-left-edge" />
-              <div className="glass-right-edge" />
-              <div className="stem" />
-              <div className="base" />
-            </div>
-          </div>
+          <span className="home-halo"><GlassIcon glass={HERO_GLASSES[1]} size={48} tooltip={false} /></span>
         </div>
       </div>
 
-      <div className="home-divider-glass">
-        <div className="home-divider-glass-inner">
-          <div className="martini-glass">
-            <div className="glass" />
-            <div className="glass-left-edge" />
-            <div className="glass-right-edge" />
-            <div className="stem" />
-            <div className="base" />
-          </div>
-        </div>
-      </div>
+      <ActiveMenu max={phone ? MAX_DRINKS_PHONE : MAX_DRINKS} />
 
-      <div className="home-stats">
-        <StatCard to="/recipes" value={counts?.recipes ?? '—'} label="Recipes" />
-        <StatCard to="/ingredients" value={counts?.ingredients ?? '—'} label="Ingredients" />
-        <StatCard to="/categories" value={counts?.categories ?? '—'} label="Categories" />
-      </div>
-
-      <div className="home-glasses">
-        <div className="rocks-glass">
-          <div className="glass" />
-          <div className="ice" />
-        </div>
-        <div className="wine-glass">
-          <div className="bowl" />
-          <div className="stem" />
-          <div className="base" />
-        </div>
-        <div className="champagne-flute">
-          <div className="glass" />
-          <div className="stem" />
-          <div className="base" />
-        </div>
-        <div className="collins-glass">
-          <div className="glass" />
-          <div className="ice ice-1" />
-          <div className="ice ice-2" />
-          <div className="ice ice-3" />
-        </div>
+      <div className="home-glasses" aria-hidden="true">
+        {FOOTER_GLASSES.map(g => (
+          <GlassIcon key={g} glass={g} size={44} tooltip={false} />
+        ))}
       </div>
     </div>
   );

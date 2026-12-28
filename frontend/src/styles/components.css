@@ -1,0 +1,132 @@
+/* Shared building blocks (design/redesign-spec.md, Components). */
+
+.card {
+  background: var(--surface);
+  border-radius: var(--radius-card);
+  box-shadow: var(--lip-card);
+  padding: 24px 26px;
+}
+
+.card--sm {
+  border-radius: var(--radius-card-sm);
+  padding: 14px 16px;
+}
+
+/* Filter chips: pills that toggle. Selected = dark fill. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 14px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.875rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.chip[aria-pressed='true'] {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--surface);
+}
+
+/* Status tags: a soft fill and the dark text that reads on it. */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: var(--radius-chip);
+  font-size: 0.75rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.tag--ok { background: var(--primary-soft); color: var(--on-primary-soft); }
+.tag--info { background: var(--info-soft); color: var(--on-info-soft); }
+.tag--warm { background: var(--warm-soft); color: var(--on-warm-soft); }
+.tag--danger { background: var(--danger-soft); color: var(--on-danger-soft); }
+.tag--plain { background: var(--surface); color: var(--text); border: 2px solid var(--line); }
+
+.page-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 2rem;
+  line-height: 1.15;
+}
+
+.section-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.25rem;
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+/* Forms and pages outside the old .form-field component. */
+.back-link {
+  font-size: 0.9rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field-error,
+.form-error {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.field-error {
+  font-size: 0.85rem;
+}
+
+/* Read by screen readers, not shown: words for something drawn, such as stock dots. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* A button that reads as a link, for small actions in a line of text. */
+.link-button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--primary);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.link-button:hover {
+  text-decoration: underline;
+}
+
+/* A quiet button for a destructive action (Delete), red so it isn't mistaken for Cancel. */
+.btn.danger-text,
+.btn.danger-text:hover:not(:disabled) {
+  color: var(--danger);
+}
+
+/* The figure inside a filter chip ("Running low 5"). */
+.chip-count {
+  font-weight: 700;
+  opacity: 0.75;
+}

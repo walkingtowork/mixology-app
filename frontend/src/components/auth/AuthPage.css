@@ -1,0 +1,99 @@
+.auth-page {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  min-height: 100dvh;
+}
+
+.auth-bar {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 40px;
+  padding: 40px clamp(28px, 4.2vw, 60px);
+  background: var(--primary-soft);
+}
+
+.auth-greeting {
+  max-width: 11em;
+  color: var(--on-primary-soft);
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 3.3vw, 3rem);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.auth-shelves {
+  display: flex;
+  flex-direction: column;
+  gap: 44px;
+}
+
+.auth-shelf {
+  display: flex;
+  justify-content: space-around;
+  border-bottom: 8px solid var(--accent-peach);
+  border-radius: 0 0 6px 6px;
+}
+
+/* The drawings stop a little short of their box; this stands them on the shelf. */
+.auth-shelf > * {
+  margin-bottom: -5px;
+}
+
+.auth-main {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 28px;
+  width: 100%;
+  max-width: 440px;
+  margin-inline: auto;
+  padding: 40px 32px;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.auth-title {
+  font-size: 1.6rem;
+}
+
+.auth-form .btn {
+  margin-top: 4px;
+}
+
+/* A quiet link under a form: "Forgot your password?", "Back to sign in". */
+.auth-link {
+  align-self: flex-start;
+  padding: 10px 0;
+}
+
+@media (max-width: 767px) { /* PHONE_QUERY */
+  .auth-page {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+
+  .auth-bar {
+    align-items: center;
+    gap: 18px;
+    padding: 20px 20px 24px;
+  }
+
+  .auth-greeting {
+    font-size: 1.75rem;
+    text-align: center;
+  }
+
+  .auth-shelves {
+    align-self: stretch;
+  }
+
+  .auth-main {
+    justify-content: flex-start;
+    padding: 24px 22px 40px;
+  }
+}

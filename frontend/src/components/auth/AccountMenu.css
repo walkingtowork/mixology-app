@@ -3,92 +3,96 @@
 }
 
 .account-chip {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: var(--space-2);
-  padding: 3px var(--space-3) 3px 3px;
-  /* "C1" (14.6): a warm grey chip with no outline, so the white avatar disc stands out
-     without repeating a colour. Interim, until the redesign (backlog.md). */
-  background: var(--color-surface-alt);
-  border: 1.5px solid transparent;
-  border-radius: var(--radius-full);
-  color: var(--color-text-primary);
-  font-family: var(--font-sans);
-  font-size: var(--text-sm);
-  font-weight: 500;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 12px 6px 6px;
+  background: none;
+  border: none;
+  border-radius: var(--radius-pill);
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
+  text-align: left;
 }
 
 .account-chip:hover,
 .account-chip[aria-expanded="true"] {
-  background-color: var(--color-border);
-}
-
-.account-chip:focus-visible {
-  outline: 2px solid var(--color-accent-border);
-  outline-offset: 2px;
+  background-color: var(--surface);
+  box-shadow: var(--lip);
 }
 
 .account-name {
-  max-width: 14ch;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .account-dropdown {
   position: absolute;
-  right: 0;
-  top: calc(100% + var(--space-2));
   z-index: 100;
-  min-width: 200px;
-  padding: var(--space-2);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-md);
+  min-width: 220px;
+  padding: 8px;
+  background: var(--surface);
+  border-radius: 20px;
+  box-shadow: var(--shadow-popover);
+}
+
+.account-menu--down .account-dropdown {
+  right: 0;
+  top: calc(100% + 8px);
+}
+
+.account-menu--up .account-dropdown {
+  left: 0;
+  bottom: calc(100% + 8px);
 }
 
 .account-who {
-  margin: 0 0 var(--space-1);
-  padding: var(--space-2);
-  border-bottom: 1px solid var(--color-border);
-  color: var(--color-text-secondary);
-  font-size: var(--text-xs);
+  margin: 0 0 4px;
+  padding: 8px 10px 10px;
+  border-bottom: 2px dotted var(--line-dotted);
+  color: var(--text-muted);
+  font-size: 0.85rem;
   overflow-wrap: anywhere;
 }
 
 .account-who strong {
-  color: var(--color-text-primary);
+  color: var(--text);
 }
 
 .account-item {
   display: block;
-  box-sizing: border-box;
-  text-decoration: none;
   width: 100%;
-  padding: var(--space-2);
+  min-height: 44px;
+  padding: 10px;
   background: none;
   border: none;
-  border-radius: var(--radius-sm);
-  color: var(--color-text-primary);
-  font-family: var(--font-sans);
-  font-size: var(--text-sm);
+  border-radius: 14px;
+  color: var(--text);
+  font-size: 0.95rem;
+  font-weight: 700;
   text-align: left;
+  text-decoration: none;
   cursor: pointer;
 }
 
 .account-item:hover {
   text-decoration: none;
-  background-color: var(--color-surface-alt);
+  background-color: var(--primary-soft);
+  color: var(--on-primary-soft);
 }
 
-/* Phones: the top bar is tight, so the chip shrinks to the avatar alone. */
-@media (max-width: 640px) {
-  .account-chip {
-    padding: 3px;
-  }
-  .account-name {
-    display: none;
-  }
+/* Phone top bar: just the avatar. */
+.topbar .account-chip {
+  width: auto;
+  padding: 4px;
+}
+
+.topbar .account-name {
+  display: none;
 }

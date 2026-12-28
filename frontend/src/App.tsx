@@ -1,91 +1,67 @@
-import { useState, useEffect } from 'react';
-import { Routes, Route, NavLink, Link, useParams } from 'react-router-dom';
-import IngredientList from './components/IngredientList';
-import IngredientDetail from './components/IngredientDetail';
-import RecipeList from './components/RecipeList';
-import RecipeDetail from './components/RecipeDetail';
-import RecipeForm from './components/RecipeForm';
-import CategoryList from './components/CategoryList';
+import { Navigate, Routes, Route, useParams } from 'react-router-dom';
+import RecipeDetail from './components/recipes/RecipeDetail';
+import RecipeLibrary from './components/recipes/RecipeLibrary';
+import RecipeEditor from './components/recipes/RecipeEditor';
+import RecipeImport from './components/recipes/RecipeImport';
+import IngredientsPage from './components/ingredients/IngredientsPage';
+import IngredientPanel from './components/ingredients/IngredientPanel';
+import NewIngredientPanel from './components/ingredients/NewIngredientPanel';
+import CategoryManager from './components/ingredients/CategoryManager';
 import HomePage from './components/HomePage';
 import MenuList from './components/menus/MenuList';
-import MenuForm from './components/menus/MenuForm';
-import MenuDetail from './components/menus/MenuDetail';
+import NewMenu from './components/menus/NewMenu';
+import MenuPlanner from './components/menus/MenuPlanner';
 import MenuStats from './components/menus/MenuStats';
 import PublicMenu from './components/menus/PublicMenu';
 import OrdersPage from './components/orders/OrdersPage';
+import OrdersProvider from './components/orders/OrdersProvider';
 import SignupPage from './components/auth/SignupPage';
 import LoginPage from './components/auth/LoginPage';
 import ForgotPasswordPage from './components/auth/ForgotPasswordPage';
 import ResetPasswordPage from './components/auth/ResetPasswordPage';
-import AccountMenu from './components/auth/AccountMenu';
-import PersonalInfoPage from './components/auth/PersonalInfoPage';
+import AccountPage from './components/auth/AccountPage';
 import AuthProvider from './auth/AuthProvider';
 import RequireAuth from './auth/RequireAuth';
-import { fetchOrders } from './services/cocktailsApi';
-import './App.css';
+import AppShell from './components/layout/AppShell';
+import PageScroll from './components/layout/PageScroll';
 
 const RecipeDetailWrapper = () => <RecipeDetail key={useParams().id} />;
-const RecipeFormWrapper = () => <RecipeForm />;
-const IngredientDetailWrapper = () => <IngredientDetail />;
 
-/** The signed-in app: navigation around the pages. Only ever rendered for a signed-in user. */
-function AppShell() {
-  const [hasPendingOrders, setHasPendingOrders] = useState(false);
+const MenuEditRedirect = () => <Navigate to={`/menus/${useParams().id}`} replace />;
 
-  useEffect(() => {
-    fetchOrders({ today: true, fulfilled: false })
-      .then(orders => setHasPendingOrders(orders.length > 0))
-      .catch(() => {});
-  }, []);
-
+/** The pages behind sign-in, inside the app's navigation. */
+function SignedInApp() {
   return (
-    <div className="app">
-      <nav className="app-nav">
-        <Link to="/" className="nav-wordmark">The Bar Cart</Link>
-        {hasPendingOrders && (
-          <NavLink to="/orders" className={({ isActive }) => `nav-orders${isActive ? ' active' : ''}`}>Orders</NavLink>
-        )}
-        <div className="nav-links">
-          <NavLink to="/recipes" className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>Recipes</NavLink>
-          <NavLink to="/ingredients" className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>Ingredients</NavLink>
-          <NavLink to="/categories" className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>Categories</NavLink>
-          <NavLink to="/menus" className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>Menus</NavLink>
-          <Link to="/recipes/new" className="nav-action">+ New Recipe</Link>
-        </div>
-        <AccountMenu />
-      </nav>
-
-      <main>
+    <OrdersProvider>
+      <AppShell>
         <Routes>
           <Route path="/" element={<HomePage />} />
-          <Route path="/recipes" element={<RecipeList />} />
-          <Route path="/recipes/new" element={<RecipeFormWrapper />} />
-          <Route path="/recipes/:id" element={<RecipeDetailWrapper />} />
-          <Route path="/recipes/:id/edit" element={<RecipeFormWrapper />} />
-          <Route path="/ingredients" element={<IngredientList />} />
-          <Route path="/ingredients/:id" element={<IngredientDetailWrapper />} />
-          <Route path="/categories" element={<CategoryList />} />
+          {/* The library keeps its list mounted while recipes open beside it. */}
+          <Route path="/recipes" element={<RecipeLibrary />}>
+            <Route path=":id" element={<RecipeDetailWrapper />} />
+          </Route>
+          <Route path="/recipes/new" element={<RecipeEditor />} />
+          <Route path="/recipes/import" element={<RecipeImport />} />
+          <Route path="/recipes/:id/edit" element={<RecipeEditor />} />
+          {/* List or table (?view=table), with panels beside the list or in a drawer over the table. */}
+          <Route path="/ingredients" element={<IngredientsPage />}>
+            <Route path="new" element={<NewIngredientPanel />} />
+            <Route path="categories" element={<CategoryManager />} />
+            <Route path=":id" element={<IngredientPanel />} />
+          </Route>
+          {/* Categories moved onto the Ingredients page in the redesign; old links still land. */}
+          <Route path="/categories" element={<Navigate to="/ingredients/categories" replace />} />
           <Route path="/menus" element={<MenuList />} />
-          <Route path="/menus/new" element={<MenuForm />} />
-          <Route path="/menus/:id" element={<MenuDetail />} />
-          <Route path="/menus/:id/edit" element={<MenuForm />} />
+          <Route path="/menus/new" element={<NewMenu />} />
+          <Route path="/menus/:id" element={<MenuPlanner />} />
+          {/* A menu is edited in its planner since the redesign; old links still land. */}
+          <Route path="/menus/:id/edit" element={<MenuEditRedirect />} />
           <Route path="/menus/:id/stats" element={<MenuStats />} />
           <Route path="/orders" element={<OrdersPage />} />
-          <Route path="/account" element={<PersonalInfoPage />} />
+          <Route path="/account" element={<AccountPage />} />
         </Routes>
-      </main>
-
-      <nav className="bottom-nav">
-        <NavLink to="/recipes" className={({ isActive }) => `bottom-nav-item${isActive ? ' active' : ''}`}>Recipes</NavLink>
-        <NavLink to="/ingredients" className={({ isActive }) => `bottom-nav-item${isActive ? ' active' : ''}`}>Ingred.</NavLink>
-        <NavLink to="/categories" className={({ isActive }) => `bottom-nav-item${isActive ? ' active' : ''}`}>Categs.</NavLink>
-        <NavLink to="/menus" className={({ isActive }) => `bottom-nav-item${isActive ? ' active' : ''}`}>Menus</NavLink>
-        {hasPendingOrders && (
-          <NavLink to="/orders" className={({ isActive }) => `bottom-nav-item${isActive ? ' active' : ''}`}>Orders</NavLink>
-        )}
-        <Link to="/recipes/new" className="bottom-nav-item bottom-nav-new">+ New</Link>
-      </nav>
-    </div>
+      </AppShell>
+    </OrdersProvider>
   );
 }
 
@@ -100,12 +76,13 @@ function App() {
         path="*"
         element={
           <AuthProvider>
+            <PageScroll />
             <Routes>
               <Route path="/login" element={<LoginPage />} />
               <Route path="/invite/:token" element={<SignupPage />} />
               <Route path="/forgot-password" element={<ForgotPasswordPage />} />
               <Route path="/reset-password/:uid/:token" element={<ResetPasswordPage />} />
-              <Route path="*" element={<RequireAuth><AppShell /></RequireAuth>} />
+              <Route path="*" element={<RequireAuth><SignedInApp /></RequireAuth>} />
             </Routes>
           </AuthProvider>
         }

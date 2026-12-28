@@ -1,0 +1,274 @@
+/*
+ * The Look tab. Laid out by the panel's width: the looks in a column beside the preview when
+ * there's room, or in rows above it, which wrap and never scroll sideways.
+ */
+.look {
+  flex: 1 0 420px;
+  min-height: 0;
+  container: look / inline-size;
+}
+
+.look-layout {
+  --preview-zoom: 0.7;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 24px;
+}
+
+.look-choose {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.look-mix {
+  align-self: flex-start;
+  min-height: 32px;
+  font-size: 0.9rem;
+}
+
+/* ── The choices, in rows ── */
+.look-picks:not(.look-picks--mix),
+.look-picks--mix .look-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(65px, 1fr)); /* four across on a phone */
+  gap: 12px 10px;
+  padding: 5px 0 8px; /* room for the outline around the chosen one */
+}
+
+/* Smaller, five across, as there are two sets of them above the preview. */
+.look-picks--mix .look-tiles {
+  grid-template-columns: repeat(auto-fill, minmax(62px, 1fr));
+  gap: 10px 8px;
+}
+
+.look-picks--mix {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* The ready-made looks run on from one group to the next. */
+.look-picks:not(.look-picks--mix) :is(.look-group, .look-tiles) {
+  display: contents;
+}
+
+.look-picks--mix .look-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.look-group-name {
+  font-family: var(--font-ui);
+  font-size: 0.88rem;
+  font-weight: 800;
+}
+
+.look-picks:not(.look-picks--mix) .look-group-name {
+  display: none; /* the rows have no room for them; the groups keep their names for screen readers */
+}
+
+.look-tile {
+  position: relative; /* holds its hidden radio, so focusing it can't scroll the page */
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  text-align: center;
+  cursor: pointer;
+}
+
+.look-tile-art {
+  display: block;
+  height: 74px;
+  border: 2px solid rgba(74, 58, 42, 0.12); /* over any menu's colours */
+  border-radius: 16px;
+  background: var(--menu-bg);
+  box-shadow: none;
+}
+
+.look-tile-art--one {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  line-height: 0;
+}
+
+.look-tile:hover .look-tile-art {
+  border-color: var(--primary);
+}
+
+.look-tile.is-chosen .look-tile-art {
+  outline: 3px solid var(--primary);
+  outline-offset: 1px;
+}
+
+.look-tile input:focus-visible + .look-tile-art {
+  outline: 3px solid var(--primary);
+  outline-offset: 1px;
+  box-shadow: 0 0 0 8px var(--primary-soft);
+}
+
+.look-tile-name {
+  position: relative; /* above the focus halo */
+  font-size: 0.76rem;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.look-tile-saved {
+  position: absolute;
+  /* On the tile's edge, so it hides little of the art. */
+  top: -5px;
+  right: -4px;
+  padding: 0 7px;
+  border-radius: var(--radius-pill);
+  background: var(--text);
+  color: var(--surface);
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.look-tile-hint {
+  margin-top: -3px;
+  font-size: 0.75rem;
+  line-height: 1.15;
+}
+
+/* ── The preview: a phone, drawn smaller ── */
+.look-preview {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-height: 0;
+}
+
+/* As wide as the phone below it, buttons included. */
+.look-save {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: calc(390px * var(--preview-zoom) + 14px);
+  min-height: 40px;
+}
+
+.look-caption {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.look-frame {
+  flex: 0 1 auto;
+  box-sizing: content-box;
+  width: calc(390px * var(--preview-zoom));
+  min-height: calc(844px * var(--preview-zoom)); /* shown whole; what's around it scrolls */
+  overflow: hidden;
+  border: 7px solid var(--text);
+  border-radius: 34px;
+  background: var(--text);
+}
+
+.look-frame:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.look-page {
+  width: 390px;
+  min-height: 844px;
+  display: grid;
+  zoom: var(--preview-zoom);
+}
+
+@container look (min-width: 495px) {
+  .look-layout {
+    display: grid;
+    grid-template-columns: 190px minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    gap: 14px;
+    height: 100%;
+    padding-bottom: 0;
+  }
+
+  /* As tall as there's room for, scrolling inside like a phone. */
+  .look-frame {
+    height: calc(844px * var(--preview-zoom));
+    min-height: 0;
+    overflow: hidden auto;
+    scrollbar-width: none; /* a classic one would cover the page */
+  }
+
+  .look-page {
+    min-height: 100%;
+  }
+
+  .look-picks,
+  .look-picks:not(.look-picks--mix) {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    overflow: hidden auto;
+    margin: 0 -5px;
+    padding: 5px 5px 16px;
+  }
+
+  .look-picks .look-group,
+  .look-picks:not(.look-picks--mix) .look-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .look-picks:not(.look-picks--mix) .look-group-name {
+    display: block;
+  }
+
+  .look-picks .look-tiles,
+  .look-picks:not(.look-picks--mix) .look-tiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding: 0;
+  }
+
+  /* Three across, so both corners are in view together. */
+  .look-picks.look-picks--mix .look-tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px 8px;
+  }
+
+  .look-picks--mix .look-tile-art {
+    height: 58px;
+  }
+
+  .look-picks--mix .look-tile-name {
+    font-size: 0.75rem;
+  }
+}
+
+@container look (min-width: 560px) {
+  .look-layout {
+    --preview-zoom: 0.86;
+    grid-template-columns: 196px minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 767px) { /* PHONE_QUERY: the page scrolls, so this is as tall as what's in it */
+  .look {
+    flex: none;
+  }
+
+  .look-layout {
+    padding-bottom: 0;
+  }
+}

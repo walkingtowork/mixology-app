@@ -1,0 +1,150 @@
+/* The guest's page, in the menu's own colours (menuPalettes.ts). Laid out for a phone; on a wider
+   screen the drinks keep to a column and the colours and the art go out to the edges. */
+/* Around the page only to measure it: a page can't ask about its own width. */
+.guest-fit {
+  container: guest / inline-size;
+  display: grid;
+}
+
+.guest-page {
+  position: relative;
+  min-height: 100%;
+  overflow: hidden;
+  padding: 26px max(16px, (100% - 560px) / 2);
+  background: var(--menu-bg);
+  color: var(--menu-text);
+}
+
+/* Room for the art below the last drink, so no words sit on it. */
+.guest-page--bottom-art {
+  padding-bottom: 150px;
+}
+
+.guest-page > :not([aria-hidden]) {
+  position: relative;
+  z-index: 1;
+}
+
+/* On the right, clear of the top-left art. Two lines of title and the pill fit the height, so the
+   drinks don't move when a first order brings the pill. */
+.guest-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  min-height: 160px;
+  padding: 4px 6px 0;
+  text-align: right;
+}
+
+.guest-kicker {
+  color: var(--menu-muted);
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.guest-title {
+  max-width: 260px;
+  margin: 2px 0 10px;
+  color: var(--menu-text);
+  font-family: var(--font-display);
+  font-size: 2.35rem;
+  font-weight: 600;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.guest-who {
+  display: flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 22px;
+  background: var(--menu-card);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+/* Wide enough for the art to stand clear of the column: the heading lines up with the drinks.
+   The page's own width, not the window's, as the Look tab shows a phone-sized one on a desktop. */
+@container guest (min-width: 980px) {
+  .guest-head {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .guest-title {
+    max-width: none;
+  }
+}
+
+.guest-drinks {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guest-drink {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 24px;
+  background: var(--menu-card);
+  box-shadow: 0 3px 0 var(--menu-lip);
+}
+
+.guest-glass {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  background: var(--menu-tile);
+  color: var(--glass-ink);
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+
+.guest-drink-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.guest-drink-name {
+  color: var(--menu-text);
+  font-family: var(--font-display);
+  font-size: 1.18rem;
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.guest-drink-detail {
+  margin-top: 2px;
+  color: var(--menu-muted);
+  font-size: 0.82rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.guest-order {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  min-width: 78px;
+  height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--menu-accent);
+  box-shadow: 0 3px 0 var(--menu-accent-lip);
+  color: var(--menu-on-accent);
+  font-family: var(--font-ui);
+  font-size: 1rem;
+  font-weight: 800;
+}

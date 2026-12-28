@@ -1,280 +1,308 @@
+/* The Orders page (design/redesign-spec.md, step 7b): the queue, and the open drink beside it. */
 .orders-page {
-  max-width: 700px;
-  margin: 0 auto;
-  padding: var(--space-8);
+  width: 100%;
+  max-width: 1200px;
+  padding: 32px 36px 48px;
 }
 
-.orders-header {
+.orders-head {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  margin-bottom: var(--space-6);
   flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 14px;
+  margin-bottom: 20px;
+  font-weight: 700;
 }
 
 .orders-title {
-  font-family: var(--font-display);
-  font-size: var(--text-3xl);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.orders-refresh {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--primary);
+  cursor: pointer;
+}
+
+.orders-refresh:hover {
+  background: var(--primary-soft);
+}
+
+.orders-refresh:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.orders-refresh.is-checking svg {
+  animation: orders-refresh 0.6s linear infinite;
+}
+
+@keyframes orders-refresh {
+  to { transform: rotate(360deg); }
+}
+
+.orders-failed {
+  margin-bottom: 16px;
+  color: var(--danger);
   font-weight: 700;
-  margin: 0;
 }
 
-.orders-header-actions {
-  display: flex;
-  gap: var(--space-2);
-  align-items: center;
+.orders-columns {
+  display: grid;
+  grid-template-columns: minmax(270px, 2fr) minmax(0, 3fr);
+  gap: 26px;
+  align-items: start;
 }
 
-.orders-history-toggle {
-  background: none;
-  border: 1.5px solid var(--color-border);
-  border-radius: var(--radius-md);
-  padding: var(--space-2) var(--space-3);
-  font-size: var(--text-sm);
-  color: var(--color-text-secondary);
-  cursor: pointer;
-  transition: background-color 0.15s, border-color 0.15s;
+.orders-open {
+  position: sticky;
+  top: 24px;
 }
 
-.orders-history-toggle.active {
-  border-color: var(--color-accent);
-  color: var(--color-accent);
-  background: var(--color-accent-light);
-}
-
-.orders-history-toggle:hover {
-  background: var(--color-surface-alt);
-}
-
-.orders-refresh-btn {
-  background: none;
-  border: 1.5px solid var(--color-border);
-  border-radius: var(--radius-md);
-  padding: var(--space-2) var(--space-3);
-  font-size: var(--text-sm);
-  color: var(--color-text-secondary);
-  cursor: pointer;
-  transition: background-color 0.15s;
-}
-
-.orders-refresh-btn:hover:not(:disabled) {
-  background: var(--color-surface-alt);
-}
-
-.orders-refresh-btn:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-
-.orders-empty {
-  text-align: center;
-  padding: var(--space-16);
-  color: var(--color-text-secondary);
-}
-
-.orders-section {
-  margin-bottom: var(--space-8);
-}
-
-.orders-section-title {
-  font-size: var(--text-sm);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--color-text-secondary);
-  margin: 0 0 var(--space-3) 0;
-}
-
-.orders-list {
+.orders-queue,
+.served-list,
+.drink-measures,
+.drink-guests {
   list-style: none;
-  padding: 0;
   margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
+  padding: 0;
 }
 
-/* ── Order card ─────────────────────────────────────────────────── */
-
-.order-card {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
-  overflow: hidden;
+/* ── The queue ───────────────────────────────────────────────── */
+.order {
+  margin-bottom: 6px;
+  border: 2px solid transparent;
+  border-radius: var(--radius-card-sm);
 }
 
-.order-card.fulfilled {
-  opacity: 0.7;
+.order.is-open {
+  border-color: var(--primary);
+  background: var(--surface);
+  box-shadow: var(--lip);
 }
 
-.order-card-main {
+/* The same drink as the open one: it's on that drink's card too. */
+.order.is-alongside {
+  border: 2px dashed var(--primary);
+}
+
+.order-row {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
-  padding: var(--space-4);
+  gap: 12px;
+  width: 100%;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 16px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 
-.order-card-info {
+.order:not(.is-open) .order-row:hover {
+  background: var(--surface);
+}
+
+.order-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.order-drink {
+  font-weight: 800;
+}
+
+/* ── The open drink ──────────────────────────────────────────── */
+.drink-orders-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.drink-orders-title {
   flex: 1;
   min-width: 0;
-  cursor: pointer;
+  overflow-wrap: anywhere;
 }
 
-.order-card-guest {
-  font-size: var(--text-lg);
+.drink-orders-title h2 {
+  font-size: 1.7rem;
+}
+
+.double-chip {
+  min-width: 56px;
+  min-height: 44px;
+  justify-content: center;
+  font-size: 1.05rem;
+}
+
+.drink-measures {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 9px 16px;
+  font-size: 1.15rem;
+}
+
+.drink-measures li {
+  display: contents;
+}
+
+.drink-measures b {
+  color: var(--primary);
+  font-weight: 800;
+  text-align: right;
+}
+
+.drink-measures span {
   font-weight: 700;
-  color: var(--color-text-primary);
 }
 
-.order-card-meta {
+.drink-doubled {
+  margin-top: 10px;
+  color: var(--on-primary-soft);
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.drink-note {
+  margin-top: 12px;
+  color: var(--text-muted);
+  white-space: pre-wrap;
+}
+
+.drink-guests {
+  margin-top: 18px;
+  padding-top: 6px;
+  border-top: 2px dashed var(--line);
+}
+
+.drink-guests li {
   display: flex;
-  gap: var(--space-3);
-  align-items: baseline;
   flex-wrap: wrap;
-  margin-top: 2px;
-}
-
-.order-card-drink {
-  font-size: var(--text-sm);
-  color: var(--color-text-primary);
-  font-weight: 500;
-}
-
-.order-card-time {
-  font-size: var(--text-xs);
-  color: var(--color-text-secondary);
-}
-
-.order-card-expand-hint {
-  font-size: var(--text-xs);
-  color: var(--color-text-disabled);
-  margin-top: var(--space-1);
-}
-
-.order-card-actions {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  flex-shrink: 0;
-  align-items: flex-end;
-}
-
-.order-card-serve-btn {
-  background: var(--color-accent);
-  color: #fff;
-  border: none;
-  border-radius: var(--radius-md);
-  padding: var(--space-2) var(--space-4);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: opacity 0.15s;
-}
-
-.order-card-serve-btn:hover {
-  opacity: 0.85;
-}
-
-.order-card-cancel-btn {
-  background: none;
-  border: 1.5px solid var(--color-danger);
-  border-radius: var(--radius-md);
-  padding: var(--space-1) var(--space-3);
-  font-size: var(--text-sm);
-  color: var(--color-danger);
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background-color 0.15s;
-}
-
-.order-card-cancel-btn:hover {
-  background: var(--color-danger-light);
-}
-
-.order-card-served-badge {
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--color-success, #16a34a);
-}
-
-/* ── Expanded recipe ────────────────────────────────────────────── */
-
-.order-card-recipe {
-  padding: var(--space-4);
-  border-top: 1px solid var(--color-border);
-  background: var(--color-surface-alt);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.order-card-recipe-header {
-  display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: 6px 8px;
+  padding: 6px 0;
 }
 
-.order-card-recipe-name {
-  font-family: var(--font-display);
-  font-size: var(--text-lg);
-  font-weight: 700;
+.drink-guests li + li {
+  border-top: 2px dotted var(--line-dotted);
 }
 
-.order-card-recipe-desc {
-  font-size: var(--text-sm);
-  color: var(--color-text-secondary);
-  font-style: italic;
-  margin: 0;
+.drink-guests .btn {
+  min-height: 44px;
 }
 
-.order-card-ingredients {
-  border-collapse: collapse;
+.drink-guest {
+  flex: 1 1 4.5rem; /* wide enough for a short name; the buttons wrap before it is squashed */
+  min-width: 0;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.drink-cancel {
+  width: 44px;
+  height: 44px;
+  margin-right: -10px;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--text-muted);
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.drink-cancel:hover {
+  color: var(--danger);
+}
+
+.drink-batch {
   width: 100%;
+  margin-top: 10px;
 }
 
-.order-card-ing-amount {
-  padding: 2px var(--space-2) 2px 0;
-  font-size: var(--text-sm);
-  color: var(--color-text-secondary);
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-  width: 1%;
-  vertical-align: top;
+.drink-orders .form-error {
+  margin-top: 12px;
 }
 
-.order-card-ing-name {
-  padding: 2px 0;
-  font-size: var(--text-sm);
-  color: var(--color-text-primary);
-  vertical-align: top;
+/* ── Served ──────────────────────────────────────────────────── */
+.served {
+  margin-top: 22px;
+  border-radius: var(--radius-card-sm);
+  background: var(--surface-sunken);
 }
 
-.order-card-recipe-meta {
-  font-size: var(--text-sm);
-  color: var(--color-text-secondary);
-  margin: 0;
+.served-toggle {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 48px;
+  align-items: center;
+  padding: 0 18px;
+  border: none;
+  border-radius: inherit;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
 }
 
-@media (max-width: 640px) {
+.served-show {
+  color: var(--primary);
+}
+
+.served-list {
+  padding: 0 18px 10px;
+}
+
+.served-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 2px dotted var(--line-strong);
+}
+
+.served-list li > span:last-child {
+  flex-shrink: 0;
+}
+
+@media (max-width: 767px) { /* PHONE_QUERY: one column, the open drink inside the queue */
   .orders-page {
-    padding: var(--space-4);
+    padding: 18px 16px 28px;
   }
 
-  .orders-header {
-    flex-direction: column;
-    align-items: flex-start;
+  .orders-columns {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .order-card-main {
-    flex-wrap: wrap;
+  .order,
+  .order.is-alongside {
+    margin-bottom: 8px;
+    background: var(--surface);
+    box-shadow: var(--lip);
   }
 
-  .order-card-actions {
-    flex-direction: row;
-    width: 100%;
-    justify-content: flex-end;
+  .order .drink-orders {
+    padding: 6px 16px 16px;
+  }
+
+  .drink-orders-head {
+    margin-bottom: 10px;
   }
 }

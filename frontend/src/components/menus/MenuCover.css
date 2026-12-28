@@ -1,0 +1,25 @@
+/* A menu drawn small, in its own colours (menuPalettes.ts). */
+.menu-cover {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: var(--menu-cover);
+  color: var(--menu-text);
+  box-shadow: 0 4px 0 var(--menu-lip);
+}
+
+.menu-cover-art {
+  position: absolute;
+  line-height: 0;
+  pointer-events: none;
+}
+
+.menu-cover-art--top {
+  top: 0;
+  left: 0;
+}
+
+.menu-cover-art--bottom {
+  right: 0;
+  bottom: 0;
+}

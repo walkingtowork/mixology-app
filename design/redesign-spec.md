@@ -100,13 +100,17 @@ Orders count is a separate `--danger` circle. They no longer share a colour pair
   "+ Add 'x' as a new ingredient". Fully keyboard operable (arrows, Enter, Esc) with
   `role="combobox"`/`listbox`/`option`.
 - **Ingredient line (measure first):** a read-only row shows amount (green, 800), unit
-  (muted), ingredient (700), and an "in bar" or "low" chip, with a drag handle. The line
-  being edited is a text field. Under it, chips show what was read (`¼` `oz`
-  `Chai syrup ↵`), plus the next-best match on ↓.
-- **Glass picker:** a radio group of glass tiles (picture + label). Selected is green with a
-  lip.
+  (muted), ingredient (700), and an "in bar" or "low" chip. (No drag handle yet: the
+  backend doesn't store ingredient order.) The line being edited is a text field. Under it,
+  chips show what was read (`¼` `oz` `Chai syrup ↵`), plus the other matches, chosen with
+  ↑↓ or a click. A name the bar doesn't have becomes a new ingredient, created on save.
+  Built in step 3: `recipes/IngredientLines.tsx`, reading with `recipes/lineReader.ts`.
+- **Glass picker:** a radio group of glass tiles (picture + label), with a "None" tile.
+  Selected is green with a lip. `ui/GlassPicker.tsx`.
 - **Chip:** filter chips (pill, 34px; selected = dark `--text` fill with cream text) and
-  status chips (soft fill + matching dark text, 12px/800).
+  status chips (soft fill + matching dark text, 12px/800). When there are too many choices
+  for chips, one chip opens a list (`Select variant="chip"`): the recipe library's
+  "Ingredient" filter, which replaced a sideways-scrolling chip per category.
 - **Card:** `--surface`, radius 28, 4px lip.
 - **Nav item:** a 46px pill. Active = primary fill. A badge sits at the right.
 - **Bottom tab bar (phone):** the same items as icons with labels, the active one filled.
@@ -141,6 +145,12 @@ Glencairn, Hurricane and tiki mug shapes in `GlassIcon.tsx` are a good starting 
    ingredient*. New ones are created when saving, out of stock, with an optional category.
 4. "Save" or "Edit before saving". Nothing is written until then.
 
+Built in step 4 (`recipes/RecipeImport.tsx`, `recipes/recipeReader.ts`). As built: a close
+match or a changed row offers a dropdown to pick another ingredient (rows already in the bar
+don't, to keep it calm); a line with an amount but no unit is flagged "Check this line" and
+fixed in the editor; new ingredient names take a capital like the rest of the bar. "Paste a
+link" is shown as coming later.
+
 ## Build order (each a PR, tested, as with the earlier work)
 
 1. Theme tokens and fonts, app shell (nav, layout grid, tab bar), and the core components
@@ -150,10 +160,88 @@ Glencairn, Hurricane and tiki mug shapes in `GlassIcon.tsx` are a good starting 
 3. Recipe editor with measure-first ingredient lines and the glass picker (and the shared
    line reader).
 4. Paste to import.
-5. Ingredients and categories.
-6. Menus: planner, decorations picker, and menu themes.
-7. Guest menu with full-background theming, orders, stats, account and login.
-8. The glass set redrawn, then mobile polish.
+5. Ingredients and categories: one page, three views of the same bar sharing search,
+   filters and data, the view in the address. **5a**: List (A–Z, the open ingredient beside
+   it, like recipes) and Table (desktop and tablet: category and stock set in the row, sort
+   by column, tick rows and set category or stock or add to the buy list together; panels
+   open in a drawer over it). Categories fold into the page (`/ingredients/categories`;
+   the old page redirects), and "+ Add ingredient". **5b**: Shelves, ingredients grouped by
+   category, moved with a tick-and-move bar rather than drag; on phones too, which have
+   List and Shelves but no Table. As built: a bottle ticks and its name opens it, every row
+   of bottles gets its own plank instead of "+76 more", and the mockup's "Running low" shelf
+   is the filter chip, so no bottle appears twice. The mockup's "85 aren't in
+   a category" banner became a "No category N" filter chip. **5c**: the recipe library's
+   category chips became one "Ingredient" dropdown, and Home shows the active menu's drinks
+   as cards, each opening its recipe (chosen over a calmer single card with only a link).
+6. Menus. **6a**: the planner (`/menus/:id`): the drinks, with a panel beside them whose tabs
+   are Add (your recipes, those you can make now first), Look and Share (link, QR code). On a
+   phone the drinks are a tab too. Each menu reopens on the tab it was last left on, in that
+   browser; a new one starts on Add. The pencil by the name renames or deletes the menu. A menu
+   that isn't live says so and has "Go live". Recipes are written and edited in a drawer, with
+   the same form as `/recipes/new`. "All menus" is a card per menu in its own colours. **6b**:
+   the Look tab: looks in groups (corner art plus colours, one entry each, built to grow) beside
+   a large live preview of the guest page, and "Mix your own" corners. Colours follow the top
+   art, or the bottom art when the top is empty (`menus/menuPalettes.ts`), so they need no new
+   field. Black art (bats, cat, cobweb) gets the lighter dusk palette, as it vanishes on night.
+   As built: looks are tried out in the preview and kept with "Save look", which asks first when
+   the menu is live; the saved look stays marked meanwhile; a narrow panel (small laptops, tablets,
+   phones) puts the looks in rows above the preview; `/menus/new` asks only for a name. The
+   preview is its own component (`menus/GuestPage.tsx`) for step 7 to put on the real page.
+7. The rest of the pages. **7a**: the guest menu, with full-background theming. As built: the
+   status bar appears with the first order and opens "Your orders" (cancel, change name); it
+   checks for served drinks by itself; "Ordered" turns back into "Order" after 3 seconds, its border draining away to the card's colour meanwhile, as a
+   second of the same drink is allowed; the name sheet sits near the top, clear of the keyboard;
+   a menu that isn't live says "Not taking orders right now"; every ingredient shows, and the
+   description if there is one; on a computer the art goes out to the window's corners. **7b-1**:
+   orders and stats. Orders is the queue (every order, longest wait first) beside the open
+   drink, which lists everyone waiting for it, so a round is made and served together; on a
+   phone the drink opens inside the queue. As built: orders for the open drink have a dashed
+   outline in the queue; "2×" doubles the amounts, and then the button serves the first two; it
+   goes back to single amounts once they are served; the open drink never changes under you while
+   someone waits for it; waits of 10 minutes or more are red; cancelling asks first. The whole app
+   checks for orders every 15 seconds while on screen, so the nav's count is live too. Stats opens
+   with the favorite, then draws a glass per drink ordered, or bars for every drink when
+   one of them has more glasses than fit on one line, on any screen (`menus/stats.ts`).
+   **7b-2**: account as a tidy list whose rows open to change, and the signed-out pages (sign in,
+   invite, forgot and reset password) with a back bar of glasses beside the form (above it, one
+   shelf, on a phone). As built: rows open on their own, so a half-typed one is never lost to
+   another; saving closes the row and says so; the invite page greets with "Welcome to The Bar
+   Cart"; sign in gained a Show button. The old `--color-*` style names are gone.
+8. **Glasses, then mobile polish** (its own PR, below). The glasses, all in `ui/GlassIcon.tsx`:
+   - **Rocks:** one large cube, flat on the bottom of the glass.
+   - **Old Fashioned:** no ice.
+   - **Hurricane:** filled to just below the rim, with a pineapple wedge on it. The glass is drawn
+     a little shorter (rim at y=10 of 40) to make room. The umbrella was the runner-up: liked, but
+     perhaps too busy.
+   - **Hurricane stays amber.** A Blue Hawaii blue was drawn and put off: the app stores no colour
+     per drink, so every Hurricane drink would turn blue. It belongs with the liquid colours
+     ticket in `backlog.md`.
+   - **Collins:** keeps its three small cubes for now.
+
+   Mobile polish, the rules the user set, to hold for new screens too:
+   - **Nothing scrolls sideways.** Filter chips and the Look tab's choices wrap onto more rows.
+     `html` and `body` clip what's too wide, so a page that doesn't scroll sideways may still be
+     cut off: measure the elements, not the page.
+   - **A bar fixed to an edge is solid and reaches that edge**, so what scrolled behind it never
+     shows again on the far side: the bar of ticked actions rests on the tab bar, the guest's order
+     bar stands on a solid strip.
+   - **The phone app is locked to the screen**, and only its middle scrolls, between the bars. When
+     the page itself scrolled, Safari hid its toolbar, which left the tab bar floating above the
+     bottom and stretched the top. The cost: Safari's toolbar stays on screen, and there's no
+     pull-to-refresh. The guest page works the same way.
+     In their place: a "Back to top" arrow in the top bar once you're a screen down, and a
+     refresh button beside the Orders heading.
+   - **Home has no counts**, at any width: the nav goes to the same places. On a phone it fits the
+     screen: at most 8 drinks, and the row of glasses only if there's room.
+   - **The recipe form on a phone** is for jotting down: Name, Ingredients, then Save. Garnish,
+     Method, Glass, Description and Source fold under "More details", which starts open when the
+     recipe already has any of them. Cancel is small, beside the title.
+   - **An order opened by hand on a phone** glides up to sit just under the top bar.
+     Closing it, or serving everyone waiting for it, goes back to the start of the queue.
+   - **A new page starts at its top**; Back, and a list's own "← Recipes" link, return to where
+     you were (`layout/PageScroll.tsx`).
+   - **Text inputs are at least 1rem.** iOS zooms the page in on smaller ones, which then pans
+     sideways.
 
 ---
 

@@ -1,5 +1,6 @@
 import json
 import tempfile
+from datetime import timedelta
 from io import StringIO
 from unittest import mock
 
@@ -10,6 +11,10 @@ from django.test import TestCase, TransactionTestCase, override_settings
 from django.contrib.auth import get_user_model
 from rest_framework.test import APIClient, APITestCase
 from rest_framework import status
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
+from django.utils import timezone
+
 from .models import (
     Ingredient, Recipe, RecipeIngredient, IngredientCategory,
     Menu, MenuItem, Order, BuyListItem,
@@ -57,6 +62,37 @@ class IngredientAPITests(AuthenticatedAPITestCase):
         self.assertEqual(response.data[0]['name'], 'Gin')
         self.assertEqual(response.data[1]['name'], 'Lemon Juice')  # Ordered by name
         self.assertEqual(response.data[2]['name'], 'Vermouth')
+
+    def test_list_counts_the_recipes_each_ingredient_is_in(self):
+        for name in ('Martini', 'Gimlet'):
+            recipe = Recipe.objects.create(owner=self.user, name=name)
+            RecipeIngredient.objects.create(recipe=recipe, ingredient=self.ingredient1, amount=2, unit='oz')
+        response = self.client.get('/api/ingredients/')
+        counts = {row['name']: row['recipe_count'] for row in response.data}
+        self.assertEqual(counts, {'Gin': 2, 'Lemon Juice': 0, 'Vermouth': 0})
+
+    def test_the_list_takes_the_same_queries_however_many_ingredients(self):
+        category = IngredientCategory.objects.create(owner=self.user, name='Spirits')
+        Ingredient.objects.filter(owner=self.user).update(category=category)
+        with self.assertNumQueries(1):  # one query, whatever the number of ingredients
+            self.client.get('/api/ingredients/')
+        for i in range(10):
+            Ingredient.objects.create(owner=self.user, name=f'Extra {i}', category=category)
+        with self.assertNumQueries(1):
+            self.client.get('/api/ingredients/')
+
+    def test_an_update_returns_the_recipe_count(self):
+        recipe = Recipe.objects.create(owner=self.user, name='Martini')
+        RecipeIngredient.objects.create(recipe=recipe, ingredient=self.ingredient1, amount=2, unit='oz')
+        response = self.client.patch(f'/api/ingredients/{self.ingredient1.id}/', {'stock_level': 25}, format='json')
+        self.assertEqual(response.data['recipe_count'], 1)
+
+    def test_ingredients_inside_a_recipe_come_without_a_count(self):
+        recipe = Recipe.objects.create(owner=self.user, name='Martini')
+        RecipeIngredient.objects.create(recipe=recipe, ingredient=self.ingredient1, amount=2, unit='oz')
+        response = self.client.get(f'/api/recipes/{recipe.id}/')
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertNotIn('recipe_count', response.data['ingredients'][0]['ingredient'])
 
     def test_create_ingredient(self):
         """Test POST /api/ingredients/ creates a new ingredient."""
@@ -1043,7 +1079,7 @@ class MenuStatsAPITests(AuthenticatedAPITestCase):
         self.menu = Menu.objects.create(owner=self.user, name='Autumn Equinox')
         self.negroni = Recipe.objects.create(owner=self.user, name='Negroni')
         self.martini = Recipe.objects.create(owner=self.user, name='Espresso Martini')
-        self.highball = Recipe.objects.create(owner=self.user, name='Highball')
+        self.highball = Recipe.objects.create(owner=self.user, name='Highball', glass='collins')
         for order, recipe in enumerate([self.negroni, self.martini, self.highball]):
             MenuItem.objects.create(menu=self.menu, recipe=recipe, order=order)
 
@@ -1078,6 +1114,7 @@ class MenuStatsAPITests(AuthenticatedAPITestCase):
         zero = next(d for d in data['drinks'] if d['name'] == 'Highball')
         self.assertEqual(zero['count'], 0)
         self.assertTrue(zero['on_menu'])
+        self.assertEqual(zero['glass'], 'collins')
 
     def test_orders_survive_removal_from_menu(self):
         """Orders outlive menu membership and must still reconcile with the total."""
@@ -1211,12 +1248,75 @@ class TwoUserAPITestCase(AuthenticatedAPITestCase):
         }
 
 
+class RecipeMenusTests(TwoUserAPITestCase):
+    """A recipe in your library says which of your menus it is on, and nobody else sees that."""
+
+    def test_a_recipe_lists_the_menus_it_is_on_by_name(self):
+        second = Menu.objects.create(owner=self.user, name='Autumn')
+        MenuItem.objects.create(menu=second, recipe=self.mine['recipe'], order=1)
+        expected = [
+            {'id': second.id, 'name': 'Autumn'},
+            {'id': self.mine['menu'].id, 'name': 'Friday Night'},
+        ]
+        detail = self.client.get(f"/api/recipes/{self.mine['recipe'].id}/")
+        self.assertEqual(detail.data['menus'], expected)
+        listed = self.client.get('/api/recipes/')
+        row = next(r for r in listed.data if r['id'] == self.mine['recipe'].id)
+        self.assertEqual(row['menus'], expected)
+
+    def test_a_recipe_on_no_menu_lists_none(self):
+        MenuItem.objects.filter(recipe=self.mine['recipe']).delete()
+        response = self.client.get(f"/api/recipes/{self.mine['recipe'].id}/")
+        self.assertEqual(response.data['menus'], [])
+
+    def test_listing_recipes_does_not_query_once_per_recipe(self):
+        def add_recipes(start):
+            for n in range(start, start + 5):
+                category = IngredientCategory.objects.create(owner=self.user, name=f'Cat {n}')
+                ingredient = Ingredient.objects.create(owner=self.user, name=f'Ing {n}', category=category)
+                recipe = Recipe.objects.create(owner=self.user, name=f'Extra {n}')
+                RecipeIngredient.objects.create(recipe=recipe, ingredient=ingredient, amount=1, unit='oz')
+                MenuItem.objects.create(menu=self.mine['menu'], recipe=recipe, order=n + 2)
+
+        def count_queries():
+            with CaptureQueriesContext(connection) as queries:
+                self.client.get('/api/recipes/')
+            return len(queries)
+
+        add_recipes(0)
+        few = count_queries()
+        add_recipes(5)
+        self.assertEqual(count_queries(), few)
+
+    def test_guests_never_see_which_other_menus_a_drink_is_on(self):
+        self.client.logout()
+        response = self.client.get(f"/api/public/menu/{self.mine['menu'].share_token}/")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        for item in response.data['items']:
+            self.assertNotIn('menus', item['recipe'])
+
+    def test_the_host_order_list_does_not_carry_menus_either(self):
+        Order.objects.create(menu=self.mine['menu'], recipe=self.mine['recipe'], guest_name='Sam')
+        response = self.client.get('/api/orders/')
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertNotIn('menus', response.data[0]['recipe'])
+
+
 class CrossUserIsolationTests(TwoUserAPITestCase):
     """One user can never see or touch another user's rows.
 
     Another user's object is a 404, not a 403: the response must not confirm that the id
     exists at all.
     """
+
+    def test_recipe_counts_ignore_another_users_recipes(self):
+        # The API never lets this happen; forced here to prove the count doesn't rely on that.
+        RecipeIngredient.objects.create(
+            recipe=self.theirs['recipe'], ingredient=self.mine['ingredient'], amount=1, unit='oz',
+        )
+        response = self.client.get('/api/ingredients/')
+        counts = {row['name']: row['recipe_count'] for row in response.data}
+        self.assertEqual(counts['Plymouth Gin'], 1)
 
     def test_lists_contain_only_my_rows(self):
         for name, url in [
@@ -1654,6 +1754,36 @@ class OrderAPITests(AuthenticatedAPITestCase):
         self.assertEqual([order['id'] for order in response.data], [waiting.id])
         response = self.client.get('/api/orders/?today=true&fulfilled=true')
         self.assertEqual([order['id'] for order in response.data], [done.id])
+
+    def test_listing_takes_the_same_queries_however_many_drinks_wait(self):
+        """The app asks for this list every few seconds, so it must not query per ingredient."""
+        def count():
+            with CaptureQueriesContext(connection) as queries:
+                self.client.get('/api/orders/')
+            return len(queries)
+
+        def order_a_drink(name):
+            category = IngredientCategory.objects.create(owner=self.user, name=name)
+            ingredient = Ingredient.objects.create(owner=self.user, name=f'{name} bottle', category=category)
+            recipe = Recipe.objects.create(owner=self.user, name=f'{name} drink')
+            RecipeIngredient.objects.create(recipe=recipe, ingredient=ingredient, amount=1, unit='oz')
+            Order.objects.create(menu=self.menu, recipe=recipe, guest_name='Sam')
+
+        order_a_drink('Rum')
+        before = count()
+        order_a_drink('Gin')
+        order_a_drink('Rye')
+        self.assertEqual(count(), before)
+
+    def test_today_is_the_last_twelve_hours_whatever_the_date(self):
+        """The UTC date turns over mid-evening in the US; waiting orders must survive it."""
+        waiting, old = self.place('Sam'), self.place('Alex')
+        midnight = timezone.now().replace(hour=0, minute=5, second=0, microsecond=0)
+        Order.objects.filter(pk=waiting.pk).update(created_at=midnight - timedelta(minutes=15))
+        Order.objects.filter(pk=old.pk).update(created_at=midnight - timedelta(hours=13))
+        with mock.patch('cocktails.views.timezone.now', return_value=midnight):
+            response = self.client.get('/api/orders/?today=true&fulfilled=false')
+        self.assertEqual([order['id'] for order in response.data], [waiting.id])
 
     def test_fulfil_an_order(self):
         order = self.place()

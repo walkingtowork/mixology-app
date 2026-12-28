@@ -4,9 +4,8 @@ import { useAuth } from '../../auth/AuthContext';
 import { checkPasswordReset } from '../../services/cocktailsApi';
 import Button from '../ui/Button';
 import LoadingSpinner from '../ui/LoadingSpinner';
-import AuthHeader from './AuthHeader';
+import AuthPage from './AuthPage';
 import NewPasswordFields from './NewPasswordFields';
-import './LoginPage.css';
 
 /** Where a reset link lands: check the link, then set a new password and sign in. */
 export default function ResetPasswordPage() {
@@ -26,17 +25,14 @@ export default function ResetPasswordPage() {
   }, [uid, token]);
 
   if (done) return <Navigate to="/" replace />;
-  if (link === 'checking') return <LoadingSpinner />;
+  if (link === 'checking') return <AuthPage title="Reset your password"><LoadingSpinner label="Checking your link…" /></AuthPage>;
 
   if (link !== 'ok') {
     return (
-      <div className="login-page">
-        <div className="login-form">
-          <AuthHeader title="Reset your password" />
-          <p className="login-error login-error-centered" role="alert">{link}</p>
-          <Link className="login-link" to="/forgot-password">Get a new link</Link>
-        </div>
-      </div>
+      <AuthPage title="Reset your password">
+        <p className="form-error" role="alert">{link}</p>
+        <Link className="auth-link" to="/forgot-password">Get a new link</Link>
+      </AuthPage>
     );
   }
 
@@ -57,23 +53,20 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <div className="login-page">
-      <form className="login-form" onSubmit={handleSubmit}>
-        <AuthHeader title="Reset your password" />
-        <p className="login-subtitle">Choose a new password. You'll be signed in with it.</p>
-        <NewPasswordFields
-          idPrefix="reset"
-          label="New password"
-          password={password}
-          confirm={confirm}
-          onPasswordChange={setPassword}
-          onConfirmChange={setConfirm}
-        />
-        {error && <p className="login-error" role="alert">{error}</p>}
-        <Button type="submit" variant="primary" disabled={submitting || !ready}>
-          {submitting ? 'Saving…' : 'Set new password'}
-        </Button>
-      </form>
-    </div>
+    <AuthPage title="Reset your password" onSubmit={handleSubmit}>
+      <p className="muted">Choose a new password. You'll be signed in with it.</p>
+      <NewPasswordFields
+        idPrefix="reset"
+        label="New password"
+        password={password}
+        confirm={confirm}
+        onPasswordChange={setPassword}
+        onConfirmChange={setConfirm}
+      />
+      {error && <p className="form-error" role="alert">{error}</p>}
+      <Button type="submit" variant="primary" disabled={submitting || !ready}>
+        {submitting ? 'Saving…' : 'Set new password'}
+      </Button>
+    </AuthPage>
   );
 }
