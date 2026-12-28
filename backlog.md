@@ -93,7 +93,8 @@ like it has two selected items). Both are fixed by step 1: semantic tokens in
       shared line reader in `recipes/lineReader.ts`). No drag-to-reorder: the backend
       doesn't store ingredient order. Ingredients and categories: step 5a (List and Table
       views, the tick-and-set bar, categories folded into the page) and step 5b (the
-      Shelves view, on phones too) done
+      Shelves view, on phones too) done. Step 5c: one ingredient dropdown on Recipes, and the
+      active menu's drinks on Home
 - [ ] **Merge duplicate ingredients from the app** (3) — a "Merge into…" action on an
       ingredient, moving its recipe lines and buy-list entry to another, as the one-off
       `tidy_ingredients` command does (stops if a recipe uses both). Paused 2026-12-27: the

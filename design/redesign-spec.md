@@ -170,7 +170,9 @@ link" is shown as coming later.
    List and Shelves but no Table. As built: a bottle ticks and its name opens it, every row
    of bottles gets its own plank instead of "+76 more", and the mockup's "Running low" shelf
    is the filter chip, so no bottle appears twice. The mockup's "85 aren't in
-   a category" banner became a "No category N" filter chip.
+   a category" banner became a "No category N" filter chip. **5c**: the recipe library's
+   category chips became one "Ingredient" dropdown, and Home shows the active menu's drinks
+   as cards, each opening its recipe (chosen over a calmer single card with only a link).
 6. Menus: planner, decorations picker, and menu themes.
 7. Guest menu with full-background theming, orders, stats, account and login.
 8. The glass set redrawn, then mobile polish.
