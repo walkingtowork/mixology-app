@@ -1,30 +1,13 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import type { Ingredient, StockLevel } from '../../types/cocktails';
 import { useRememberedScroll } from '../../hooks/useRememberedScroll';
 import Button from '../ui/Button';
 import LoadingSpinner from '../ui/LoadingSpinner';
 import Select from '../ui/Select';
 import LoadFailed from './LoadFailed';
 import StockPicker from './StockPicker';
-import {
-  applyFilters, categoryValue, NO_FILTERS, SCROLL_KEYS, sortedCategories, STOCK_LEVELS,
-  type IngredientFilters, type SortKey,
-} from './ingredients';
-import type { IngredientChange } from './ingredientsContext';
-import type { IngredientsData } from './useIngredientsData';
-
-interface Props {
-  data: IngredientsData | null;
-  error: string | null;
-  retry: () => void;
-  filters: IngredientFilters;
-  update: (patch: Partial<IngredientFilters>) => void;
-  selectedId: number | null;
-  search: string;
-  save: (id: number, change: IngredientChange) => Promise<string | null>;
-  setOnBuyList: (id: number, on: boolean) => Promise<string | null>;
-}
+import TickedBar from './TickedBar';
+import { categoryValue, NO_FILTERS, SCROLL_KEYS, sortedCategories, type SortKey } from './ingredients';
+import type { WideViewProps } from './ingredientsContext';
 
 const COLUMNS: { key: SortKey; label: string }[] = [
   { key: 'name', label: 'Name' },
@@ -33,90 +16,23 @@ const COLUMNS: { key: SortKey; label: string }[] = [
   { key: 'used', label: 'Used in' },
 ];
 
-const count = (n: number) => `${n} ${n === 1 ? 'ingredient' : 'ingredients'}`;
-
 /**
  * The Table view, for sorting a bar out quickly: change a category or stock level right in
  * the row, or tick several and change them together. Desktop and tablet only. Ticks apply
  * to what's shown: a filter that hides a ticked row unticks it.
  */
-export default function IngredientTable({ data, error, retry, filters, update, selectedId, search, save, setOnBuyList }: Props) {
+export default function IngredientTable({ data, error, retry, filters, update, shown, ticks, selectedId, search }: WideViewProps) {
   useRememberedScroll(SCROLL_KEYS.table, data !== null, true);
-  const [ticked, setTicked] = useState<Set<number>>(() => new Set());
-  const [busy, setBusy] = useState(false);
-  const [status, setStatus] = useState<string | null>(null);
-  const [problem, setProblem] = useState<string | null>(null);
-
-  const shown = data
-    ? applyFilters(data.ingredients, filters, id => data.buyList.has(id), { key: filters.sort, desc: filters.desc })
-    : [];
-  const visible = new Set(shown.map(i => i.id));
-  if ([...ticked].some(id => !visible.has(id))) setTicked(new Set([...ticked].filter(id => visible.has(id))));
-  const selected = shown.filter(i => ticked.has(i.id));
+  const { ticked, selected, tick, tickOnly, change, toggleBuy } = ticks;
   const allTicked = shown.length > 0 && selected.length === shown.length;
 
-  const categories = data ? sortedCategories(data.categories) : [];
   const rowCategoryOptions = [
     { value: '', label: 'No category' },
-    ...categories.map(c => ({ value: String(c.id), label: c.name })),
+    ...sortedCategories(data?.categories ?? []).map(c => ({ value: String(c.id), label: c.name })),
   ];
-
-  const tick = (id: number, on: boolean) => {
-    const next = new Set(ticked);
-    if (on) next.add(id); else next.delete(id);
-    setTicked(next);
-  };
 
   const sortBy = (key: SortKey) =>
     update(filters.sort === key ? { desc: !filters.desc } : { sort: key, desc: false });
-
-  const changeRow = async (i: Ingredient, change: IngredientChange) => {
-    setStatus(null);
-    setProblem(await save(i.id, change));
-  };
-
-  const toggleBuy = async (i: Ingredient) => {
-    setStatus(null);
-    setProblem(await setOnBuyList(i.id, !data?.buyList.has(i.id)));
-  };
-
-  /** Run one change over every ticked row, then say how it went. Rows that failed stay ticked. */
-  const changeTicked = async (run: (i: Ingredient) => Promise<string | null>, done: (n: number) => string) => {
-    if (busy) return;
-    const targets = selected;
-    setBusy(true);
-    setStatus(null);
-    setProblem(null);
-    const results = await Promise.all(targets.map(run));
-    setBusy(false);
-    const failed = targets.filter((_, k) => results[k]);
-    if (failed.length === 0) {
-      setStatus(done(targets.length));
-      setTicked(new Set());
-    } else {
-      setProblem(`Couldn't change ${failed.map(i => i.name).join(', ')}: ${results.find(Boolean)}`);
-      setTicked(new Set(failed.map(i => i.id)));
-    }
-  };
-
-  const setCategory = (value: string) => {
-    const id = value === 'none' ? null : Number(value);
-    const name = categories.find(c => c.id === id)?.name;
-    changeTicked(i => save(i.id, { category_id: id }), n => (name ? `Moved ${count(n)} to ${name}.` : `Took ${count(n)} out of their categories.`));
-  };
-
-  const setStock = (value: string) => {
-    const level = Number(value) as StockLevel;
-    const label = STOCK_LEVELS.find(s => s.value === level)?.label ?? '';
-    changeTicked(i => save(i.id, { stock_level: level }), n => `Set ${count(n)} to ${label}.`);
-  };
-
-  const addTickedToBuyList = () => {
-    changeTicked(
-      async i => (data?.buyList.has(i.id) ? null : setOnBuyList(i.id, true)),
-      n => `Added ${count(n)} to the buy list.`,
-    );
-  };
 
   if (error) return <LoadFailed error={error} retry={retry} />;
   if (!data) return <LoadingSpinner label="Loading ingredients…" />;
@@ -131,9 +47,6 @@ export default function IngredientTable({ data, error, retry, filters, update, s
 
   return (
     <div className="ingredients-table-wrap">
-      <p role="status" className="ingredients-table-status">{status}</p>
-      {problem && <p role="alert" className="form-error">{problem}</p>}
-
       {shown.length === 0 ? (
         <div className="library-message">
           <p>Nothing matches.</p>
@@ -149,7 +62,7 @@ export default function IngredientTable({ data, error, retry, filters, update, s
                   aria-label={allTicked ? 'Untick all' : 'Tick all shown'}
                   checked={allTicked}
                   ref={el => { if (el) el.indeterminate = selected.length > 0 && !allTicked; }}
-                  onChange={() => setTicked(allTicked ? new Set() : new Set(shown.map(i => i.id)))}
+                  onChange={() => tickOnly(allTicked ? [] : shown)}
                 />
               </th>
               {COLUMNS.map(col => (
@@ -187,7 +100,7 @@ export default function IngredientTable({ data, error, retry, filters, update, s
                       label={`Category for ${i.name}`}
                       value={categoryValue(i.category?.id)}
                       options={rowCategoryOptions}
-                      onChange={v => changeRow(i, { category_id: v ? Number(v) : null })}
+                      onChange={v => change(i, { category_id: v ? Number(v) : null })}
                     />
                   </td>
                   <td className="ingredients-table-stock">
@@ -195,7 +108,7 @@ export default function IngredientTable({ data, error, retry, filters, update, s
                       size="sm"
                       label={`How much ${i.name} is left`}
                       value={i.stock_level}
-                      onChange={level => changeRow(i, { stock_level: level })}
+                      onChange={level => change(i, { stock_level: level })}
                     />
                   </td>
                   <td className="ingredients-table-used">{i.recipe_count ?? 0}</td>
@@ -217,31 +130,7 @@ export default function IngredientTable({ data, error, retry, filters, update, s
         </table>
       )}
 
-      {selected.length > 0 && (
-        <div className="ingredients-bulk" role="group" aria-label="Change the ticked ingredients">
-          <span className="ingredients-bulk-count">{selected.length} ticked</span>
-          <Select
-            size="sm"
-            label="Set category"
-            className="ingredients-bulk-select"
-            placeholder="Set category"
-            value=""
-            options={[{ value: 'none', label: 'No category' }, ...categories.map(c => ({ value: String(c.id), label: c.name }))]}
-            onChange={setCategory}
-          />
-          <Select
-            size="sm"
-            label="Set stock"
-            className="ingredients-bulk-select"
-            placeholder="Set stock"
-            value=""
-            options={STOCK_LEVELS.map(s => ({ value: String(s.value), label: s.label }))}
-            onChange={setStock}
-          />
-          <Button size="sm" variant="secondary" disabled={busy} onClick={addTickedToBuyList}>Add to buy list</Button>
-          <Button size="sm" variant="ghost" disabled={busy} onClick={() => setTicked(new Set())}>Untick all</Button>
-        </div>
-      )}
+      <TickedBar ticks={ticks} categories={data.categories} moveLabel="Set category" />
     </div>
   );
 }

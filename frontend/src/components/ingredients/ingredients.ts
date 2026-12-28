@@ -10,18 +10,23 @@ import { byName, matchesWords } from '../../utils/letters';
  * ingredient opened from it carries the query to come back with.
  */
 
-/** The same ingredients shown three ways (Shelves comes in step 5b). */
-export type IngredientView = 'list' | 'table';
+/** The same ingredients shown three ways. */
+export type IngredientView = 'list' | 'table' | 'shelves';
 
 export const VIEWS: { value: IngredientView; label: string }[] = [
   { value: 'list', label: 'List' },
   { value: 'table', label: 'Table' },
+  { value: 'shelves', label: 'Shelves' },
 ];
+
+/** A phone has no room for the table. */
+export const PHONE_VIEWS = VIEWS.filter(v => v.value !== 'table');
 
 /** Where each view remembers its scroll position for the visit. */
 export const SCROLL_KEYS: Record<IngredientView, string> = {
   list: 'ingredients:list-scroll',
   table: 'ingredients:table-scroll',
+  shelves: 'ingredients:shelves-scroll',
 };
 
 export const STOCK_LEVELS: { value: StockLevel; label: string }[] = [
@@ -50,7 +55,7 @@ export interface IngredientFilters {
   low: boolean;
   /** Only ingredients on the buy list. */
   buy: boolean;
-  /** The table's sort. The list is always A–Z, under letters. */
+  /** The table's sort. The list and each shelf are always A–Z. */
   sort: SortKey;
   desc: boolean;
 }
@@ -65,7 +70,7 @@ export function readFilters(params: URLSearchParams): IngredientFilters {
   const key = (desc ? sort.slice(1) : sort) as SortKey;
   return {
     q: params.get('q') ?? '',
-    view: params.get('view') === 'table' ? 'table' : 'list',
+    view: VIEWS.find(v => v.value === params.get('view'))?.value ?? 'list',
     category: cat === 'none' ? 'none' : Number.isInteger(id) && id > 0 ? id : null,
     low: params.get('low') === '1',
     buy: params.get('buy') === '1',
@@ -148,6 +153,28 @@ export function countByCategory(ingredients: Ingredient[]): Map<number, number> 
 
 /** Categories by name, as a picker lists them. */
 export const sortedCategories = (categories: IngredientCategory[]) => [...categories].sort(byName);
+
+/** One category's ingredients. A null category is the ones that have none. */
+export interface Shelf {
+  category: IngredientCategory | null;
+  items: Ingredient[];
+}
+
+/**
+ * Ingredients on their categories' shelves, keeping the order they're given in. Those without
+ * a category come first, where they're waiting to be put away, then the shelves by name.
+ * `withEmpty` keeps the shelves that have nothing on them.
+ */
+export function groupByShelf(ingredients: Ingredient[], categories: IngredientCategory[], withEmpty: boolean): Shelf[] {
+  const loose = ingredients.filter(i => !i.category);
+  const shelves = sortedCategories(categories)
+    .map(category => ({ category, items: ingredients.filter(i => i.category?.id === category.id) }))
+    .filter(shelf => withEmpty || shelf.items.length > 0);
+  return loose.length > 0 ? [{ category: null, items: loose }, ...shelves] : shelves;
+}
+
+/** "1 ingredient", "3 ingredients". */
+export const ingredientsLabel = (n: number) => `${n} ${n === 1 ? 'ingredient' : 'ingredients'}`;
 
 /** "1 recipe", "3 recipes". */
 export const recipesLabel = (n: number) => `${n} ${n === 1 ? 'recipe' : 'recipes'}`;

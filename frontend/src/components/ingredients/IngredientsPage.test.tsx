@@ -340,17 +340,107 @@ describe('the table', () => {
   });
 });
 
+describe('the shelves', () => {
+  const shelf = (name: string) => screen.getByRole('group', { name });
+  const onShelf = (name: string) => within(shelf(name)).queryAllByRole('link').map(a => a.textContent);
+
+  it('puts each ingredient on its category\'s shelf, the loose ones first', async () => {
+    const amari = { id: 3, name: 'Amari', notes: null };
+    vi.mocked(api.fetchCategories).mockResolvedValue([liqueurs, bitters, amari]);
+    const { user } = renderAt('/ingredients', page);
+    await user.click(await screen.findByRole('button', { name: 'Shelves' }));
+    expect(address()).toBe('/ingredients?view=shelves');
+    expect(screen.getAllByRole('heading', { level: 2 }).map(h => h.textContent))
+      .toEqual(['Not on a shelf yet 1', 'Amari 0', 'Bitters 1', 'Fruit Liqueurs 1']);
+    expect(onShelf('Not on a shelf yet 1')).toEqual(['Absinthe']);
+    expect(shelf('Not on a shelf yet 1')).toHaveTextContent('Out');
+    expect(shelf('Not on a shelf yet 1')).toHaveTextContent('To buy');
+    expect(shelf('Bitters 1')).toHaveTextContent('Most');
+    expect(shelf('Amari 0')).toHaveTextContent('Nothing here yet');
+  });
+
+  it('leaves empty shelves out of a search, and says when nothing matches', async () => {
+    const { user } = renderAt('/ingredients?view=shelves&q=coin', page);
+    expect((await screen.findAllByRole('heading', { level: 2 })).map(h => h.textContent)).toEqual(['Fruit Liqueurs 1']);
+    await user.type(screen.getByRole('searchbox', { name: 'Search ingredients' }), 'zzz');
+    expect(screen.getByText('Nothing matches.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Clear filters' }));
+    expect(screen.getAllByRole('checkbox')).toHaveLength(3);
+  });
+
+  it('moves the ticked bottles to another shelf', async () => {
+    const { user } = renderAt('/ingredients?view=shelves', page);
+    await user.click(await screen.findByRole('checkbox', { name: 'Tick Absinthe' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Tick Cointreau' }));
+    await pick(user, screen.getByRole('combobox', { name: 'Move to shelf' }), 'Bitters');
+    expect(api.updateIngredient).toHaveBeenCalledWith(3, { category_id: 1 });
+    expect(api.updateIngredient).toHaveBeenCalledWith(2, { category_id: 1 });
+    expect(await screen.findByText('Moved 2 ingredients to Bitters.')).toBeInTheDocument();
+    expect(onShelf('Bitters 3')).toEqual(['Absinthe', 'Angostura Bitters', 'Cointreau']);
+    expect(screen.queryByRole('group', { name: 'Change the ticked ingredients' })).not.toBeInTheDocument();
+  });
+
+  it('puts a bottle back, still ticked, when its move fails, until the reason is dismissed', async () => {
+    vi.mocked(api.updateIngredient).mockRejectedValue(new Error('offline'));
+    const { user } = renderAt('/ingredients?view=shelves', page);
+    await user.click(await screen.findByRole('checkbox', { name: 'Tick Cointreau' }));
+    await pick(user, screen.getByRole('combobox', { name: 'Move to shelf' }), 'Bitters');
+    expect(await screen.findByRole('alert')).toHaveTextContent("Couldn't change Cointreau: offline");
+    expect(onShelf('Fruit Liqueurs 1')).toEqual(['Cointreau']);
+    expect(screen.getByRole('checkbox', { name: 'Tick Cointreau' })).toBeChecked();
+    await user.click(screen.getByRole('button', { name: 'Dismiss' }));
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('opens a bottle in a drawer, keeping the ticks, which the table shares', async () => {
+    const { user } = renderAt('/ingredients?view=shelves', page);
+    await user.click(await screen.findByRole('checkbox', { name: 'Tick Absinthe' }));
+    await user.click(screen.getByRole('link', { name: 'Cointreau' }));
+    expect(within(drawer()).getByRole('heading', { name: 'Cointreau' })).toBeInTheDocument();
+    expect(address()).toBe('/ingredients/2?view=shelves');
+    await user.keyboard('{Escape}');
+    expect(address()).toBe('/ingredients?view=shelves');
+    expect(screen.getByRole('checkbox', { name: 'Tick Absinthe' })).toBeChecked();
+    await user.click(screen.getByRole('button', { name: 'Table' }));
+    expect(screen.getByRole('checkbox', { name: 'Tick Absinthe' })).toBeChecked();
+  });
+});
+
 describe('on a phone', () => {
-  it('has the list only, and an open ingredient has its own way back', async () => {
+  it('has no table, and an open ingredient has its own way back', async () => {
     asPhone();
     const { user } = renderAt('/ingredients?view=table&q=co', page);
     expect(await screen.findByText('Showing 1 of 3')).toBeInTheDocument();
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
-    expect(screen.queryByRole('group', { name: 'View' })).not.toBeInTheDocument();
+    const views = within(screen.getByRole('group', { name: 'View' })).getAllByRole('button');
+    expect(views.map(b => b.textContent)).toEqual(['List', 'Shelves']);
     await user.click(within(list()).getByRole('link', { name: /Cointreau/ }));
     expect(screen.queryByRole('region', { name: 'Ingredient list' })).not.toBeInTheDocument();
     await user.click(screen.getByRole('link', { name: '‹ Ingredients' }));
     expect(address()).toBe('/ingredients?view=table&q=co');
+  });
+
+  it('has the shelves, and keeps the ticks while an ingredient is open', async () => {
+    asPhone();
+    const { user } = renderAt('/ingredients?view=shelves', page);
+    await user.click(await screen.findByRole('checkbox', { name: 'Tick Absinthe' }));
+    await user.click(screen.getByRole('link', { name: 'Cointreau' }));
+    expect(within(panel()).getByRole('heading', { name: 'Cointreau' })).toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: 'Bitters 1' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('link', { name: '‹ Ingredients' }));
+    expect(address()).toBe('/ingredients?view=shelves');
+    expect(screen.getByRole('checkbox', { name: 'Tick Absinthe' })).toBeChecked();
+  });
+
+  it('remembers where the shelves were scrolled before any of the page is taken away', async () => {
+    asPhone();
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    // As in a browser: once the head is gone, everything below it has moved up.
+    const scrollY = vi.spyOn(window, 'scrollY', 'get').mockImplementation(() => (screen.queryByRole('searchbox') ? 640 : 362));
+    const { user } = renderAt('/ingredients?view=shelves', page);
+    await user.click(await screen.findByRole('link', { name: 'Cointreau' }));
+    expect(sessionStorage.getItem(SCROLL_KEYS.shelves)).toBe('640');
+    scrollY.mockRestore();
   });
 
   it('comes back to where the list was scrolled', async () => {

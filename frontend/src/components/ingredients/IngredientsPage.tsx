@@ -5,28 +5,34 @@ import { useListParams } from '../../hooks/useListParams';
 import Bottle from './Bottle';
 import IngredientListView from './IngredientListView';
 import IngredientsDrawer from './IngredientsDrawer';
+import IngredientShelves from './IngredientShelves';
 import IngredientsHead from './IngredientsHead';
 import IngredientTable from './IngredientTable';
-import { readFilters, writeFilters } from './ingredients';
+import { applyFilters, readFilters, writeFilters } from './ingredients';
 import type { IngredientsContext } from './ingredientsContext';
 import { useIngredientsData } from './useIngredientsData';
+import { useTickedIngredients } from './useTickedIngredients';
 import './IngredientsPage.css';
 
 /**
- * /ingredients: one page, two views of the same bar (List, Table; Shelves comes in 5b),
- * sharing search, filters and data. The view is in the address (?view=table).
+ * /ingredients: one page, three views of the same bar (List, Table, Shelves), sharing
+ * search, filters, data and ticks. The view is in the address (?view=table).
  *
  * An ingredient, "New ingredient" and the categories open as child routes: beside the list,
- * like the recipe library, or as a drawer over the table. Either way the page stays mounted,
- * so its scroll position, filters and ticked rows survive. A phone has the list only, and
- * shows it or the open panel.
+ * like the recipe library, or as a drawer over the table or shelves. Either way the page
+ * stays mounted, so its scroll position, filters and ticks survive. A phone has the list and
+ * the shelves, and shows one of them or the open panel.
  */
 export default function IngredientsPage() {
   const phone = useMediaQuery(PHONE_QUERY);
   const navigate = useNavigate();
   const { filters, update, search } = useListParams(readFilters, writeFilters);
-  const view = phone ? 'list' : filters.view;
+  const view = phone && filters.view === 'table' ? 'list' : filters.view;
   const { data, error, reload, retry, save, setOnBuyList, onCreated, removeIngredient } = useIngredientsData();
+  const shown = data
+    ? applyFilters(data.ingredients, filters, id => data.buyList.has(id), view === 'table' ? { key: filters.sort, desc: filters.desc } : undefined)
+    : [];
+  const ticks = useTickedIngredients({ data, shown, save, setOnBuyList });
   const closeTo = useMemo(() => ({ pathname: '/ingredients', search }), [search]);
 
   const onDeleted = useCallback((deleted: number) => {
@@ -74,20 +80,23 @@ export default function IngredientsPage() {
     />
   );
 
-  if (view === 'table') {
+  // The two layouts are keyed so that one leaves the page whole. Otherwise React reuses the
+  // <div> and takes the head out first, and the scroll position is saved from a shorter page.
+  if (view !== 'list' && !(phone && panel)) {
+    const View = view === 'table' ? IngredientTable : IngredientShelves;
     return (
-      <div className="ingredients-table-page">
+      <div key="wide" className="ingredients-wide">
         {head}
-        <IngredientTable
+        <View
           data={data}
           error={error}
           retry={retry}
           filters={filters}
           update={update}
+          shown={shown}
+          ticks={ticks}
           selectedId={selectedId}
           search={search}
-          save={save}
-          setOnBuyList={setOnBuyList}
         />
         {panel && openId && (
           <IngredientsDrawer label={panelLabel} openId={openId} closeTo={closeTo}>{panel}</IngredientsDrawer>
@@ -99,7 +108,7 @@ export default function IngredientsPage() {
   const showList = !phone || !panel;
   const showPanel = !phone || Boolean(panel);
   return (
-    <div className="library">
+    <div key="library" className="library">
       {showList && (
         <section className="library-list" aria-label="Ingredient list">
           {head}

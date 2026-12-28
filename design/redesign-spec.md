@@ -164,7 +164,10 @@ link" is shown as coming later.
    by column, tick rows and set category or stock or add to the buy list together; panels
    open in a drawer over it). Categories fold into the page (`/ingredients/categories`;
    the old page redirects), and "+ Add ingredient". **5b**: Shelves, ingredients grouped by
-   category, moved with a tick-and-move bar rather than drag. The mockup's "85 aren't in
+   category, moved with a tick-and-move bar rather than drag; on phones too, which have
+   List and Shelves but no Table. As built: a bottle ticks and its name opens it, every row
+   of bottles gets its own plank instead of "+76 more", and the mockup's "Running low" shelf
+   is the filter chip, so no bottle appears twice. The mockup's "85 aren't in
    a category" banner became a "No category N" filter chip.
 6. Menus: planner, decorations picker, and menu themes.
 7. Guest menu with full-background theming, orders, stats, account and login.

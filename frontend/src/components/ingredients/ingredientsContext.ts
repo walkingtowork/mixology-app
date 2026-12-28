@@ -1,6 +1,9 @@
 import { useOutletContext } from 'react-router-dom';
 import type { To } from 'react-router-dom';
 import type { BuyListItem, Ingredient, IngredientCategory, StockLevel } from '../../types/cocktails';
+import type { IngredientFilters } from './ingredients';
+import type { IngredientsData } from './useIngredientsData';
+import type { TickedIngredients } from './useTickedIngredients';
 
 /** The fields of an ingredient the page can change in place. */
 export interface IngredientChange {
@@ -39,6 +42,20 @@ export interface IngredientsContext {
   onDeleted: (id: number) => void;
   /** Fetch everything again, quietly: after categories change, which touches many rows. */
   reload: () => Promise<void>;
+}
+
+/** What the page gives a full-width view: the table or the shelves. */
+export interface WideViewProps {
+  data: IngredientsData | null;
+  error: string | null;
+  retry: () => void;
+  filters: IngredientFilters;
+  update: (patch: Partial<IngredientFilters>) => void;
+  /** The ingredients the filters let through, in the view's order. */
+  shown: Ingredient[];
+  ticks: TickedIngredients;
+  selectedId: number | null;
+  search: string;
 }
 
 export const useIngredientsPage = () => useOutletContext<IngredientsContext>();

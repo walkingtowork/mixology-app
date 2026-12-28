@@ -1,7 +1,7 @@
 /*
  * The Ingredients page (design/redesign-spec.md, step 5). The List view uses the library
- * layout (styles/library.css); the Table view is a full-width page that scrolls as a whole,
- * with panels in a drawer over it.
+ * layout (styles/library.css); the Table and Shelves views are a full-width page that scrolls
+ * as a whole, with panels in a drawer over it.
  */
 
 /* ── The head, in every view ── */
@@ -19,6 +19,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap; /* the view switch drops below the title in a narrow list column */
   gap: 12px;
 }
 
@@ -64,8 +65,8 @@
   flex-shrink: 0;
 }
 
-/* Table view: the title row carries the actions, and search sits beside the filters. */
-.ingredients-head--table {
+/* Table and Shelves: the title row carries the actions, and search sits beside the filters. */
+.ingredients-head--wide {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
@@ -73,23 +74,23 @@
   padding: 28px 32px 8px;
 }
 
-.ingredients-head--table .ingredients-title-row {
+.ingredients-head--wide .ingredients-title-row {
   justify-content: flex-start;
   gap: 20px;
 }
 
-.ingredients-head--table .library-chips {
+.ingredients-head--wide .library-chips {
   margin: 0;
   padding: 2px 0 4px;
 }
 
-.ingredients-head--table .library-search {
+.ingredients-head--wide .library-search {
   grid-column: 1;
   max-width: 420px;
 }
 
-.ingredients-head--table .library-chips,
-.ingredients-head--table .library-status {
+.ingredients-head--wide .library-chips,
+.ingredients-head--wide .library-status {
   grid-column: 1 / -1;
 }
 
@@ -349,22 +350,15 @@
   width: 100%;
 }
 
-/* ── Table view ── */
-.ingredients-table-page {
+/* ── Table and Shelves ── */
+.ingredients-wide {
   min-height: 100vh;
-  padding-bottom: 96px; /* room for the bar of ticked-row actions */
+  padding-bottom: 96px; /* room for the bar of ticked actions */
 }
 
 .ingredients-table-wrap {
   padding: 0 32px;
   container: ingredients-table / inline-size;
-}
-
-.ingredients-table-status {
-  min-height: 1.4em;
-  margin: 0 0 6px;
-  color: var(--on-primary-soft);
-  font-weight: 800;
 }
 
 .ingredients-table {
@@ -493,13 +487,188 @@
   }
 }
 
-/* The ticked-row actions: a dark bar held at the bottom of the window. */
-.ingredients-bulk {
+/* ── Shelves ── */
+.shelves {
+  padding: 0 32px;
+}
+
+.shelves-hint {
+  margin: 0 0 16px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* Each shelf is as wide as its bottles, so short shelves share a line and long ones wrap. */
+.shelves-wall {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px 18px;
+}
+
+.shelf {
+  flex: 1 1 auto;
+  max-width: 100%;
+}
+
+.shelf-name {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 6px 6px;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+/* Every row of bottles stands on its own plank, drawn once per row height. */
+.shelf-bottles {
+  --shelf-row: 9.75rem;
+  --shelf-plank: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 6px;
+  margin: 0;
+  padding: 0 14px;
+  list-style: none;
+  border-radius: 24px 24px 8px 8px;
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--surface) 0 calc(var(--shelf-row) - var(--shelf-plank)),
+    var(--line-strong) calc(var(--shelf-row) - var(--shelf-plank)) var(--shelf-row)
+  );
+}
+
+.shelf-empty {
+  display: flex;
+  align-items: center;
+  min-height: var(--shelf-row);
+  padding: 0 8px var(--shelf-plank);
+  font-weight: 700;
+}
+
+.shelf-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 108px;
+  height: calc(var(--shelf-row) - var(--shelf-plank) - 12px);
+  margin: 8px 0 calc(var(--shelf-plank) + 4px);
+  padding: 4px;
+  border-radius: var(--radius-card-sm);
+}
+
+.shelf-item[data-ticked] {
+  background: var(--primary-soft);
+}
+
+.shelf-item[data-open] {
+  background: var(--warm-soft);
+}
+
+.shelf-tick {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  padding-top: 4px;
+  border-radius: var(--radius-input);
+  cursor: pointer;
+}
+
+.shelf-tick input {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+.shelf-item-name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  flex-shrink: 0;
+  max-width: 100%;
+  color: var(--text);
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* Hung on the bottle, over its label. */
+.shelf-item-tags {
+  position: absolute;
+  top: 38px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+}
+
+/* ── What to do with the ticked ingredients: a dark bar held at the bottom of the window,
+   with how the last change went just above it ── */
+.ingredients-dock {
   position: fixed;
   bottom: 20px;
   left: calc(var(--nav-width) + (100vw - var(--nav-width)) / 2);
   transform: translateX(-50%);
   z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none; /* only its contents take clicks, not the gaps */
+}
+
+.ingredients-dock > * {
+  pointer-events: auto;
+}
+
+.ingredients-dock-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  margin: 0;
+  padding: 8px 18px;
+  border-radius: var(--radius-card-sm);
+  background: var(--primary-soft);
+  color: var(--on-primary-soft);
+  box-shadow: var(--shadow-popover);
+  font-weight: 800;
+}
+
+.ingredients-dock-note:empty {
+  display: none;
+}
+
+.ingredients-dock-note--problem {
+  background: var(--danger-soft);
+  color: var(--on-danger-soft);
+}
+
+.ingredients-dock-note button {
+  min-width: 28px;
+  min-height: 28px;
+  border: none;
+  background: none;
+  color: inherit;
+  font-size: 1.2rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.ingredients-bulk {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -577,5 +746,48 @@
 
   .ingredient-panel {
     padding: 20px 16px 32px;
+  }
+
+  .ingredients-wide {
+    min-height: 0;
+    padding-bottom: 150px;
+  }
+
+  .shelves {
+    padding: 0 16px;
+  }
+
+  .shelf {
+    flex-basis: 100%;
+  }
+
+  .shelf-bottles {
+    padding: 0 8px;
+  }
+
+  .shelf-item {
+    width: calc((100% - 12px) / 3);
+  }
+
+  /* Above the tab bar, on two lines: the count and buttons, then the two pickers. */
+  .ingredients-dock {
+    bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom) + 10px);
+    left: 12px;
+    right: 12px;
+    transform: none;
+  }
+
+  .ingredients-bulk {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    width: 100%;
+    padding: 12px;
+    border-radius: var(--radius-card-sm);
+  }
+
+  .ingredients-bulk-select {
+    order: 1;
+    flex: 1 1 40%;
+    width: auto;
   }
 }
