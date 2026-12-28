@@ -1,3 +1,4 @@
+from datetime import timedelta
 from io import StringIO
 from unittest import mock
 
@@ -10,6 +11,7 @@ from rest_framework.test import APIClient, APITestCase
 from rest_framework import status
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
+from django.utils import timezone
 
 from .models import (
     Ingredient, Recipe, RecipeIngredient, IngredientCategory,
@@ -1075,7 +1077,7 @@ class MenuStatsAPITests(AuthenticatedAPITestCase):
         self.menu = Menu.objects.create(owner=self.user, name='Autumn Equinox')
         self.negroni = Recipe.objects.create(owner=self.user, name='Negroni')
         self.martini = Recipe.objects.create(owner=self.user, name='Espresso Martini')
-        self.highball = Recipe.objects.create(owner=self.user, name='Highball')
+        self.highball = Recipe.objects.create(owner=self.user, name='Highball', glass='collins')
         for order, recipe in enumerate([self.negroni, self.martini, self.highball]):
             MenuItem.objects.create(menu=self.menu, recipe=recipe, order=order)
 
@@ -1110,6 +1112,7 @@ class MenuStatsAPITests(AuthenticatedAPITestCase):
         zero = next(d for d in data['drinks'] if d['name'] == 'Highball')
         self.assertEqual(zero['count'], 0)
         self.assertTrue(zero['on_menu'])
+        self.assertEqual(zero['glass'], 'collins')
 
     def test_orders_survive_removal_from_menu(self):
         """Orders outlive menu membership and must still reconcile with the total."""
@@ -1749,6 +1752,36 @@ class OrderAPITests(AuthenticatedAPITestCase):
         self.assertEqual([order['id'] for order in response.data], [waiting.id])
         response = self.client.get('/api/orders/?today=true&fulfilled=true')
         self.assertEqual([order['id'] for order in response.data], [done.id])
+
+    def test_listing_takes_the_same_queries_however_many_drinks_wait(self):
+        """The app asks for this list every few seconds, so it must not query per ingredient."""
+        def count():
+            with CaptureQueriesContext(connection) as queries:
+                self.client.get('/api/orders/')
+            return len(queries)
+
+        def order_a_drink(name):
+            category = IngredientCategory.objects.create(owner=self.user, name=name)
+            ingredient = Ingredient.objects.create(owner=self.user, name=f'{name} bottle', category=category)
+            recipe = Recipe.objects.create(owner=self.user, name=f'{name} drink')
+            RecipeIngredient.objects.create(recipe=recipe, ingredient=ingredient, amount=1, unit='oz')
+            Order.objects.create(menu=self.menu, recipe=recipe, guest_name='Sam')
+
+        order_a_drink('Rum')
+        before = count()
+        order_a_drink('Gin')
+        order_a_drink('Rye')
+        self.assertEqual(count(), before)
+
+    def test_today_is_the_last_twelve_hours_whatever_the_date(self):
+        """The UTC date turns over mid-evening in the US; waiting orders must survive it."""
+        waiting, old = self.place('Sam'), self.place('Alex')
+        midnight = timezone.now().replace(hour=0, minute=5, second=0, microsecond=0)
+        Order.objects.filter(pk=waiting.pk).update(created_at=midnight - timedelta(minutes=15))
+        Order.objects.filter(pk=old.pk).update(created_at=midnight - timedelta(hours=13))
+        with mock.patch('cocktails.views.timezone.now', return_value=midnight):
+            response = self.client.get('/api/orders/?today=true&fulfilled=false')
+        self.assertEqual([order['id'] for order in response.data], [waiting.id])
 
     def test_fulfil_an_order(self):
         order = self.place()

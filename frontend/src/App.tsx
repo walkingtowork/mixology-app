@@ -14,6 +14,7 @@ import MenuPlanner from './components/menus/MenuPlanner';
 import MenuStats from './components/menus/MenuStats';
 import PublicMenu from './components/menus/PublicMenu';
 import OrdersPage from './components/orders/OrdersPage';
+import OrdersProvider from './components/orders/OrdersProvider';
 import SignupPage from './components/auth/SignupPage';
 import LoginPage from './components/auth/LoginPage';
 import ForgotPasswordPage from './components/auth/ForgotPasswordPage';
@@ -30,34 +31,36 @@ const MenuEditRedirect = () => <Navigate to={`/menus/${useParams().id}`} replace
 /** The pages behind sign-in, inside the app's navigation. */
 function SignedInApp() {
   return (
-    <AppShell>
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        {/* The library keeps its list mounted while recipes open beside it. */}
-        <Route path="/recipes" element={<RecipeLibrary />}>
-          <Route path=":id" element={<RecipeDetailWrapper />} />
-        </Route>
-        <Route path="/recipes/new" element={<RecipeEditor />} />
-        <Route path="/recipes/import" element={<RecipeImport />} />
-        <Route path="/recipes/:id/edit" element={<RecipeEditor />} />
-        {/* List or table (?view=table), with panels beside the list or in a drawer over the table. */}
-        <Route path="/ingredients" element={<IngredientsPage />}>
-          <Route path="new" element={<NewIngredientPanel />} />
-          <Route path="categories" element={<CategoryManager />} />
-          <Route path=":id" element={<IngredientPanel />} />
-        </Route>
-        {/* Categories moved onto the Ingredients page in the redesign; old links still land. */}
-        <Route path="/categories" element={<Navigate to="/ingredients/categories" replace />} />
-        <Route path="/menus" element={<MenuList />} />
-        <Route path="/menus/new" element={<NewMenu />} />
-        <Route path="/menus/:id" element={<MenuPlanner />} />
-        {/* A menu is edited in its planner since the redesign; old links still land. */}
-        <Route path="/menus/:id/edit" element={<MenuEditRedirect />} />
-        <Route path="/menus/:id/stats" element={<MenuStats />} />
-        <Route path="/orders" element={<OrdersPage />} />
-        <Route path="/account" element={<PersonalInfoPage />} />
-      </Routes>
-    </AppShell>
+    <OrdersProvider>
+      <AppShell>
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          {/* The library keeps its list mounted while recipes open beside it. */}
+          <Route path="/recipes" element={<RecipeLibrary />}>
+            <Route path=":id" element={<RecipeDetailWrapper />} />
+          </Route>
+          <Route path="/recipes/new" element={<RecipeEditor />} />
+          <Route path="/recipes/import" element={<RecipeImport />} />
+          <Route path="/recipes/:id/edit" element={<RecipeEditor />} />
+          {/* List or table (?view=table), with panels beside the list or in a drawer over the table. */}
+          <Route path="/ingredients" element={<IngredientsPage />}>
+            <Route path="new" element={<NewIngredientPanel />} />
+            <Route path="categories" element={<CategoryManager />} />
+            <Route path=":id" element={<IngredientPanel />} />
+          </Route>
+          {/* Categories moved onto the Ingredients page in the redesign; old links still land. */}
+          <Route path="/categories" element={<Navigate to="/ingredients/categories" replace />} />
+          <Route path="/menus" element={<MenuList />} />
+          <Route path="/menus/new" element={<NewMenu />} />
+          <Route path="/menus/:id" element={<MenuPlanner />} />
+          {/* A menu is edited in its planner since the redesign; old links still land. */}
+          <Route path="/menus/:id/edit" element={<MenuEditRedirect />} />
+          <Route path="/menus/:id/stats" element={<MenuStats />} />
+          <Route path="/orders" element={<OrdersPage />} />
+          <Route path="/account" element={<PersonalInfoPage />} />
+        </Routes>
+      </AppShell>
+    </OrdersProvider>
   );
 }
 

@@ -1,185 +1,103 @@
-import { useState, useEffect } from 'react';
-import { fetchOrders, fulfillOrder, cancelOrder } from '../../services/cocktailsApi';
-import type { Order } from '../../types/cocktails';
-import GlassIcon from '../ui/GlassIcon';
+import { useState } from 'react';
+import { PHONE_QUERY, useMediaQuery } from '../../hooks/useMediaQuery';
+import DrinkTile from '../menus/DrinkTile';
+import Button from '../ui/Button';
 import LoadingSpinner from '../ui/LoadingSpinner';
+import DrinkOrders from './DrinkOrders';
+import { useOrders } from './ordersContext';
+import { openOrder, sameDrink, type Opened } from './queue';
+import ServedOrders from './ServedOrders';
+import WaitTag from './WaitTag';
 import './OrdersPage.css';
 
-function timeAgo(iso: string) {
-  const diff = Date.now() - new Date(iso).getTime();
-  const mins = Math.floor(diff / 60000);
-  if (mins < 1) return 'just now';
-  if (mins < 60) return `${mins} min ago`;
-  const hrs = Math.floor(mins / 60);
-  return hrs === 1 ? '1 hr ago' : `${hrs} hrs ago`;
-}
-
+/**
+ * The bar's queue: every order, longest waiting first, with the open one's drink beside it (in
+ * the queue itself on a phone). The drink lists everyone who ordered it, to make them together.
+ */
 export default function OrdersPage() {
-  const [orders, setOrders] = useState<Order[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [showHistory, setShowHistory] = useState(false);
-  const [expandedId, setExpandedId] = useState<number | null>(null);
+  const { waiting, failed, check } = useOrders();
+  const phone = useMediaQuery(PHONE_QUERY);
+  const [opened, setOpened] = useState<Opened | null>(null);
+  const [folded, setFolded] = useState(false);   // a phone can close every drink
 
-  const [reloadKey, setReloadKey] = useState(0);
+  // Whatever is showing is held on to, picked or not: orders coming and going around it must
+  // never swap the drink being made. It lets go only when nobody is left waiting for it.
+  const open = waiting ? openOrder(waiting, opened) : undefined;
+  if (open && open.id !== opened?.orderId) setOpened({ orderId: open.id, recipeId: open.recipe.id });
 
-  useEffect(() => {
-    let ignore = false;
-    fetchOrders({
-      today: true,
-      ...(showHistory ? {} : { fulfilled: false }),
-    })
-      .then((data) => { if (!ignore) setOrders(data); })
-      .finally(() => { if (!ignore) setLoading(false); });
-    return () => { ignore = true; };
-  }, [showHistory, reloadKey]);
+  if (!waiting) {
+    return (
+      <div className="orders-page">
+        <h1 className="page-title">Orders</h1>
+        {failed ? (
+          <div className="orders-failed" role="alert">
+            <p>Couldn't load your orders.</p>
+            <Button onClick={check}>Try again</Button>
+          </div>
+        ) : <LoadingSpinner label="Loading orders…" />}
+      </div>
+    );
+  }
 
-  const load = () => {
-    setLoading(true);
-    setReloadKey((k) => k + 1);
-  };
-
-  const toggleHistory = () => {
-    setLoading(true);
-    setShowHistory((h) => !h);
-  };
-
-  const handleServed = async (id: number) => {
-    await fulfillOrder(id);
-    if (showHistory) {
-      setOrders(prev => prev.map(o => o.id === id ? { ...o, is_fulfilled: true } : o));
-    } else {
-      setOrders(prev => prev.filter(o => o.id !== id));
-    }
-  };
-
-  const handleCancel = async (id: number) => {
-    await cancelOrder(id);
-    setOrders(prev => prev.filter(o => o.id !== id));
-  };
-
-  const pending = orders.filter(o => !o.is_fulfilled);
-  const fulfilled = orders.filter(o => o.is_fulfilled);
+  const drink = open && sameDrink(waiting, open);
 
   return (
     <div className="orders-page">
-      <div className="orders-header">
-        <h1 className="orders-title">Orders</h1>
-        <div className="orders-header-actions">
-          <button
-            className={`orders-history-toggle${showHistory ? ' active' : ''}`}
-            onClick={toggleHistory}
-          >
-            {showHistory ? 'Hide history' : 'Show history'}
-          </button>
-          <button className="orders-refresh-btn" onClick={load} disabled={loading}>
-            ↻ Refresh
-          </button>
-        </div>
-      </div>
-
-      {loading ? (
-        <LoadingSpinner />
-      ) : orders.length === 0 ? (
-        <p className="orders-empty">No orders today.</p>
-      ) : (
-        <>
-          {pending.length > 0 && (
-            <section className="orders-section">
-              <ul className="orders-list">
-                {pending.map(order => (
-                  <OrderCard
-                    key={order.id}
-                    order={order}
-                    expanded={expandedId === order.id}
-                    onToggle={() => setExpandedId(id => id === order.id ? null : order.id)}
-                    onServed={() => handleServed(order.id)}
-                    onCancel={() => handleCancel(order.id)}
-                  />
-                ))}
-              </ul>
-            </section>
-          )}
-
-          {showHistory && fulfilled.length > 0 && (
-            <section className="orders-section">
-              <h2 className="orders-section-title">Served</h2>
-              <ul className="orders-list">
-                {fulfilled.map(order => (
-                  <OrderCard
-                    key={order.id}
-                    order={order}
-                    expanded={expandedId === order.id}
-                    onToggle={() => setExpandedId(id => id === order.id ? null : order.id)}
-                  />
-                ))}
-              </ul>
-            </section>
-          )}
-        </>
+      <header className="orders-head">
+        <h1 className="page-title">Orders</h1>
+        <p className="muted" role="status">
+          {waiting.length > 0 && `${waiting.length} waiting · `}updates by itself
+        </p>
+      </header>
+      {failed && (
+        <p className="orders-failed" role="alert">Couldn't check for new orders just now. Still trying.</p>
       )}
-    </div>
-  );
-}
 
-interface OrderCardProps {
-  order: Order;
-  expanded: boolean;
-  onToggle: () => void;
-  onServed?: () => void;
-  onCancel?: () => void;
-}
-
-function OrderCard({ order, expanded, onToggle, onServed, onCancel }: OrderCardProps) {
-  return (
-    <li className={`order-card${order.is_fulfilled ? ' fulfilled' : ''}`}>
-      <div className="order-card-main">
-        <div className="order-card-info" onClick={onToggle} role="button" tabIndex={0} onKeyDown={e => e.key === 'Enter' && onToggle()}>
-          <div className="order-card-guest">{order.guest_name}</div>
-          <div className="order-card-meta">
-            <span className="order-card-drink">{order.recipe.name}</span>
-            <span className="order-card-time">{timeAgo(order.created_at)}</span>
-          </div>
-          <div className="order-card-expand-hint">{expanded ? '▲ hide recipe' : '▼ view recipe'}</div>
-        </div>
-        <div className="order-card-actions">
-          {order.is_fulfilled ? (
-            <span className="order-card-served-badge">✓ Served</span>
+      <div className="orders-columns">
+        <div className="orders-side">
+          {waiting.length === 0 ? (
+            <div className="card orders-none">
+              <h2 className="section-title">Nothing waiting</h2>
+              <p className="muted">New orders show up here by themselves.</p>
+            </div>
           ) : (
-            <>
-              <button className="order-card-serve-btn" onClick={onServed}>Served</button>
-              <button className="order-card-cancel-btn" onClick={onCancel}>Cancel</button>
-            </>
+            <ul className="orders-queue" aria-label="Waiting orders">
+              {waiting.map(order => {
+                const isOpen = order.id === open?.id && !(phone && folded);
+                const alongside = !isOpen && order.recipe.id === open?.recipe.id && !(phone && folded);
+                return (
+                  <li key={order.id} className={`order${isOpen ? ' is-open' : ''}${alongside ? ' is-alongside' : ''}`}>
+                    <button
+                      type="button"
+                      className="order-row"
+                      aria-expanded={isOpen}
+                      onClick={() => {
+                        setFolded(phone && isOpen);
+                        setOpened({ orderId: order.id, recipeId: order.recipe.id });
+                      }}
+                    >
+                      <DrinkTile recipe={order.recipe} size={38} />
+                      <span className="order-text">
+                        <span className="order-drink">{order.recipe.name}</span>
+                        <span className="muted">{order.guest_name}</span>
+                      </span>
+                      <WaitTag order={order} />
+                    </button>
+                    {phone && isOpen && drink && <DrinkOrders key={order.recipe.id} orders={drink} inRow />}
+                  </li>
+                );
+              })}
+            </ul>
           )}
+          <ServedOrders queue={waiting.map(o => o.id).join()} />
         </div>
-      </div>
 
-      {expanded && (
-        <div className="order-card-recipe">
-          <div className="order-card-recipe-header">
-            {order.recipe.glass && <GlassIcon glass={order.recipe.glass} size={40} />}
-            <span className="order-card-recipe-name">{order.recipe.name}</span>
-          </div>
-          {order.recipe.description && (
-            <p className="order-card-recipe-desc">{order.recipe.description}</p>
-          )}
-          <table className="order-card-ingredients">
-            <tbody>
-              {order.recipe.ingredients.map(ri => (
-                <tr key={ri.id}>
-                  <td className="order-card-ing-amount">{ri.amount} {ri.unit}</td>
-                  <td className="order-card-ing-name">{ri.ingredient.name}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          {order.recipe.garnish && (
-            <p className="order-card-recipe-meta"><strong>Garnish:</strong> {order.recipe.garnish}</p>
-          )}
-          {order.recipe.notes && (
-            <p className="order-card-recipe-meta"><strong>Notes:</strong> {order.recipe.notes}</p>
-          )}
-        </div>
-      )}
-    </li>
+        {!phone && drink && (
+          <section className="card orders-open" aria-label="Open drink">
+            <DrinkOrders key={open.recipe.id} orders={drink} />
+          </section>
+        )}
+      </div>
+    </div>
   );
 }

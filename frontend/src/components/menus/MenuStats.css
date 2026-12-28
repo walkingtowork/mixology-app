@@ -1,317 +1,198 @@
+/* A menu's stats (design/redesign-spec.md, step 7b). */
 .menu-stats {
-  padding: var(--space-8);
-  max-width: 760px;
-  margin: 0 auto;
-}
-
-.menu-stats-header {
-  margin-bottom: var(--space-6);
-}
-
-.menu-stats-title-row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-4);
-  flex-wrap: wrap;
-}
-
-.menu-stats-title {
-  font-family: var(--font-display);
-  font-size: var(--text-3xl);
-  font-weight: 700;
-  margin: 0;
-}
-
-.menu-stats-error {
-  padding: var(--space-8);
-  text-align: center;
-  color: var(--color-danger);
-}
-
-/* ── Headline tiles ──────────────────────────────────────────── */
-
-.menu-stats-tiles {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-4);
-}
-
-.menu-stats-span {
-  font-size: var(--text-sm);
-  color: var(--color-text-secondary);
-  text-align: center;
-  margin: var(--space-3) 0 0;
-}
-
-/* ── Sections ────────────────────────────────────────────────── */
-
-.menu-stats-section {
-  margin-top: var(--space-10);
-}
-
-.menu-stats-section-title {
-  font-size: var(--text-xs);
-  font-weight: 600;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: var(--color-text-secondary);
-  margin: 0 0 var(--space-4);
-}
-
-.menu-stats-footnote {
-  font-size: var(--text-xs);
-  color: var(--color-text-secondary);
-  margin: var(--space-4) 0 0;
-}
-
-.menu-stats-more {
-  margin-top: var(--space-3);
-  padding: 0;
-  background: none;
-  border: none;
-  font-family: var(--font-sans);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--color-accent);
-  cursor: pointer;
-}
-
-.menu-stats-more:hover {
-  text-decoration: underline;
-}
-
-/* ── Drink bars ──────────────────────────────────────────────── */
-
-.drink-bars {
-  list-style: none;
-  margin: 0;
-  padding: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
-}
-
-.drink-bar-item {
-  border-radius: var(--radius-sm);
-}
-
-/* The row itself is the expand control, matching the click-to-expand cards on
-   the menu planning screen. Button resets keep it looking like a list row. */
-.drink-bar {
-  display: grid;
-  grid-template-columns: 1.5rem minmax(0, 11rem) 1fr 2.5rem;
-  align-items: center;
-  gap: var(--space-3);
+  gap: 22px;
   width: 100%;
-  padding: var(--space-2) var(--space-1);
-  background: none;
-  border: none;
-  border-radius: var(--radius-sm);
-  font-family: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: background-color 0.15s;
+  max-width: 1200px;
+  padding: 32px 36px 48px;
 }
 
-.drink-bar:hover {
-  background-color: var(--color-surface-alt);
+.menu-stats .back-link {
+  align-self: flex-start;
+  margin-bottom: -16px;
 }
 
-.drink-bar:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: -2px;
+.stats-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
 }
 
-.drink-bar-details {
-  padding: 0 var(--space-1) var(--space-3);
-  margin-left: calc(1.5rem + var(--space-3));
+.stats-head .page-title {
+  flex: 1;
+  min-width: max-content;
 }
 
-.drink-bar-rank {
-  font-size: var(--text-xs);
-  color: var(--color-text-disabled);
-  font-variant-numeric: tabular-nums;
-  text-align: right;
+.stats-head .muted {
+  font-weight: 700;
 }
 
-.drink-bar-name {
-  font-family: var(--font-display);
-  font-size: var(--text-base);
-  color: var(--color-text-primary);
-  overflow-wrap: break-word;
+.stats-none {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
 }
 
-.drink-bar-off {
-  font-family: var(--font-sans);
-  font-size: var(--text-xs);
-  color: var(--color-text-disabled);
+/* ── The favorite ────────────────────────────────────────────── */
+.stats-favorite {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  padding: 24px 30px;
+  border-radius: var(--radius-card);
+  background: var(--primary-soft);
+  color: var(--on-primary-soft);
+  font-weight: 700;
 }
 
-.drink-bar-track {
-  display: block;
-  height: 0.6rem;
-  background: var(--color-surface-alt);
-  border-radius: var(--radius-sm);
-  overflow: hidden;
+.stats-favorite .drink-tile {
+  border-radius: 26px;
+  background: var(--surface);
+  font-size: 2.4rem;
 }
 
-.drink-bar-fill {
-  display: block;
-  height: 100%;
-  background: var(--color-accent);
-  border-radius: var(--radius-sm);
-  transition: width 400ms ease;
+.stats-favorite > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
-.drink-bar-count {
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--color-text-primary);
-  font-variant-numeric: tabular-nums;
-  text-align: right;
+.stats-favorite h2 {
+  color: inherit;
+  font-size: 1.9rem;
 }
 
-/* ── Nobody ordered ──────────────────────────────────────────── */
-
-.unordered-list {
+/* ── Drinks ──────────────────────────────────────────────────── */
+.stats-drinks,
+.stats-guests {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-4);
 }
 
-.unordered-list li {
+.stats-drinks li {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 16px;
+  min-height: 56px;
+  padding: 8px 0;
+}
+
+.stats-drinks li + li {
+  border-top: 2px dotted var(--line-dotted);
+}
+
+.stats-drink {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.stats-drink a {
+  color: var(--text);
+  font-weight: 800;
+}
+
+.stats-poured {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+.stats-no-glass {
+  width: 14px;
+  height: 14px;
+  margin: 7px;
+  border: 2px solid var(--glass-ink);
+  border-radius: 50%;
+  background: var(--glass-liquid);
+}
+
+.stats-bar {
+  height: 16px;
+  border-radius: 8px;
+  background: var(--primary);
+}
+
+.stats-count {
   font-family: var(--font-display);
-  font-size: var(--text-base);
-  color: var(--color-text-disabled);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.stats-footnote {
+  margin-top: 12px;
+  font-size: 0.85rem;
 }
 
 /* ── Guests ──────────────────────────────────────────────────── */
-
-.guest-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  border-top: 1px solid var(--color-border);
+.stats-guests-title {
+  margin: 0 0 12px 6px;
 }
 
-.guest-row {
-  border-bottom: 1px solid var(--color-border);
+.stats-guests {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+  gap: 14px;
 }
 
-.guest-row-header {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  width: 100%;
-  padding: var(--space-3) var(--space-1);
-  background: none;
-  border: none;
-  font-family: var(--font-sans);
-  font-size: var(--text-base);
-  color: var(--color-text-primary);
-  text-align: left;
-  cursor: pointer;
+.stats-guests li {
+  overflow-wrap: anywhere;
 }
 
-.guest-row-header:hover {
-  background: var(--color-surface-alt);
-}
-
-.guest-row-caret {
-  color: var(--color-text-disabled);
-  font-size: var(--text-xs);
-  width: 0.75rem;
-}
-
-.guest-row-name {
-  flex: 1;
-  min-width: 0;
-  overflow-wrap: break-word;
-}
-
-.guest-row-count {
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.guest-row-drinks {
-  list-style: none;
-  margin: 0;
-  padding: 0 var(--space-1) var(--space-3) calc(var(--space-3) + 0.75rem);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.guest-row-drinks li {
+.stats-guest {
   display: flex;
   justify-content: space-between;
-  gap: var(--space-4);
-  font-size: var(--text-sm);
-  color: var(--color-text-secondary);
+  gap: 12px;
+  font-size: 1.05rem;
 }
 
-.guest-row-drink-count {
-  font-variant-numeric: tabular-nums;
+.stats-guest b {
+  font-weight: 800;
 }
 
-/* ── Empty state ─────────────────────────────────────────────── */
-
-.menu-stats-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-12) var(--space-4);
-  text-align: center;
-  background: var(--color-surface-alt);
-  border-radius: var(--radius-lg);
+.stats-more {
+  margin-top: 16px;
 }
 
-.menu-stats-empty p {
-  margin: 0;
-}
-
-.menu-stats-empty-title {
-  font-family: var(--font-display);
-  font-size: var(--text-lg);
-  color: var(--color-text-primary);
-}
-
-.menu-stats-empty-hint {
-  font-size: var(--text-sm);
-  color: var(--color-text-secondary);
-  max-width: 34ch;
-}
-
-@media (max-width: 640px) {
+@media (max-width: 767px) { /* PHONE_QUERY */
   .menu-stats {
-    padding: var(--space-4);
+    gap: 16px;
+    padding: 18px 16px 28px;
   }
 
-  .menu-stats-tiles {
-    grid-template-columns: 1fr;
-    gap: var(--space-3);
+  .menu-stats .back-link {
+    margin-bottom: -10px;
   }
 
-  .drink-bar {
-    grid-template-columns: 1.25rem 1fr 2.25rem;
-    grid-template-areas:
-      "rank name count"
-      ".    bar  bar";
-    row-gap: var(--space-2);
+  .stats-head .muted {
+    order: 3;
+    width: 100%;
+    font-size: 0.9rem;
   }
 
-  .drink-bar-details {
-    margin-left: 0;
+  .stats-favorite {
+    gap: 16px;
+    padding: 18px;
   }
 
-  .drink-bar-rank { grid-area: rank; }
-  .drink-bar-name { grid-area: name; }
-  .drink-bar-count { grid-area: count; }
-  .drink-bar-track { grid-area: bar; }
+  .stats-favorite h2 {
+    font-size: 1.4rem;
+  }
+
+  /* The drawing goes under the name, so it has the whole width. */
+  .stats-drinks li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .stats-poured {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
 }

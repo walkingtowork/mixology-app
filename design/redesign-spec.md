@@ -192,8 +192,18 @@ link" is shown as coming later.
    checks for served drinks by itself; "Ordered" turns back into "Order" after 3 seconds, its border draining away to the card's colour meanwhile, as a
    second of the same drink is allowed; the name sheet sits near the top, clear of the keyboard;
    a menu that isn't live says "Not taking orders right now"; every ingredient shows, and the
-   description if there is one; on a computer the art goes out to the window's corners. **Next**:
-   orders, stats, account and login (mock up first: none has a design).
+   description if there is one; on a computer the art goes out to the window's corners. **7b-1**:
+   orders and stats. Orders is the queue (every order, longest wait first) beside the open
+   drink, which lists everyone waiting for it, so a round is made and served together; on a
+   phone the drink opens inside the queue. As built: orders for the open drink have a dashed
+   outline in the queue; "2×" doubles the amounts, and then the button serves the first two; it
+   goes back to single amounts once they are served; the open drink never changes under you while
+   someone waits for it; waits of 10 minutes or more are red; cancelling asks first. The whole app
+   checks for orders every 15 seconds while on screen, so the nav's count is live too. Stats opens
+   with the favorite, then draws a glass per drink ordered, becoming bars once any drink passes
+   20 (`menus/stats.ts`). Glasses on phones are a trial: the user leaned towards bars there.
+   **7b-2, next**: account as a tidy list whose rows open to change, and the signed-out pages with
+   a back bar of glasses beside the form (above it on a phone).
 8. The glass set redrawn, then mobile polish.
 
 ---
