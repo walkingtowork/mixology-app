@@ -55,6 +55,15 @@
   --glass-leaf: #7FA648;
   --glass-cherry: #B3243B;
 
+  /* What's in a glass, when it isn't the plain --glass-liquid */
+  --drink-clear: #DDECEE;
+  --drink-lemon: #F7DF72;
+  --drink-whiskey: #C9772F;
+  --drink-red: #D6452F;
+  --drink-pink: #F29BB0;
+  --drink-blue: #58B2D3;
+  --drink-green: #8FC27A;
+
   /* The bar carts and the shaker: the logo, and account pictures */
   --cart-brass: #EDB53C;
   --cart-paint: #D9643F;

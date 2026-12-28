@@ -207,6 +207,8 @@ link" is shown as coming later.
    shelf, on a phone). As built: rows open on their own, so a half-typed one is never lost to
    another; saving closes the row and says so; the invite page greets with "Welcome to The Bar
    Cart"; sign in gained a Show button. The old `--color-*` style names are gone.
+   Changed 2026-12-28: the signed-out pages are green throughout, with the form on a card and
+   coloured drinks on two shelves of four beside it (one shelf above the form on a phone).
 8. **Glasses, then mobile polish** (its own PR, below). The glasses, all in `ui/GlassIcon.tsx`:
    - **Rocks:** one large cube, flat on the bottom of the glass.
    - **Old Fashioned:** no ice.
