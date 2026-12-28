@@ -8,6 +8,11 @@
   height: 100vh;
 }
 
+/* Look needs room for the guest preview; the drinks stay in view beside it. */
+.planner--look {
+  grid-template-columns: minmax(0, 1fr) clamp(340px, 52%, 610px);
+}
+
 .planner-main {
   display: flex;
   flex-direction: column;
@@ -369,33 +374,6 @@
 
 .planner-add:disabled {
   opacity: 0.5;
-}
-
-.planner-look-cover {
-  height: 200px;
-}
-
-.planner-corners {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin: 0;
-}
-
-.planner-corners div {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.planner-corners dt {
-  color: var(--text-muted);
-  font-weight: 700;
-}
-
-.planner-corners dd {
-  margin: 0;
-  font-weight: 800;
 }
 
 .planner-share {

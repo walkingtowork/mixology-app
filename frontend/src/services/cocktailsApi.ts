@@ -392,13 +392,10 @@ export async function fetchPublicMenu(shareToken: string): Promise<Menu> {
   });
 }
 
-export async function createMenu(
-  name: string,
-  decorations?: { top_decoration?: DecorationKey; bottom_decoration?: DecorationKey },
-): Promise<Menu> {
+export async function createMenu(name: string): Promise<Menu> {
   return request<Menu>('/api/menus/', {
     method: 'POST',
-    body: { name, ...decorations },
+    body: { name },
     error: (res) => `Failed to create menu: ${res.status}`,
   });
 }

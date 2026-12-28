@@ -40,6 +40,16 @@ describe('signed out', () => {
     }
   });
 
+  it("sends a menu's old edit page to its planner", async () => {
+    vi.mocked(api.fetchSession).mockResolvedValue(user);
+    vi.mocked(api.fetchMenu).mockResolvedValue(menu());
+    vi.mocked(api.fetchMenus).mockResolvedValue([menu()]);
+    vi.mocked(api.fetchRecipes).mockResolvedValue([]);
+    renderAt('/menus/3/edit', <App />);
+    expect(await screen.findByRole('tab', { name: 'Look' })).toBeInTheDocument();
+    expect(api.fetchMenu).toHaveBeenCalledWith(3);
+  });
+
   it('asks for nothing private before signing in', async () => {
     renderAt('/menus', <App />);
     await loginHeading();
