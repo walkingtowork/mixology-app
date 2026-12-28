@@ -181,7 +181,8 @@ Note from the user, 2026-12-17 (Orders page):
 
 - [ ] **Public front page** (5) — what a signed-out visitor sees at `/`. Decided 2026-12-28: the
       "guest's phone" layout ("Your guests order. You make the drinks."), a "Sign in" button, a
-      "Take a look inside" button, and three features underneath. The third reads "Choose the drinks
+      "Take a look inside" button, and three features underneath. Three phones
+      show sample menus, left to right: Patio Season (citrus), Taco Tuesday, Snowed In (winter). The third reads "Choose the drinks
       and a style, then share a link or QR code. Guests need no account."
 - [ ] **"Take a look inside" page** (3) — a second public page showing a few key screens. Built after
       coloured drinks and the menu art, so the pictures show them
