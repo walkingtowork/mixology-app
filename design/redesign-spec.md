@@ -207,20 +207,16 @@ link" is shown as coming later.
    shelf, on a phone). As built: rows open on their own, so a half-typed one is never lost to
    another; saving closes the row and says so; the invite page greets with "Welcome to The Bar
    Cart"; sign in gained a Show button. The old `--color-*` style names are gone.
-8. **Next.** The glasses, then mobile polish. Every glass is already SVG in this style (step 1),
-   so this is a set of changes to `SHAPES` in `ui/GlassIcon.tsx`. The user's notes, 2026-12-28:
-   - **Rocks:** one large cube, instead of two small ones.
+8. **Glasses done, mobile polish next** (its own PR). What changed, all in `ui/GlassIcon.tsx`:
+   - **Rocks:** one large cube, flat on the bottom of the glass.
    - **Old Fashioned:** no ice.
-   - **Hurricane:** filled to only slightly below the rim, like a Blue Hawaii (today it stops at
-     the lower bulb). Its default colour becomes a blue close to that drink's. A garnish on the
-     rim: a pineapple wedge, a cocktail cherry or a cocktail umbrella.
+   - **Hurricane:** filled to just below the rim, with a pineapple wedge on it. The glass is drawn
+     a little shorter (rim at y=10 of 40) to make room. The umbrella was the runner-up: liked, but
+     perhaps too busy.
+   - **Hurricane stays amber.** A Blue Hawaii blue was drawn and put off: the app stores no colour
+     per drink, so every Hurricane drink would turn blue. It belongs with the liquid colours
+     ticket in `backlog.md`.
    - **Collins:** keeps its three small cubes for now.
-
-   To settle by drawing it: which garnish (render each, at the sizes the app uses, and let the
-   user pick). The rim is at y=4 of 40, so a garnish needs the glass drawn a little shorter. The
-   blue is a new theme token and a per-glass default; a `liquid` passed in still wins. The glasses
-   also appear on the sign-in back bar, Stats, the glass picker and account pictures, so check
-   those too.
 
 ---
 

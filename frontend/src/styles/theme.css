@@ -50,6 +50,9 @@
   --glass-clay: #D9895B;
   --glass-ice: rgba(255, 255, 255, 0.75);
   --glass-garnish: #9DBF5E;
+  --glass-pineapple: #F8D24B;
+  --glass-rind: #C98232;
+  --glass-leaf: #7FA648;
 
   /* Type */
   --font-display: 'Fredoka', 'Nunito', system-ui, sans-serif;

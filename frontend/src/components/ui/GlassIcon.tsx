@@ -8,9 +8,8 @@ import './GlassIcon.css';
  * No gradients and no drop shadow. Each glass sits roughly between y=4 and y=36, so any of
  * them centres in a circle or tile without per-glass nudging.
  *
- * Colours come from theme tokens (--glass-ink, --glass-liquid, --glass-clay, --glass-ice,
- * --glass-garnish); a caller can
- * pass `liquid` to tint one drink.
+ * Colours come from theme tokens (--glass-* in styles/theme.css); a caller can pass `liquid`
+ * to tint one drink.
  */
 
 interface Shape {
@@ -18,8 +17,10 @@ interface Shape {
   liquid: string;
   /** Outline strokes: the body, then the rim across the top, then stems and feet. */
   lines: string[];
-  /** Anything else: ice, a garnish, a face. */
+  /** Anything else: ice, an olive, a face. Drawn under the outline. */
   extra?: () => ReactNode;
+  /** A garnish on the rim, drawn last so it sits in front of the glass. */
+  garnish?: () => ReactNode;
   /** A fixed body colour for an opaque glass, ignoring the drink's colour. */
   body?: string;
 }
@@ -32,16 +33,37 @@ const ICE = (x: number, y: number, r = 0) => (
   />
 );
 
+/** A pineapple wedge slotted onto the right of the rim: leaves, flesh, then the rind on top. */
+const PINEAPPLE = () => (
+  <g
+    transform="translate(26.5 15) scale(.86) translate(-26.5 -15) rotate(12 27 8)"
+    stroke="var(--glass-ink)" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"
+  >
+    <path
+      d="M25 4.4 Q23 3 23.2 .8 Q25 1.2 26 2.6 Q26 .8 27.4 -.4 Q28.8 .8 28.5 2.6 Q29.8 1.4 31.4 1.6 Q31 3.6 29 4.4 Z"
+      fill="var(--glass-leaf)"
+    />
+    <path d="M21.6 5 Q27 2 32.4 5 L27 15.4 Z" fill="var(--glass-pineapple)" />
+    <path d="M21.6 5 Q27 2 32.4 5 L31.3 7.2 Q27 4.8 22.7 7.2 Z" fill="var(--glass-rind)" />
+  </g>
+);
+
 const SHAPES: Record<GlassType, Shape> = {
   rocks: {
-    liquid: 'M9.8 20 L10.9 32 Q11.2 33.4 13 33.4 L27 33.4 Q28.8 33.4 29.1 32 L30.2 20 Z',
+    liquid: 'M10.1 22.5 L10.9 32 Q11.2 33.4 13 33.4 L27 33.4 Q28.8 33.4 29.1 32 L29.9 22.5 Z',
     lines: ['M9 12 L10.6 32 Q11 34 13 34 L27 34 Q29 34 29.4 32 L31 12', 'M9 12 L31 12'],
-    extra: () => [ICE(13.5, 16.5, -12), ICE(20, 18, 10)],
+    // One large cube, flat on the bottom and just breaking the surface. Any bigger and it
+    // reads as a glass inside the glass at list size.
+    extra: () => (
+      <rect
+        x="14" y="20.4" width="12" height="12" rx="2"
+        fill="var(--glass-ice)" stroke="var(--glass-ink)" strokeWidth="1"
+      />
+    ),
   },
   old_fashioned: {
     liquid: 'M8.6 21 L9.1 29.5 L30.9 29.5 L31.4 21 Z',
     lines: ['M8 14 L9.2 34 L30.8 34 L32 14', 'M8 14 L32 14', 'M9.05 29.5 L30.95 29.5'],
-    extra: () => ICE(16.5, 18.5, 8),
   },
   martini: {
     liquid: 'M10.5 11.5 L20 21 L29.5 11.5 Z',
@@ -73,11 +95,13 @@ const SHAPES: Record<GlassType, Shape> = {
     ],
   },
   hurricane: {
-    liquid: 'M12.6 21 C11.6 23 11.2 24.6 11.2 26 C11.2 30.4 14.8 33 20 33 C25.2 33 28.8 30.4 28.8 26 C28.8 24.6 28.4 23 27.4 21 Z',
+    // Shorter than the other tall glasses, to leave room for the garnish.
+    liquid: 'M13.6 12.4 C14.6 13.9 15.8 15 16 16.8 C16.3 19.6 11.4 21.8 11.4 26.2 C11.4 30.2 15 33 20 33 C25 33 28.6 30.2 28.6 26.2 C28.6 21.8 23.7 19.6 24 16.8 C24.2 15 25.4 13.9 26.4 12.4 Z',
     lines: [
-      'M12.4 4 C13.2 7.2 15.6 9.6 16 12.8 C16.4 16.4 11.2 19.6 11.2 24.8 C11.2 29.2 14.8 33 20 33 C25.2 33 28.8 29.2 28.8 24.8 C28.8 19.6 23.6 16.4 24 12.8 C24.4 9.6 26.8 7.2 27.6 4',
-      'M12.4 4 L27.6 4', 'M20 33 L20 35.4', 'M13.4 36 L26.6 36',
+      'M12.6 10 C13.2 12.6 15.7 14.2 16 16.8 C16.3 19.6 11.4 21.8 11.4 26.2 C11.4 30.2 15 33 20 33 C25 33 28.6 30.2 28.6 26.2 C28.6 21.8 23.7 19.6 24 16.8 C24.3 14.2 26.8 12.6 27.4 10',
+      'M12.6 10 L27.4 10', 'M20 33 L20 35.4', 'M13.4 36 L26.6 36',
     ],
+    garnish: PINEAPPLE,
   },
   tiki_mug: {
     // Opaque ceramic: the body is glazed clay rather than a drink behind glass.
@@ -123,6 +147,7 @@ export default function GlassIcon({ glass, size = 50, tooltip = true, liquid }: 
         <g fill="none" stroke="var(--glass-ink)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           {shape.lines.map(d => <path key={d} d={d} />)}
         </g>
+        {shape.garnish?.()}
       </svg>
     </span>
   );
