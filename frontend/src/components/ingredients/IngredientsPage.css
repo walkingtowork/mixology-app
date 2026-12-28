@@ -351,7 +351,7 @@
 
 /* ── Table and Shelves ── */
 .ingredients-wide {
-  min-height: 100vh;
+  min-height: 100dvh;
   padding-bottom: 96px; /* room for the bar of ticked actions */
 }
 
@@ -769,9 +769,11 @@
     width: calc((100% - 12px) / 3);
   }
 
-  /* Resting on the tab bar, so the page can't show between them. The bar is on two lines: the
-     count and buttons, then the two pickers. */
+  /* Resting on the tab bar, so the page can't show between them. Placed in the app shell, which is
+     exactly the screen, as the browser's toolbar can throw a fixed bar out. The bar is on two
+     lines: the count and buttons, then the two pickers. */
   .ingredients-dock {
+    position: absolute;
     bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom));
     left: 0;
     right: 0;

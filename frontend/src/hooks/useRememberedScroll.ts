@@ -1,15 +1,16 @@
 import { useLayoutEffect, useRef, useState } from 'react';
+import { pageScrollTop, scrollPageTo } from '../utils/pageScroll';
 import { useLocation, useNavigationType } from 'react-router-dom';
 
 /**
  * Coming back to a list (Back, or a page's own "← back" link carrying `backToList`) returns
  * to where it was scrolled. Arriving fresh, from the nav, starts at the top.
  *
- * The list scrolls inside the returned element, or with the page when `onWindow` (a phone,
+ * The list scrolls inside the returned element, or with the page when `onPage` (a phone,
  * or a page like the ingredient table that scrolls as a whole). `key` names the
  * sessionStorage slot, one per list.
  */
-export function useRememberedScroll<T extends HTMLElement = HTMLDivElement>(key: string, ready: boolean, onWindow: boolean) {
+export function useRememberedScroll<T extends HTMLElement = HTMLDivElement>(key: string, ready: boolean, onPage: boolean) {
   const scroller = useRef<T>(null);
   const navigationType = useNavigationType();
   const { state } = useLocation();
@@ -24,13 +25,13 @@ export function useRememberedScroll<T extends HTMLElement = HTMLDivElement>(key:
     const el = scroller.current;
     const saved = Number(sessionStorage.getItem(key) ?? 0);
     if (returning && saved > 0) {
-      if (onWindow) window.scrollTo?.(0, saved);
+      if (onPage) scrollPageTo(saved);
       else el?.scrollTo?.({ top: saved });
     }
     return () => {
-      sessionStorage.setItem(key, String(onWindow ? window.scrollY : el?.scrollTop ?? 0));
+      sessionStorage.setItem(key, String(onPage ? pageScrollTop() : el?.scrollTop ?? 0));
     };
-  }, [key, ready, onWindow, returning]);
+  }, [key, ready, onPage, returning]);
 
   return scroller;
 }

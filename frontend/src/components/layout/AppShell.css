@@ -6,7 +6,7 @@
  *   < 768     a top bar and a bottom tab bar
  */
 .app {
-  min-height: 100vh;
+  min-height: 100dvh;
   display: grid;
   grid-template-columns: var(--nav-width) minmax(0, 1fr);
   background-color: var(--bg);
@@ -22,7 +22,7 @@
 .sidebar {
   position: sticky;
   top: 0;
-  height: 100vh;
+  height: 100dvh;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -171,15 +171,27 @@
 
 /* ── Phone: top bar + bottom tab bar ─────────────────────────── */
 @media (max-width: 767px) { /* PHONE_QUERY */
+  /* Locked to the screen: the middle scrolls between the bars, not the page. Safari hides its
+     toolbar as a page scrolls, which left the tab bar floating and stretched the top. */
   .app {
-    display: block;
-    padding-bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom));
+    position: relative; /* the bar of ticked ingredients sits on its bottom edge */
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    min-height: 0;
+    overflow: clip;
+  }
+
+  .app-main {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden auto;
   }
 
   .topbar {
-    position: sticky;
-    top: 0;
+    position: relative; /* for z-index: the account menu opens over the page */
     z-index: 50;
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -188,33 +200,33 @@
     border-bottom: 2px dashed var(--line);
   }
 
-  /* Both bars carry on past the edge of the page. A phone can show a strip of it there (behind
-     the clock, or below the tab bar as the browser's own bar slides away), and what has scrolled
-     behind a bar mustn't come out the other side. */
-  .topbar::before,
-  .tabbar::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    height: 100px;
-    background: inherit;
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
   }
 
-  .topbar::before {
-    bottom: 100%;
+  .to-top {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 2px solid var(--line-strong);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
   }
 
-  .tabbar::after {
-    top: 100%;
+  .to-top:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
   }
 
   .tabbar {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    position: relative;
     z-index: 50;
+    flex-shrink: 0;
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, 1fr);

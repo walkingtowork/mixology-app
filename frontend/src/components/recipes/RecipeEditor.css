@@ -20,6 +20,63 @@
   gap: 4px;
 }
 
+/* On a phone: Cancel beside the title, and Save across the bottom of the form. */
+.editor-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* The whole card opens it, so the padding is the button's. */
+.editor-details {
+  padding: 0;
+}
+
+.editor-details-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 16px 26px;
+  border: none;
+  border-radius: inherit;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.editor-details-toggle:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.editor-details-toggle > span:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.editor-details-toggle .muted {
+  font-size: 0.9rem;
+}
+
+.editor-details-show {
+  color: var(--primary);
+  font-weight: 800;
+}
+
+.editor-details .editor-more {
+  padding: 4px 26px 24px;
+}
+
+.editor-ingredients {
+  scroll-margin-top: 8px;
+}
+
 .editor-actions {
   display: flex;
   gap: 10px;
@@ -76,7 +133,7 @@
   align-items: start;
 }
 
-.editor-grid .section-title {
+.editor-ingredients .section-title {
   margin-bottom: 8px;
 }
 

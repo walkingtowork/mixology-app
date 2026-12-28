@@ -1,7 +1,8 @@
 import { screen, within } from '@testing-library/react';
 import { Route, Routes, useLocation } from 'react-router-dom';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as api from '../../services/cocktailsApi';
+import { asPhone } from '../../test/media';
 import { renderAt } from '../../test/render';
 import type { Ingredient, LibraryRecipe } from '../../types/cocktails';
 import RecipeEditor from './RecipeEditor';
@@ -57,6 +58,12 @@ describe('typing ingredient lines', () => {
 
     expect(screen.getByRole('button', { name: 'Edit ¾ oz Lime juice' })).toHaveTextContent('¾ozLime juicein bar');
     expect(await nextLine()).toHaveFocus();
+  });
+
+  it.each(['.5oz lime juice', '0.5 oz lime juice'])('takes a decimal, and writes it as a fraction: %s', async line => {
+    const { user } = renderAt('/recipes/new', editor);
+    await user.type(await nextLine(), `${line}{Enter}`);
+    expect(screen.getByRole('button', { name: 'Edit ½ oz Lime juice' })).toBeInTheDocument();
   });
 
   it('keeps every keystroke when typing straight on after Enter', async () => {
@@ -232,5 +239,51 @@ describe('saving', () => {
     await user.click(await screen.findByRole('button', { name: 'Cancel' }));
     expect(screen.getByText('Landed on /recipes/5?can=1 {"backToList":true}')).toBeInTheDocument();
     expect(api.updateRecipe).not.toHaveBeenCalled();
+  });
+});
+
+describe('on a phone', () => {
+  beforeEach(asPhone);
+  afterEach(() => { vi.unstubAllGlobals(); });
+
+  it('asks for the name and ingredients, with the rest a tap away, and ends with Save', async () => {
+    const { user } = renderAt('/recipes/new', editor);
+    const name = await screen.findByLabelText('Name');
+    expect(screen.queryByLabelText('Garnish')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /More details/ }));
+    const inOrder = [
+      screen.getByRole('button', { name: 'Cancel' }), name, screen.getByRole('heading', { name: 'Ingredients' }),
+      screen.getByLabelText('Garnish'), screen.getByLabelText('Method and notes'), screen.getByRole('radiogroup', { name: 'Glass' }),
+      screen.getByLabelText('Description for guests'), screen.getByLabelText('Source'), screen.getByRole('button', { name: /Save recipe/ }),
+    ];
+    inOrder.slice(1).forEach((el, i) =>
+      expect(inOrder[i].compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy());
+  });
+
+  it('keeps what was typed in the details while they are folded away', async () => {
+    const { user } = renderAt('/recipes/new', editor);
+    const toggle = await screen.findByRole('button', { name: /More details/ });
+    await user.click(toggle);
+    await user.type(screen.getByLabelText('Garnish'), 'Lime wheel');
+    await user.click(toggle);
+    expect(screen.queryByLabelText('Garnish')).not.toBeInTheDocument();
+    await user.click(toggle);
+    expect(screen.getByLabelText('Garnish')).toHaveValue('Lime wheel');
+  });
+
+  it('shows the details of a recipe that has some', async () => {
+    renderAt('/recipes/5/edit', editor);
+    expect(await screen.findByLabelText('Garnish')).toHaveValue('Lemon twist');
+  });
+
+  it('goes up to the ingredients when they stop it saving', async () => {
+    const { user } = renderAt('/recipes/new', editor);
+    const box = await screen.findByRole('region', { name: 'Ingredients' });
+    box.scrollIntoView = vi.fn();
+    await user.type(screen.getByLabelText('Name'), 'Gimlet');
+    await user.click(screen.getByRole('button', { name: /Save recipe/ }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Add at least one ingredient.');
+    expect(box.scrollIntoView).toHaveBeenCalled();
+    expect(api.createRecipe).not.toHaveBeenCalled();
   });
 });

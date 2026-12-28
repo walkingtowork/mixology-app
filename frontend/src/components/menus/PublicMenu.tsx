@@ -120,7 +120,7 @@ function OrderingMenu({ menu, shareToken }: { menu: Menu; shareToken: string }) 
 
   return (
     <div className="public-menu" style={paletteStyle(menu)}>
-      <div className={`public-menu-page${status ? ' has-bar' : ''}`} inert={sheet !== null}>
+      <div className="public-menu-page" inert={sheet !== null}>
         <GuestPage
           menu={menu}
           guest={!menu.is_active ? <p className="guest-who">Not taking orders right now</p> : guestName && (

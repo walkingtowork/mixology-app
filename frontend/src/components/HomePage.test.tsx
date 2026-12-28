@@ -1,10 +1,11 @@
 import { screen, within } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as api from '../services/cocktailsApi';
 import { menu, negroni } from '../test/fixtures';
+import { asPhone } from '../test/media';
 import { renderAt } from '../test/render';
 import type { GlassType, MenuItem } from '../types/cocktails';
-import { MAX_DRINKS } from './ActiveMenu';
+import { MAX_DRINKS, MAX_DRINKS_PHONE } from './ActiveMenu';
 import HomePage from './HomePage';
 
 vi.mock('../services/cocktailsApi');
@@ -18,12 +19,11 @@ const old = menu({ id: 4, name: 'Last Month', is_active: false });
 const current = () => screen.findByRole('region', { name: 'Friday Night' });
 
 beforeEach(() => {
-  vi.mocked(api.fetchRecipes).mockResolvedValue([negroni]);
-  vi.mocked(api.fetchIngredients).mockResolvedValue([]);
-  vi.mocked(api.fetchCategories).mockResolvedValue([]);
   vi.mocked(api.fetchMenus).mockResolvedValue([old, friday]);
   vi.mocked(api.fetchMenu).mockResolvedValue(friday);
 });
+
+afterEach(() => { vi.unstubAllGlobals(); });
 
 describe('the home page', () => {
   it("shows the active menu's drinks, each opening its recipe", async () => {
@@ -44,6 +44,15 @@ describe('the home page', () => {
     expect(screen.getByRole('link', { name: '+ 3 more on the full menu' })).toHaveAttribute('href', '/menus/3');
   });
 
+  it('on a phone, shows as many drinks as fit', async () => {
+    asPhone();
+    const items = Array.from({ length: MAX_DRINKS_PHONE + 1 }, (_, i) => drink(i + 1, `Drink ${i + 1}`));
+    vi.mocked(api.fetchMenu).mockResolvedValue({ ...friday, items });
+    renderAt('/', <HomePage />);
+    expect(within(await current()).getAllByRole('listitem')).toHaveLength(MAX_DRINKS_PHONE);
+    expect(screen.getByRole('link', { name: '+ 1 more on the full menu' })).toBeInTheDocument();
+  });
+
   it('says so when the active menu has no drinks', async () => {
     vi.mocked(api.fetchMenu).mockResolvedValue({ ...friday, items: [] });
     renderAt('/', <HomePage />);
@@ -61,10 +70,10 @@ describe('the home page', () => {
     expect(await screen.findByRole('link', { name: 'Make your first menu' })).toHaveAttribute('href', '/menus/new');
   });
 
-  it('still shows the counts when the menu fails to load', async () => {
+  it('says so when the menu fails to load, with a way to Menus', async () => {
     vi.mocked(api.fetchMenus).mockRejectedValue(new Error('offline'));
     renderAt('/', <HomePage />);
     expect(await screen.findByRole('alert')).toHaveTextContent("Couldn't load the current menu.");
-    expect(await screen.findByRole('link', { name: /1\s*Recipes/ })).toHaveAttribute('href', '/recipes');
+    expect(screen.getByRole('link', { name: 'Go to Menus' })).toHaveAttribute('href', '/menus');
   });
 });

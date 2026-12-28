@@ -3,7 +3,7 @@ import { fold } from '../../utils/letters';
 
 /*
  * Reads an ingredient line written the way recipes are written: "¾ oz lime juice",
- * "1 1/2 oz rye", "2 dashes Angostura", "barspoon of maraschino", "rinse absinthe".
+ * "1 1/2 oz rye", ".5 oz gin", "2 dashes Angostura", "barspoon of maraschino", "rinse absinthe".
  * The amount and unit come off the front; the rest is matched against the user's bar.
  *
  * Used by the recipe editor, one line at a time, and later by paste-to-import, a whole
@@ -39,7 +39,7 @@ const UNIT_PATTERN = [...Object.keys(UNIT_WORDS), ...CL_WORDS]
   .join('|');
 
 // Mixed and plain fractions first, so "3/4" isn't read as 3 followed by "/4".
-const NUMBER = String.raw`(?:\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:[.,]\d+)?(?:\s*[¼½¾⅓⅔⅛⅜⅝⅞])?|[¼½¾⅓⅔⅛⅜⅝⅞])`;
+const NUMBER = String.raw`(?:\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:[.,]\d+)?(?:\s*[¼½¾⅓⅔⅛⅜⅝⅞])?|[.,]\d+|[¼½¾⅓⅔⅛⅜⅝⅞])`;
 const AMOUNT_RE = new RegExp(String.raw`^(${NUMBER})(?:\s*(?:-|–|to)\s*${NUMBER})?`, 'i');
 const UNIT_RE = new RegExp(String.raw`^(${UNIT_PATTERN})\b\.?`, 'i');
 

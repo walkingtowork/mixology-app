@@ -60,12 +60,10 @@ export default function IngredientsPage() {
   const openId = match?.params.id;
   const panelLabel = openId === 'categories' ? 'Categories' : openId === 'new' ? 'New ingredient' : 'Ingredient';
   const panelBox = useRef<HTMLElement>(null);
-  // A newly opened panel starts at its top: the panel's column, or the page on a phone.
+  // A newly opened panel starts at the top of its column. On a phone it's a page (PageScroll).
   useLayoutEffect(() => {
-    if (!openId) return;
-    if (phone) window.scrollTo?.(0, 0);
-    else if (panelBox.current) panelBox.current.scrollTop = 0;
-  }, [openId, phone]);
+    if (openId && panelBox.current) panelBox.current.scrollTop = 0;
+  }, [openId]);
 
   const head = (
     <IngredientsHead

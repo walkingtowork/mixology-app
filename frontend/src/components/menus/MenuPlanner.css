@@ -5,7 +5,7 @@
 .planner {
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(300px, 36%, 380px);
-  height: 100vh;
+  height: 100dvh;
 }
 
 /* Look needs room for the guest preview; the drinks stay in view beside it. */

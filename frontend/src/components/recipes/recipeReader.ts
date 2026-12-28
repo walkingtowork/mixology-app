@@ -94,7 +94,7 @@ function tidyName(name: string): string {
  */
 function isIngredient(line: string, r: ReadLine): boolean {
   if (!r.rest || !/\p{L}/u.test(r.rest)) return false;
-  if (r.amount !== null && /^[\d¼½¾⅓⅔⅛⅜⅝⅞]/.test(line)) return true;
+  if (r.amount !== null && /^(?:[.,]?\d|[¼½¾⅓⅔⅛⅜⅝⅞])/.test(line)) return true;
   return r.unit !== null && r.rest.split(/\s+/).length <= 3;
 }
 

@@ -224,7 +224,22 @@ link" is shown as coming later.
      cut off: measure the elements, not the page.
    - **A bar fixed to an edge is solid and reaches that edge**, so what scrolled behind it never
      shows again on the far side: the bar of ticked actions rests on the tab bar, the guest's order
-     bar stands on a solid strip, and the top and tab bars carry on past the screen's edge.
+     bar stands on a solid strip.
+   - **The phone app is locked to the screen**, and only its middle scrolls, between the bars. When
+     the page itself scrolled, Safari hid its toolbar, which left the tab bar floating above the
+     bottom and stretched the top. The cost: Safari's toolbar stays on screen, and there's no
+     pull-to-refresh. The guest page works the same way.
+     In their place: a "Back to top" arrow in the top bar once you're a screen down, and a
+     refresh button beside the Orders heading.
+   - **Home has no counts**, at any width: the nav goes to the same places. On a phone it fits the
+     screen: at most 8 drinks, and the row of glasses only if there's room.
+   - **The recipe form on a phone** is for jotting down: Name, Ingredients, then Save. Garnish,
+     Method, Glass, Description and Source fold under "More details", which starts open when the
+     recipe already has any of them. Cancel is small, beside the title.
+   - **An order opened by hand on a phone** glides up to sit just under the top bar.
+     Closing it, or serving everyone waiting for it, goes back to the start of the queue.
+   - **A new page starts at its top**; Back, and a list's own "← Recipes" link, return to where
+     you were (`layout/PageScroll.tsx`).
    - **Text inputs are at least 1rem.** iOS zooms the page in on smaller ones, which then pans
      sideways.
 

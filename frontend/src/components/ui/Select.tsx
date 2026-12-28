@@ -30,10 +30,22 @@ interface SelectProps<T extends string> {
   id?: string;
 }
 
-/** Room the open list needs: its max-height in Select.css, plus the gap and a margin. */
+/** Room the open list would like: its max-height in Select.css, plus the gap and a margin. */
 const LIST_ROOM = 320;
+const LIST_MARGIN = 20;
 /** Width a list of long names can take. With less than this to the right, it lines up on the right. */
 const LIST_WIDTH = 300;
+
+/** What a list opened from `el` can be seen in: the window, less whatever it scrolls inside. */
+function visibleSpan(el: Element) {
+  let [top, bottom] = [0, window.innerHeight];
+  for (let box = el.parentElement; box && box !== document.body; box = box.parentElement) {
+    if (!/auto|scroll/.test(getComputedStyle(box).overflowY)) continue;
+    const rect = box.getBoundingClientRect();
+    [top, bottom] = [Math.max(top, rect.top), Math.min(bottom, rect.bottom)];
+  }
+  return { top, bottom };
+}
 
 /**
  * A styled replacement for a native <select>: a button that opens a listbox of options.
@@ -46,6 +58,7 @@ export default function Select<T extends string>({
 }: SelectProps<T>) {
   const [open, setOpen] = useState(false);
   const [upwards, setUpwards] = useState(false);
+  const [room, setRoom] = useState(LIST_ROOM);
   const [alignEnd, setAlignEnd] = useState(false);
   const [active, setActive] = useState(0);
   const root = useRef<HTMLDivElement>(null);
@@ -72,8 +85,11 @@ export default function Select<T extends string>({
   const openList = () => {
     if (button.current) {
       const { top, bottom, left } = button.current.getBoundingClientRect();
-      const below = window.innerHeight - bottom;
-      setUpwards(below < LIST_ROOM && top > below);
+      const span = visibleSpan(button.current);
+      const [above, below] = [top - span.top, span.bottom - bottom];
+      const up = below < LIST_ROOM && above > below;
+      setUpwards(up);
+      setRoom(Math.min(LIST_ROOM, up ? above : below));
       setAlignEnd(left + LIST_WIDTH > window.innerWidth);
     }
     setActive(Math.max(0, options.findIndex(o => o.value === value)));
@@ -140,7 +156,7 @@ export default function Select<T extends string>({
         </svg>
       </button>
       {open && (
-        <ul className="select-list" role="listbox" id={listId} aria-label={label}>
+        <ul className="select-list" style={{ maxHeight: room - LIST_MARGIN }} role="listbox" id={listId} aria-label={label}>
           {options.map((option, i) => (
             <li
               key={option.value}

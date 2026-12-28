@@ -7,6 +7,8 @@ import GlassIcon from './ui/GlassIcon';
 
 /** How many drinks the home page shows; the full menu has the rest. */
 export const MAX_DRINKS = 10;
+/** Four rows of two: as many as fit a small phone without scrolling. */
+export const MAX_DRINKS_PHONE = 8;
 
 type State =
   | { status: 'loading' }
@@ -22,7 +24,7 @@ async function load(): Promise<State> {
 }
 
 /** The active menu on the home page: each of its drinks one click from its recipe. */
-export default function ActiveMenu() {
+export default function ActiveMenu({ max }: { max: number }) {
   const [state, setState] = useState<State>({ status: 'loading' });
 
   useEffect(() => {
@@ -33,7 +35,7 @@ export default function ActiveMenu() {
     return () => { ignore = true; };
   }, []);
 
-  // Holds the space, so the counts below don't jump when the drinks arrive.
+  // Holds the space, so the glasses below don't jump when the drinks arrive.
   if (state.status === 'loading') return <div className="home-menu home-menu--loading" />;
 
   if (state.status === 'failed') {
@@ -55,7 +57,7 @@ export default function ActiveMenu() {
   }
 
   const { menu } = state;
-  const more = menu.items.length - MAX_DRINKS;
+  const more = menu.items.length - max;
   return (
     <section className="home-menu" aria-labelledby="home-menu-name">
       <div className="home-menu-head">
@@ -70,7 +72,7 @@ export default function ActiveMenu() {
         <p className="home-menu-note">No drinks on it yet.</p>
       ) : (
         <ul className="home-drinks">
-          {menu.items.slice(0, MAX_DRINKS).map(({ id, recipe }) => (
+          {menu.items.slice(0, max).map(({ id, recipe }) => (
             <li key={id}>
               <Link to={`/recipes/${recipe.id}`} className="home-drink">
                 <span className="home-drink-tile">
