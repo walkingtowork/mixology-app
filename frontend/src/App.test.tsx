@@ -8,7 +8,7 @@ import { renderAt } from './test/render';
 
 vi.mock('./services/cocktailsApi');
 
-const loginHeading = () => screen.findByRole('heading', { name: 'What are we making tonight?' });
+const loginHeading = () => screen.findByRole('heading', { name: 'Sign in' });
 const accountChip = () => screen.findByRole('button', { name: 'Account: walkingtowork' });
 
 async function signIn(u: ReturnType<typeof renderAt>['user'], identifier = 'walkingtowork') {

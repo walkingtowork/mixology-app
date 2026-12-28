@@ -19,7 +19,7 @@ import SignupPage from './components/auth/SignupPage';
 import LoginPage from './components/auth/LoginPage';
 import ForgotPasswordPage from './components/auth/ForgotPasswordPage';
 import ResetPasswordPage from './components/auth/ResetPasswordPage';
-import PersonalInfoPage from './components/auth/PersonalInfoPage';
+import AccountPage from './components/auth/AccountPage';
 import AuthProvider from './auth/AuthProvider';
 import RequireAuth from './auth/RequireAuth';
 import AppShell from './components/layout/AppShell';
@@ -57,7 +57,7 @@ function SignedInApp() {
           <Route path="/menus/:id/edit" element={<MenuEditRedirect />} />
           <Route path="/menus/:id/stats" element={<MenuStats />} />
           <Route path="/orders" element={<OrdersPage />} />
-          <Route path="/account" element={<PersonalInfoPage />} />
+          <Route path="/account" element={<AccountPage />} />
         </Routes>
       </AppShell>
     </OrdersProvider>

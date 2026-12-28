@@ -5,10 +5,10 @@ import { checkInvite } from '../../services/cocktailsApi';
 import Button from '../ui/Button';
 import FormField from '../ui/FormField';
 import LoadingSpinner from '../ui/LoadingSpinner';
-import AuthHeader from './AuthHeader';
+import AuthPage from './AuthPage';
 import NewPasswordFields from './NewPasswordFields';
-import './LoginPage.css';
 
+const GREETING = 'Welcome to The\u00a0Bar\u00a0Cart';   // the name stays on one line
 const USERNAME_PATTERN = /^[A-Za-z0-9]+$/;
 
 /** Where an invite link lands: check the invite, then create an account with it. */
@@ -31,34 +31,32 @@ export default function SignupPage() {
   }, [token]);
 
   if (joined) return <Navigate to="/" replace />;
-  if (loading || invite === 'checking') return <LoadingSpinner />;
-
-  const header = <AuthHeader title="Welcome to The Bar Cart" />;
+  if (loading || invite === 'checking') {
+    return (
+      <AuthPage title="Create your account" greeting={GREETING}>
+        <LoadingSpinner label="Checking your invite…" />
+      </AuthPage>
+    );
+  }
 
   // Signing up here would replace the current session, and use up the invite for nothing.
   if (user) {
     return (
-      <div className="login-page">
-        <div className="login-form">
-          {header}
-          <p className="login-subtitle">
-            You're signed in as <strong>{user.username}</strong>. Log out to use this invite.
-          </p>
-          <Button variant="primary" onClick={logout}>Log out</Button>
-        </div>
-      </div>
+      <AuthPage title="You're already signed in" greeting={GREETING}>
+        <p className="muted">
+          You're signed in as <strong>{user.username}</strong>. Log out to use this invite.
+        </p>
+        <Button variant="primary" onClick={logout}>Log out</Button>
+      </AuthPage>
     );
   }
 
   if (invite !== 'ok') {
     return (
-      <div className="login-page">
-        <div className="login-form">
-          {header}
-          <p className="login-error login-error-centered" role="alert">{invite}</p>
-          <p className="login-subtitle">Ask whoever invited you for a new link.</p>
-        </div>
-      </div>
+      <AuthPage title="Create your account" greeting={GREETING}>
+        <p className="form-error" role="alert">{invite}</p>
+        <p className="muted">Ask whoever invited you for a new link.</p>
+      </AuthPage>
     );
   }
 
@@ -81,46 +79,45 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="login-page">
-      <form className="login-form" onSubmit={handleSubmit}>
-        {header}
-        <p className="login-subtitle">You've been invited. Create your account.</p>
-        <FormField label="Username" htmlFor="signup-username" error={usernameProblem}>
-          <input
-            id="signup-username"
-            type="text"
-            value={username}
-            onChange={e => setUsername(e.target.value)}
-            autoComplete="username"
-            autoCapitalize="none"
-            autoCorrect="off"
-            spellCheck={false}
-            autoFocus
-          />
-        </FormField>
-        <FormField label="Email" htmlFor="signup-email">
-          <input
-            id="signup-email"
-            type="email"
-            value={email}
-            onChange={e => setEmail(e.target.value)}
-            autoComplete="email"
-            autoCapitalize="none"
-            spellCheck={false}
-          />
-        </FormField>
-        <NewPasswordFields
-          idPrefix="signup"
-          password={password}
-          confirm={confirm}
-          onPasswordChange={setPassword}
-          onConfirmChange={setConfirm}
+    <AuthPage title="Create your account" greeting={GREETING} onSubmit={handleSubmit}>
+      <p className="muted">You've been invited. Pick a username and password to get started.</p>
+      <FormField label="Username" htmlFor="signup-username" error={usernameProblem}>
+        <input
+          id="signup-username"
+          className="form-input"
+          type="text"
+          value={username}
+          onChange={e => setUsername(e.target.value)}
+          autoComplete="username"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          autoFocus
         />
-        {error && <p className="login-error" role="alert">{error}</p>}
-        <Button type="submit" variant="primary" disabled={submitting || !ready}>
-          {submitting ? 'Creating your account…' : 'Create account'}
-        </Button>
-      </form>
-    </div>
+      </FormField>
+      <FormField label="Email" htmlFor="signup-email">
+        <input
+          id="signup-email"
+          className="form-input"
+          type="email"
+          value={email}
+          onChange={e => setEmail(e.target.value)}
+          autoComplete="email"
+          autoCapitalize="none"
+          spellCheck={false}
+        />
+      </FormField>
+      <NewPasswordFields
+        idPrefix="signup"
+        password={password}
+        confirm={confirm}
+        onPasswordChange={setPassword}
+        onConfirmChange={setConfirm}
+      />
+      {error && <p className="form-error" role="alert">{error}</p>}
+      <Button type="submit" variant="primary" disabled={submitting || !ready}>
+        {submitting ? 'Creating your account…' : 'Create account'}
+      </Button>
+    </AuthPage>
   );
 }

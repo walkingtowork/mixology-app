@@ -80,7 +80,7 @@ Orders nav badge collision (`.nav-orders` and `.nav-link.active` use the identic
 `--color-accent` on `--color-accent-light` pair, `App.css:88` and `:62`, so a nav page looks
 like it has two selected items). Both are fixed by step 1: semantic tokens in
 `styles/theme.css`, and an Orders count badge distinct from the current-page pill. The old
-`--color-*` aliases go once every page is rebuilt.
+`--color-*` aliases are gone (step 7b-2).
 
 - [x] **Design direction** (5) — chose A "Island cozy" on 2026-12-26 over B "Last call" and
       C "Card catalog". Spec, build order and the B/C tokens (for a future theme switcher):

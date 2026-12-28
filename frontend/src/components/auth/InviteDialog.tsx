@@ -79,12 +79,12 @@ export default function InviteDialog({ onClose }: { onClose: () => void }) {
 
   return createPortal(
     <div className="invite-screen" role="dialog" aria-modal="true" aria-labelledby="invite-title">
-      <button className="invite-close" onClick={onClose} aria-label="Close">✕</button>
+      <button className="invite-close" onClick={onClose} autoFocus aria-label="Close">✕</button>
       <h2 className="invite-title" id="invite-title">Join The Bar Cart</h2>
 
       {error ? (
         <>
-          <p className="invite-error" role="alert">{error}</p>
+          <p className="form-error" role="alert">{error}</p>
           <Button variant="secondary" onClick={newCode}>Try again</Button>
         </>
       ) : (
@@ -103,15 +103,16 @@ export default function InviteDialog({ onClose }: { onClose: () => void }) {
               <div className="invite-link">
                 <input
                   ref={linkRef}
+                  className="form-input"
                   type="text"
                   value={invite?.url ?? ''}
                   readOnly
                   aria-label="Invite link"
                   onFocus={e => e.target.select()}
                 />
-                <button type="button" onClick={copyLink} disabled={!invite}>
+                <Button type="button" onClick={copyLink} disabled={!invite}>
                   {copied ? 'Copied' : 'Copy'}
-                </button>
+                </Button>
               </div>
               <Button variant="secondary" onClick={newCode} disabled={!invite}>New code</Button>
             </>

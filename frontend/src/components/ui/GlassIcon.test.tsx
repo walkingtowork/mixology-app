@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { GLASS_OPTIONS } from '../../types/cocktails';
+import { GLASSES } from '../../types/cocktails';
 import { renderAt } from '../../test/render';
 import GlassIcon from './GlassIcon';
 
 describe('GlassIcon', () => {
-  it.each(GLASS_OPTIONS)('draws the $label, named on hover', ({ value, label }) => {
+  it.each(GLASSES)('draws the $label, named on hover', ({ value, label }) => {
     const { container } = renderAt('/', <GlassIcon glass={value} />);
     const icon = container.firstElementChild;
     expect(icon).toHaveAttribute('title', label);

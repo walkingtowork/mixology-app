@@ -16,9 +16,6 @@ export const GLASSES = [
 
 export type GlassType = (typeof GLASSES)[number]['value'];
 
-/** For dropdowns and pickers. */
-export const GLASS_OPTIONS: readonly { value: GlassType; label: string }[] = GLASSES;
-
 export const GLASS_LABELS = Object.fromEntries(GLASSES.map(g => [g.value, g.label])) as Record<GlassType, string>;
 
 export type StockLevel = 0 | 25 | 50 | 75 | 100;

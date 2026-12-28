@@ -4,13 +4,13 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: var(--space-6) var(--space-4);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  padding: 24px 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card-sm);
   text-decoration: none;
   color: inherit;
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--lip);
 }
 
 a.stat-card {
@@ -18,29 +18,29 @@ a.stat-card {
 }
 
 a.stat-card:hover {
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--lip-card);
   transform: translateY(-2px);
-  border-color: var(--color-accent-border);
+  border-color: var(--primary);
   text-decoration: none;
   color: inherit;
 }
 
 .stat-card-value {
   font-family: var(--font-display);
-  color: var(--color-accent);
+  color: var(--primary);
   line-height: 1;
-  margin-bottom: var(--space-2);
+  margin-bottom: 8px;
   text-align: center;
-  font-size: var(--text-4xl);
+  font-size: 2.25rem;
   font-weight: 700;
   min-height: 2.25rem;
   font-variant-numeric: tabular-nums;
 }
 
 .stat-card-label {
-  font-size: var(--text-xs);
+  font-size: 0.75rem;
   font-weight: 600;
-  color: var(--color-text-secondary);
+  color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 0.07em;
   text-align: center;
@@ -50,12 +50,12 @@ a.stat-card:hover {
   .stat-card {
     flex-direction: row;
     justify-content: center;
-    gap: var(--space-4);
-    padding: var(--space-4) var(--space-6);
+    gap: 16px;
+    padding: 16px 24px;
   }
 
   .stat-card-value {
     margin-bottom: 0;
-    font-size: var(--text-2xl);
+    font-size: 1.5rem;
   }
 }
