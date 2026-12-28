@@ -431,6 +431,7 @@
   z-index: 151;
   width: min(680px, 100%);
   overflow-y: auto;
+  overscroll-behavior: contain;
   background: var(--bg);
   border-left: 2px dashed var(--line);
   box-shadow: var(--shadow-popover);

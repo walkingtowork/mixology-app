@@ -185,7 +185,7 @@ link" is shown as coming later.
    field. Black art (bats, cat, cobweb) gets the lighter dusk palette, as it vanishes on night.
    As built: looks are tried out in the preview and kept with "Save look", which asks first when
    the menu is live; the saved look stays marked meanwhile; a narrow panel (small laptops, tablets,
-   phones) puts the looks in a strip above the preview; `/menus/new` asks only for a name. The
+   phones) puts the looks in rows above the preview; `/menus/new` asks only for a name. The
    preview is its own component (`menus/GuestPage.tsx`) for step 7 to put on the real page.
 7. The rest of the pages. **7a**: the guest menu, with full-background theming. As built: the
    status bar appears with the first order and opens "Your orders" (cancel, change name); it
@@ -200,14 +200,14 @@ link" is shown as coming later.
    goes back to single amounts once they are served; the open drink never changes under you while
    someone waits for it; waits of 10 minutes or more are red; cancelling asks first. The whole app
    checks for orders every 15 seconds while on screen, so the nav's count is live too. Stats opens
-   with the favorite, then draws a glass per drink ordered, becoming bars once any drink passes
-   20 (`menus/stats.ts`). Glasses on phones are a trial: the user leaned towards bars there.
+   with the favorite, then draws a glass per drink ordered, or bars for every drink when
+   one of them has more glasses than fit on one line, on any screen (`menus/stats.ts`).
    **7b-2**: account as a tidy list whose rows open to change, and the signed-out pages (sign in,
    invite, forgot and reset password) with a back bar of glasses beside the form (above it, one
    shelf, on a phone). As built: rows open on their own, so a half-typed one is never lost to
    another; saving closes the row and says so; the invite page greets with "Welcome to The Bar
    Cart"; sign in gained a Show button. The old `--color-*` style names are gone.
-8. **Glasses done, mobile polish next** (its own PR). What changed, all in `ui/GlassIcon.tsx`:
+8. **Glasses, then mobile polish** (its own PR, below). The glasses, all in `ui/GlassIcon.tsx`:
    - **Rocks:** one large cube, flat on the bottom of the glass.
    - **Old Fashioned:** no ice.
    - **Hurricane:** filled to just below the rim, with a pineapple wedge on it. The glass is drawn
@@ -217,6 +217,16 @@ link" is shown as coming later.
      per drink, so every Hurricane drink would turn blue. It belongs with the liquid colours
      ticket in `backlog.md`.
    - **Collins:** keeps its three small cubes for now.
+
+   Mobile polish, the rules the user set, to hold for new screens too:
+   - **Nothing scrolls sideways.** Filter chips and the Look tab's choices wrap onto more rows.
+     `html` and `body` clip what's too wide, so a page that doesn't scroll sideways may still be
+     cut off: measure the elements, not the page.
+   - **A bar fixed to an edge is solid and reaches that edge**, so what scrolled behind it never
+     shows again on the far side: the bar of ticked actions rests on the tab bar, the guest's order
+     bar stands on a solid strip, and the top and tab bars carry on past the screen's edge.
+   - **Text inputs are at least 1rem.** iOS zooms the page in on smaller ones, which then pans
+     sideways.
 
 ---
 

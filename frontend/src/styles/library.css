@@ -53,7 +53,7 @@
   min-width: 0;
   border: none;
   background: none;
-  font-size: 0.95rem;
+  font-size: 1rem; /* iOS zooms the page in on anything smaller */
   font-weight: 600;
 }
 
@@ -72,28 +72,12 @@
   text-align: center;
 }
 
-/* ── Filter chips: one line that scrolls sideways, so they never push the list down ── */
+/* ── Filter chips: they wrap, and never scroll sideways ── */
 .library-chips {
   display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  margin: 0 -24px;
-  padding: 2px 24px 6px;
-  scrollbar-width: none;
-}
-
-.library-chips::-webkit-scrollbar {
-  display: none;
-}
-
-.library-chips .chip {
-  flex-shrink: 0;
-}
-
-/* Few enough to fit, or with a dropdown among them, which a scrolling line would cut off. */
-.library-chips--wrap {
   flex-wrap: wrap;
-  overflow: visible;
+  gap: 8px;
+  padding: 2px 0 6px;
 }
 
 .library-status {
@@ -268,15 +252,11 @@
   }
 
   .library-chips {
-    margin: 0 -16px;
-    padding: 2px 16px 6px;
-  }
-
-  .library-chips--wrap {
     gap: 6px;
   }
 
-  .library-chips--wrap .chip {
+  .library-chips .chip {
+    gap: 4px;
     padding: 0 9px;
   }
 

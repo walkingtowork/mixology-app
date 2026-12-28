@@ -188,6 +188,27 @@
     border-bottom: 2px dashed var(--line);
   }
 
+  /* Both bars carry on past the edge of the page. A phone can show a strip of it there (behind
+     the clock, or below the tab bar as the browser's own bar slides away), and what has scrolled
+     behind a bar mustn't come out the other side. */
+  .topbar::before,
+  .tabbar::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 100px;
+    background: inherit;
+  }
+
+  .topbar::before {
+    bottom: 100%;
+  }
+
+  .tabbar::after {
+    top: 100%;
+  }
+
   .tabbar {
     position: fixed;
     left: 0;
@@ -199,7 +220,7 @@
     grid-auto-columns: minmax(0, 1fr);
     gap: 2px;
     height: calc(var(--tabbar-height) + env(safe-area-inset-bottom));
-    padding: 6px 6px env(safe-area-inset-bottom);
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
     background: var(--surface);
     border-top: 2px solid var(--line);
   }
@@ -215,6 +236,7 @@
     color: var(--text-muted);
     font-size: 0.7rem;
     font-weight: 800;
+    line-height: 1.3;
     text-decoration: none;
   }
 

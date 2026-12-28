@@ -116,7 +116,8 @@ like it has two selected items). Both are fixed by step 1: semantic tokens in
 - [x] **Revise a few glasses** (2) — step 8: one large cube in Rocks, no ice in Old Fashioned,
       Hurricane filled almost to the rim with a pineapple wedge. Its Blue Hawaii blue waits for
       the different colours ticket above
-- [ ] **Mobile polish** (5)
+- [x] **Mobile polish** (5) — step 8: no sideways scrolling, solid bars that reach the edge, stats
+      glasses that turn to bars when they'd wrap
 - [x] **Paste a recipe to import** (5) — step 4: `/recipes/import`, read by
       `recipes/recipeReader.ts` on top of the line reader. Lines with no amount ("Absinthe,
       to rinse", "Top with soda") go to the notes rather than guessing an amount

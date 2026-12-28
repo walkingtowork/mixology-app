@@ -1,6 +1,6 @@
 /*
  * The Look tab. Laid out by the panel's width: the looks in a column beside the preview when
- * there's room, or in a strip that scrolls sideways above it.
+ * there's room, or in rows above it, which wrap and never scroll sideways.
  */
 .look {
   flex: 1 0 420px;
@@ -13,7 +13,7 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  height: 100%;
+  padding-bottom: 24px;
 }
 
 .look-choose {
@@ -30,16 +30,19 @@
   font-size: 0.9rem;
 }
 
-/* ── The choices, as strips ── */
+/* ── The choices, in rows ── */
 .look-picks:not(.look-picks--mix),
 .look-picks--mix .look-tiles {
-  display: flex;
-  gap: 10px;
-  overflow-x: auto;
-  scrollbar-width: thin;
-  /* Room for the outline around the chosen one. */
-  margin: 0 -5px;
-  padding: 5px 5px 8px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(65px, 1fr)); /* four across on a phone */
+  gap: 12px 10px;
+  padding: 5px 0 8px; /* room for the outline around the chosen one */
+}
+
+/* Smaller, five across, as there are two sets of them above the preview. */
+.look-picks--mix .look-tiles {
+  grid-template-columns: repeat(auto-fill, minmax(62px, 1fr));
+  gap: 10px 8px;
 }
 
 .look-picks--mix {
@@ -48,13 +51,13 @@
   gap: 6px;
 }
 
-.look-group,
-.look-picks:not(.look-picks--mix) .look-tiles {
-  display: flex;
-  gap: 10px;
+/* The ready-made looks run on from one group to the next. */
+.look-picks:not(.look-picks--mix) :is(.look-group, .look-tiles) {
+  display: contents;
 }
 
 .look-picks--mix .look-group {
+  display: flex;
   flex-direction: column;
   gap: 2px;
 }
@@ -66,12 +69,11 @@
 }
 
 .look-picks:not(.look-picks--mix) .look-group-name {
-  display: none; /* a strip has no room for them; the groups keep their names for screen readers */
+  display: none; /* the rows have no room for them; the groups keep their names for screen readers */
 }
 
 .look-tile {
   position: relative; /* holds its hidden radio, so focusing it can't scroll the page */
-  flex: 0 0 78px;
   display: flex;
   flex-direction: column;
   gap: 5px;
@@ -167,11 +169,8 @@
   flex: 0 1 auto;
   box-sizing: content-box;
   width: calc(390px * var(--preview-zoom));
-  height: calc(844px * var(--preview-zoom));
-  min-height: 0;
-  overflow-x: hidden;
-  overflow-y: auto;
-  scrollbar-width: none; /* like a phone's; a classic one would cover the page */
+  min-height: calc(844px * var(--preview-zoom)); /* shown whole; what's around it scrolls */
+  overflow: hidden;
   border: 7px solid var(--text);
   border-radius: 34px;
   background: var(--text);
@@ -184,7 +183,7 @@
 
 .look-page {
   width: 390px;
-  min-height: 100%;
+  min-height: 844px;
   display: grid;
   zoom: var(--preview-zoom);
 }
@@ -195,6 +194,20 @@
     grid-template-columns: 190px minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr);
     gap: 14px;
+    height: 100%;
+    padding-bottom: 0;
+  }
+
+  /* As tall as there's room for, scrolling inside like a phone. */
+  .look-frame {
+    height: calc(844px * var(--preview-zoom));
+    min-height: 0;
+    overflow: hidden auto;
+    scrollbar-width: none; /* a classic one would cover the page */
+  }
+
+  .look-page {
+    min-height: 100%;
   }
 
   .look-picks,
@@ -209,7 +222,9 @@
     padding: 5px 5px 16px;
   }
 
-  .look-picks .look-group {
+  .look-picks .look-group,
+  .look-picks:not(.look-picks--mix) .look-group {
+    display: flex;
     flex-direction: column;
     gap: 7px;
   }
@@ -223,8 +238,6 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
-    overflow: visible;
-    margin: 0;
     padding: 0;
   }
 
@@ -250,22 +263,12 @@
   }
 }
 
-@media (max-width: 767px) { /* PHONE_QUERY: the page scrolls, so the preview shows whole */
+@media (max-width: 767px) { /* PHONE_QUERY: the page scrolls, so this is as tall as what's in it */
   .look {
     flex: none;
   }
 
   .look-layout {
-    height: auto;
-  }
-
-  .look-frame {
-    height: auto;
-    min-height: calc(844px * var(--preview-zoom));
-    overflow: hidden;
-  }
-
-  .look-page {
-    min-height: 844px;
+    padding-bottom: 0;
   }
 }
