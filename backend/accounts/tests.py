@@ -16,7 +16,7 @@ from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APIClient, APITestCase
 
-from .models import Invite
+from .models import AVATAR_CHOICES, Invite
 from .password_reset import reset_url
 
 User = get_user_model()
@@ -856,8 +856,8 @@ class ProfileTests(APITestCase):
         self.user.refresh_from_db()
         self.assertEqual(self.user.avatar_glass, '')
 
-    def test_avatar_can_be_a_hurricane_or_tiki_mug(self):
-        for glass in ('hurricane', 'tiki_mug'):
+    def test_avatar_can_be_any_glass_or_bar_cart(self):
+        for glass, _ in AVATAR_CHOICES:
             self.assertEqual(self.patch({'avatar_glass': glass}).status_code, status.HTTP_200_OK)
             self.user.refresh_from_db()
             self.assertEqual(self.user.avatar_glass, glass)

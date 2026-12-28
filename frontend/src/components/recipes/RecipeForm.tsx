@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { FormEvent, KeyboardEvent, ReactNode } from 'react';
 import { fetchIngredients, fetchRecipe } from '../../services/cocktailsApi';
 import { PHONE_QUERY, useMediaQuery } from '../../hooks/useMediaQuery';
-import type { Ingredient, Recipe } from '../../types/cocktails';
+import { GLASSES, type Ingredient, type Recipe } from '../../types/cocktails';
 import Button from '../ui/Button';
 import GlassPicker from '../ui/GlassPicker';
 import LoadingSpinner from '../ui/LoadingSpinner';
@@ -210,7 +210,7 @@ export default function RecipeForm({ recipeId, draft, className = '', back, back
   const glass = (
     <div className="editor-glass">
       <span className="form-label" aria-hidden="true">Glass</span>
-      <GlassPicker label="Glass" value={fields.glass} onChange={g => set('glass', g)} />
+      <GlassPicker label="Glass" options={GLASSES} value={fields.glass} onChange={g => set('glass', g)} />
     </div>
   );
   const ingredientLines = (

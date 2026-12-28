@@ -48,6 +48,14 @@ const PINEAPPLE = () => (
   </g>
 );
 
+/** A cherry sitting in the drink, its stem over the rim. */
+const CHERRY = () => (
+  <g stroke="var(--glass-ink)" strokeLinecap="round">
+    <path d="M24.6 13.4 Q25.4 8 30 6" fill="none" strokeWidth="1.5" />
+    <circle cx="24" cy="15.8" r="3" fill="var(--glass-cherry)" strokeWidth="1.3" />
+  </g>
+);
+
 const SHAPES: Record<GlassType, Shape> = {
   rocks: {
     liquid: 'M10.1 22.5 L10.9 32 Q11.2 33.4 13 33.4 L27 33.4 Q28.8 33.4 29.1 32 L29.9 22.5 Z',
@@ -73,6 +81,7 @@ const SHAPES: Record<GlassType, Shape> = {
   coupe: {
     liquid: 'M8.3 14.5 Q9.8 21.8 20 21.8 Q30.2 21.8 31.7 14.5 Z',
     lines: ['M7 12 Q7 23 20 23 Q33 23 33 12', 'M7 12 L33 12', 'M20 23 L20 33', 'M13 34 L27 34'],
+    garnish: CHERRY,
   },
   champagne_flute: {
     liquid: 'M14.85 10 Q14.7 20 20 22.6 Q25.3 20 25.15 10 Z',

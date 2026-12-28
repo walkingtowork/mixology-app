@@ -4,6 +4,7 @@ import App from '../../App';
 import * as api from '../../services/cocktailsApi';
 import { user } from '../../test/fixtures';
 import { renderAt } from '../../test/render';
+import { PICTURES } from '../../types/cocktails';
 
 vi.mock('../../services/cocktailsApi');
 
@@ -95,6 +96,17 @@ describe('changing a row', () => {
     expect(api.updateProfile).toHaveBeenCalledWith({ avatar_glass: 'coupe' });
     await saved('Saved');
     expect(within(await accountChip()).queryByText('W')).not.toBeInTheDocument();
+  });
+
+  it('offers the bar carts and the shaker as pictures too', async () => {
+    vi.mocked(api.updateProfile).mockResolvedValue({ ...me, avatar_glass: 'cart_trolley' });
+    const { user: u } = renderAt('/account', <App />);
+    const form = await change(u, 'picture');
+    expect(form.getAllByRole('radio')).toHaveLength(PICTURES.length + 1);   // and the initial
+    await u.click(form.getByRole('radio', { name: 'Bar Cart' }));
+    await u.click(form.getByRole('button', { name: 'Save' }));
+    expect(api.updateProfile).toHaveBeenCalledWith({ avatar_glass: 'cart_trolley' });
+    await saved('Saved');
   });
 
   it('forgets what was typed when closed, and leaves other open rows alone', async () => {

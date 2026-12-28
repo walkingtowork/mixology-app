@@ -103,9 +103,8 @@ like it has two selected items). Both are fixed by step 1: semantic tokens in
 - [x] **Menus and the public menu** (8) — steps 6 and 7a
 - [x] **Orders and account screens** (5) — orders and stats (step 7b-1), account and the
       signed-out pages (step 7b-2)
-- [ ] **A better logo** (3) — asked for by the user 2026-12-28: the bar cart in the top left
-      corner looks a bit like a robot's head. Draw a few different approaches and show them
-      rendered, at the sizes they are used. `layout/BrandMark.tsx`
+- [x] **A better logo** (3) — the two-shelf trolley, picked 2026-12-28 to try for a while, with a tab
+      icon and a home screen icon. All five options, and how to switch, are in `design/logo/`
 - [ ] **Drinks in different colours** (8) — asked for by the user 2026-12-28: every drink being
       the same amber is repetitive. Idea: give each ingredient a "liquid" colour from a preset
       of about 9, and let a drink's colour follow from its ingredients (or be picked on the

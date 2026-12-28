@@ -53,6 +53,19 @@
   --glass-pineapple: #F8D24B;
   --glass-rind: #C98232;
   --glass-leaf: #7FA648;
+  --glass-cherry: #B3243B;
+
+  /* The bar carts and the shaker: the logo, and account pictures */
+  --cart-brass: #EDB53C;
+  --cart-paint: #D9643F;
+  --cart-paint-blue: #2F8AA0;
+  --cart-cream: #FFF8E8;
+  --cart-bottle: #3E9B62;
+  --cart-bottle-amber: #E9A03B;
+  --cart-drink: #F28C6A;
+  --cart-lemon: #F4CF45;
+  --cart-lime: #A9CC5A;
+  --cart-silver: #A9C6CC;
 
   /* Type */
   --font-display: 'Fredoka', 'Nunito', system-ui, sans-serif;
