@@ -1,3 +1,5 @@
+import json
+import tempfile
 from datetime import timedelta
 from io import StringIO
 from unittest import mock
@@ -2567,3 +2569,93 @@ class CloneUserDataCommandTests(TwoUserAPITestCase):
             with self.subTest(args=args), self.assertRaisesMessage(CommandError, message):
                 self.clone(*args)
         self.assertEqual(Recipe.objects.filter(owner=self.other).count(), 1)
+
+
+class TidyIngredientsCommandTests(TestCase):
+    """manage.py tidy_ingredients: merge duplicates and file ingredients into categories."""
+
+    def setUp(self):
+        User = get_user_model()
+        self.me = User.objects.create_user(username='host', email='host@example.com')
+        self.them = User.objects.create_user(username='friend', email='friend@example.com')
+        mk = lambda name, owner=None, **kw: Ingredient.objects.create(owner=owner or self.me, name=name, **kw)
+        self.lemon = mk('Lemon Juice', stock_level=25)
+        self.lemon_lower = mk('Lemon juice', stock_level=100)
+        self.lemon_bare = mk('Lemon')
+        self.bitters = mk('Angostura bitters')
+        self.whiskey_cat = IngredientCategory.objects.create(owner=self.me, name='Irish Whiskey')
+        self.whiskey = mk('Irish Whiskey', category=self.whiskey_cat, is_generic=True)
+        self.theirs = mk('Lemon juice', owner=self.them)   # same name, other bar: never touched
+        self.sour = Recipe.objects.create(owner=self.me, name='Whiskey Sour')
+        RecipeIngredient.objects.create(recipe=self.sour, ingredient=self.lemon_lower, amount=0.75, unit='oz')
+        self.gimlet = Recipe.objects.create(owner=self.me, name='Lemon Drop')
+        RecipeIngredient.objects.create(recipe=self.gimlet, ingredient=self.lemon_bare, amount=1, unit='oz')
+        BuyListItem.objects.create(owner=self.me, ingredient=self.lemon_lower)
+
+    def run_plan(self, plan, apply=True):
+        with tempfile.NamedTemporaryFile('w', suffix='.json', delete=False) as f:
+            json.dump(plan, f)
+        out = StringIO()
+        args = ['tidy_ingredients', '--owner', 'host', '--plan', f.name] + (['--apply'] if apply else [])
+        call_command(*args, stdout=out)
+        return out.getvalue()
+
+    PLAN = {
+        'merge': {'Lemon Juice': ['Lemon juice', 'Lemon']},
+        'categories': {'Citrus & Juices': ['Lemon Juice'], 'Bitters': ['Angostura bitters', 'Peychaud']},
+    }
+
+    def test_merges_duplicates_into_the_target(self):
+        self.run_plan(self.PLAN)
+        names = set(Ingredient.objects.filter(owner=self.me).values_list('name', flat=True))
+        self.assertEqual(names, {'Lemon Juice', 'Angostura bitters', 'Irish Whiskey'})
+        self.assertEqual(RecipeIngredient.objects.get(recipe=self.sour).ingredient, self.lemon)
+        self.assertEqual(RecipeIngredient.objects.get(recipe=self.gimlet).ingredient, self.lemon)
+        self.assertEqual(BuyListItem.objects.get(owner=self.me).ingredient, self.lemon)
+        self.lemon.refresh_from_db()
+        self.assertEqual(self.lemon.stock_level, 100)   # the higher of the two
+
+    def test_files_ingredients_creating_categories_without_a_generic_ingredient(self):
+        out = self.run_plan(self.PLAN)
+        self.lemon.refresh_from_db()
+        self.bitters.refresh_from_db()
+        self.assertEqual(self.lemon.category.name, 'Citrus & Juices')
+        self.assertEqual(self.bitters.category.name, 'Bitters')
+        self.assertFalse(Ingredient.objects.filter(owner=self.me, name__in=['Bitters', 'Citrus & Juices']).exists())
+        self.assertIn('"Peychaud" not found', out)
+
+    def test_uses_an_existing_category_whatever_its_case(self):
+        self.run_plan({'categories': {'irish whiskey': ['Angostura bitters']}})
+        self.bitters.refresh_from_db()
+        self.assertEqual(self.bitters.category, self.whiskey_cat)
+        self.assertEqual(IngredientCategory.objects.filter(owner=self.me).count(), 1)
+
+    def test_a_dry_run_reports_but_changes_nothing(self):
+        out = self.run_plan(self.PLAN, apply=False)
+        self.assertIn('Dry run', out)
+        self.assertIn('Merged 2 duplicate ingredient(s).', out)
+        self.assertEqual(Ingredient.objects.filter(owner=self.me).count(), 5)
+        self.assertFalse(IngredientCategory.objects.filter(owner=self.me, name='Bitters').exists())
+
+    def test_stops_without_changing_anything_when_a_recipe_uses_both(self):
+        RecipeIngredient.objects.create(recipe=self.sour, ingredient=self.lemon, amount=0.25, unit='oz')
+        with self.assertRaisesMessage(CommandError, 'are both in: Whiskey Sour'):
+            self.run_plan(self.PLAN)
+        self.assertTrue(Ingredient.objects.filter(pk=self.lemon_lower.pk).exists())
+        self.assertFalse(IngredientCategory.objects.filter(owner=self.me, name='Bitters').exists())
+
+    def test_never_touches_another_users_bar(self):
+        self.run_plan(self.PLAN)
+        self.theirs.refresh_from_db()
+        self.assertIsNone(self.theirs.category)
+        self.assertFalse(IngredientCategory.objects.filter(owner=self.them).exists())
+
+    def test_leaves_a_generic_ingredient_in_its_own_category(self):
+        out = self.run_plan({'categories': {'Bitters': ['Irish Whiskey']}})
+        self.whiskey.refresh_from_db()
+        self.assertEqual(self.whiskey.category, self.whiskey_cat)
+        self.assertIn('generic ingredient of its own category', out)
+
+    def test_refuses_a_missing_merge_target(self):
+        with self.assertRaisesMessage(CommandError, 'Merge target "Lime Juice" not found'):
+            self.run_plan({'merge': {'Lime Juice': ['Lime']}})
