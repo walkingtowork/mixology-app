@@ -227,7 +227,7 @@ describe('an open ingredient', () => {
     expect(dialog).toHaveTextContent("It's in 4 recipes.");
     await user.click(within(dialog).getByRole('button', { name: 'Delete' }));
     expect(api.deleteIngredient).toHaveBeenCalledWith(2);
-    expect(address()).toBe('/ingredients?q=co');
+    await waitFor(() => expect(address()).toBe('/ingredients?q=co'));
     await user.clear(screen.getByRole('searchbox', { name: 'Search ingredients' }));
     expect(rowNames()).toEqual(['Absinthe', 'Angostura Bitters']);
   });
@@ -465,7 +465,7 @@ describe('adding an ingredient', () => {
     await user.click(within(panel('New ingredient')).getByRole('radio', { name: 'Half' }));
     await user.click(within(panel('New ingredient')).getByRole('button', { name: 'Add ingredient' }));
     expect(api.createIngredient).toHaveBeenCalledWith('Suze', { category_id: 2, stock_level: 50 });
-    expect(address()).toBe('/ingredients/9?cat=2');
+    await waitFor(() => expect(address()).toBe('/ingredients/9?cat=2'));
     expect(await within(panel()).findByText('Not in a recipe yet')).toBeInTheDocument();
     expect(rowNames()).toEqual(['Cointreau', 'Suze']);
   });
