@@ -31,24 +31,8 @@
   overflow-y: auto;
 }
 
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+.sidebar .brand {
   padding: 0 8px 14px;
-  color: var(--text);
-  text-decoration: none;
-}
-
-.brand:hover {
-  text-decoration: none;
-}
-
-.brand-wordmark {
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 1.35rem;
-  white-space: nowrap;
 }
 
 .sidebar-new {
@@ -149,13 +133,13 @@
     padding: 20px 10px;
   }
 
-  .brand-wordmark,
+  .sidebar .brand-wordmark,
   .sidebar .nav-label,
   .sidebar .account-name {
     display: none;
   }
 
-  .brand {
+  .sidebar .brand {
     padding: 0 0 12px;
   }
 
@@ -202,10 +186,6 @@
     padding: 8px 12px 8px 8px;
     background: var(--bg);
     border-bottom: 2px dashed var(--line);
-  }
-
-  .topbar .brand {
-    padding: 0;
   }
 
   .tabbar {

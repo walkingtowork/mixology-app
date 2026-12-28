@@ -1,0 +1,99 @@
+/* Left-aligned beside the nav rather than centred: a short list, not a document. */
+.account-page {
+  max-width: 900px;
+  margin-inline: 0;
+}
+
+.account-page section {
+  margin: 20px 0;
+}
+
+.account-page .section-title {
+  margin: 0 0 8px 6px;
+}
+
+.account-rows {
+  margin: 0;
+  padding-block: 0;
+  list-style: none;
+}
+
+.account-row {
+  display: grid;
+  grid-template-columns: 184px minmax(0, 1fr) auto;
+  align-items: center;
+  min-height: 68px;
+  padding: 8px 0;
+}
+
+.account-row + .account-row {
+  border-top: 2px dotted var(--line-dotted);
+}
+
+.account-row-label {
+  font-weight: 800;
+}
+
+.account-row-value {
+  overflow-wrap: anywhere;
+}
+
+/* The full tap height, with its word still lined up with the card's edge. */
+.account-row-toggle {
+  min-height: 44px;
+  padding-left: 16px;
+}
+
+.account-row-fixed {
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.account-row-form,
+.account-row-saved {
+  grid-column: 1 / -1;
+}
+
+.account-row-saved {
+  color: var(--primary);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.account-row-saved:not(:empty) {
+  padding-bottom: 8px;
+}
+
+.account-form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 8px 0 16px;
+}
+
+.account-form > :not(.btn) {
+  width: 100%;
+}
+
+@media (max-width: 767px) { /* PHONE_QUERY */
+  .account-rows {
+    padding-inline: 18px;
+  }
+
+  .account-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  /* The label over its value, with the button beside both. */
+  .account-row-label,
+  .account-row-value {
+    grid-column: 1;
+  }
+
+  .account-row-toggle,
+  .account-row-fixed {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}

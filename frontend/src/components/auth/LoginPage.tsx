@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../auth/AuthContext';
 import Button from '../ui/Button';
-import AuthHeader from './AuthHeader';
+import AuthPage from './AuthPage';
 import FormField from '../ui/FormField';
 import LoadingSpinner from '../ui/LoadingSpinner';
-import './LoginPage.css';
+import PasswordInput from './PasswordInput';
 
 export default function LoginPage() {
   const { user, loading, login } = useAuth();
@@ -35,38 +35,35 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="login-page">
-      <form className="login-form" onSubmit={handleSubmit}>
-        <AuthHeader title="What are we making tonight?" />
-        <p className="login-subtitle">Sign in to The Bar Cart</p>
-        <FormField label="Email or username" htmlFor="login-identifier">
-          <input
-            id="login-identifier"
-            type="text"
-            value={identifier}
-            onChange={e => setIdentifier(e.target.value)}
-            autoComplete="username"
-            autoCapitalize="none"
-            autoCorrect="off"
-            spellCheck={false}
-            autoFocus
-          />
-        </FormField>
-        <FormField label="Password" htmlFor="login-password">
-          <input
-            id="login-password"
-            type="password"
-            value={password}
-            onChange={e => setPassword(e.target.value)}
-            autoComplete="current-password"
-          />
-        </FormField>
-        {error && <p className="login-error" role="alert">{error}</p>}
-        <Button type="submit" variant="primary" disabled={submitting || !identifier.trim() || !password}>
-          {submitting ? 'Signing in…' : 'Sign in'}
-        </Button>
-        <Link className="login-link" to="/forgot-password">Forgot your password?</Link>
-      </form>
-    </div>
+    <AuthPage title="Sign in" onSubmit={handleSubmit}>
+      <FormField label="Email or username" htmlFor="login-identifier">
+        <input
+          id="login-identifier"
+          className="form-input"
+          type="text"
+          value={identifier}
+          onChange={e => setIdentifier(e.target.value)}
+          autoComplete="username"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          autoFocus
+        />
+      </FormField>
+      <FormField label="Password" htmlFor="login-password">
+        <PasswordInput
+          id="login-password"
+          value={password}
+          onChange={setPassword}
+          autoComplete="current-password"
+          label="Password"
+        />
+      </FormField>
+      {error && <p className="form-error" role="alert">{error}</p>}
+      <Button type="submit" variant="primary" disabled={submitting || !identifier.trim() || !password}>
+        {submitting ? 'Signing in…' : 'Sign in'}
+      </Button>
+      <Link className="auth-link" to="/forgot-password">Forgot your password?</Link>
+    </AuthPage>
   );
 }

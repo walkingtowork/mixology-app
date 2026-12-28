@@ -51,7 +51,7 @@ export default function AccountMenu({ placement = 'down' }: { placement?: 'up' |
             role="menuitem"
             onClick={() => setOpen(false)}
           >
-            Personal info
+            Your account
           </Link>
           {user.can_invite && (
             <button

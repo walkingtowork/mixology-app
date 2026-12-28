@@ -8,20 +8,23 @@ interface PasswordInputProps {
   autoComplete: 'current-password' | 'new-password';
   /** Names the field on the toggle, as in "Show new password", so each toggle is distinct. */
   label: string;
+  autoFocus?: boolean;
 }
 
 /** A password field with its own Show/Hide button inside its right edge. */
-export default function PasswordInput({ id, value, onChange, autoComplete, label }: PasswordInputProps) {
+export default function PasswordInput({ id, value, onChange, autoComplete, label, autoFocus }: PasswordInputProps) {
   const [visible, setVisible] = useState(false);
   const action = visible ? 'Hide' : 'Show';
   return (
     <div className="password-input">
       <input
         id={id}
+        className="form-input"
         type={visible ? 'text' : 'password'}
         value={value}
         onChange={e => onChange(e.target.value)}
         autoComplete={autoComplete}
+        autoFocus={autoFocus}
       />
       <button
         type="button"

@@ -202,8 +202,11 @@ link" is shown as coming later.
    checks for orders every 15 seconds while on screen, so the nav's count is live too. Stats opens
    with the favorite, then draws a glass per drink ordered, becoming bars once any drink passes
    20 (`menus/stats.ts`). Glasses on phones are a trial: the user leaned towards bars there.
-   **7b-2, next**: account as a tidy list whose rows open to change, and the signed-out pages with
-   a back bar of glasses beside the form (above it on a phone).
+   **7b-2**: account as a tidy list whose rows open to change, and the signed-out pages (sign in,
+   invite, forgot and reset password) with a back bar of glasses beside the form (above it, one
+   shelf, on a phone). As built: rows open on their own, so a half-typed one is never lost to
+   another; saving closes the row and says so; the invite page greets with "Welcome to The Bar
+   Cart"; sign in gained a Show button. The old `--color-*` style names are gone.
 8. The glass set redrawn, then mobile polish.
 
 ---

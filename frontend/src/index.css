@@ -2,69 +2,6 @@
 @import './styles/components.css';
 @import './styles/library.css';
 
-/*
- * Legacy names, mapped onto the new theme while pages are rebuilt one by one (the redesign
- * build order is in design/redesign-spec.md). New code uses the theme.css names. Delete each
- * alias once nothing reads it.
- */
-:root {
-  --color-bg: var(--bg);
-  --color-surface: var(--surface);
-  --color-surface-alt: var(--surface-sunken);
-  --color-border: var(--line);
-  --color-border-strong: var(--line-strong);
-
-  --color-text-primary: var(--text);
-  --color-text-secondary: var(--text-muted);
-  --color-text-disabled: var(--text-placeholder);
-
-  --color-primary: var(--primary);
-  --color-accent: var(--primary);
-  --color-accent-hover: var(--primary-hover);
-  --color-accent-light: var(--primary-soft);
-  --color-accent-border: var(--primary);
-
-  --color-danger: var(--danger);
-  --color-danger-hover: var(--danger-hover);
-  --color-danger-light: var(--danger-soft);
-
-  --color-success: var(--primary);
-  --color-success-light: var(--primary-soft);
-
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 20px;
-  --space-6: 24px;
-  --space-7: 28px;
-  --space-8: 32px;
-  --space-10: 40px;
-  --space-12: 48px;
-  --space-14: 56px;
-  --space-16: 64px;
-
-  --font-sans: var(--font-ui);
-
-  --text-xs: 0.75rem;
-  --text-sm: 0.875rem;
-  --text-base: 1rem;
-  --text-lg: 1.125rem;
-  --text-xl: 1.25rem;
-  --text-2xl: 1.5rem;
-  --text-3xl: 1.875rem;
-  --text-4xl: 2.25rem;
-
-  --radius-sm: 10px;
-  --radius-md: var(--radius-input);
-  --radius-lg: var(--radius-card-sm);
-  --radius-full: var(--radius-pill);
-
-  --shadow-sm: var(--lip);
-  --shadow-md: var(--lip-card);
-  --shadow-lg: var(--shadow-popover);
-}
-
 /* ── Reset ───────────────────────────────────────────────────── */
 *, *::before, *::after {
   box-sizing: border-box;
@@ -129,16 +66,15 @@ input, select, textarea {
   outline-offset: 2px;
 }
 
-/* ── Form basics (used by pages not yet rebuilt, and by the new ones) ── */
+/* ── Form basics ── */
 .form-label {
   display: block;
-  font-size: var(--text-sm);
+  font-size: 0.875rem;
   font-weight: 800;
   color: var(--text);
 }
 
-.form-input,
-.form-select {
+.form-input {
   width: 100%;
   min-height: 44px;
   padding: 0 14px;
@@ -161,21 +97,7 @@ input::placeholder {
   color: var(--text-placeholder);
 }
 
-/* Native selects that remain until their page is rebuilt: drawn to match, not the OS default.
-   The chevron's colour is --text-muted written out, as a data URI can't read a variable. */
-select,
-.form-select {
-  appearance: none;
-  -webkit-appearance: none;
-  padding-right: 36px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 10 10'%3E%3Cpath d='M2 3.5L5 6.5L8 3.5' fill='none' stroke='%237A6650' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 14px center;
-}
-
-.form-input:focus,
-.form-select:focus,
-select:focus {
+.form-input:focus {
   outline: none;
   border-color: var(--primary);
   box-shadow: var(--focus-ring);
