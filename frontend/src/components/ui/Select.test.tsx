@@ -102,4 +102,18 @@ describe('Select', () => {
     expect(box.parentElement).not.toHaveClass('select--upwards');
     place.mockRestore();
   });
+
+  it('lines its list up on the right when it would run off the window', async () => {
+    const at = (left: number) => ({ top: 40, bottom: 76, left }) as DOMRect;
+    const place = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(at(window.innerWidth - 120));
+    const { user } = renderAt('/', <Harness />);
+    const box = screen.getByRole('combobox', { name: 'Unit' });
+    await user.click(box);
+    expect(box.parentElement).toHaveClass('select--align-end');
+    await user.click(box);
+    place.mockReturnValue(at(20));
+    await user.click(box);
+    expect(box.parentElement).not.toHaveClass('select--align-end');
+    place.mockRestore();
+  });
 });

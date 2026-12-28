@@ -61,7 +61,7 @@ describe('the recipe library rules', () => {
     expect(shown.map(r => r.id)).toEqual([3, 2, 1]);
   });
 
-  it('offers each category the recipes use, once, by name', () => {
+  it('offers each category the recipes use, by name, counting each recipe once', () => {
     const withCategory = (r: LibraryRecipe, id: number, name: string) => ({
       ...r, ingredients: r.ingredients.map(ri => ({ ...ri, ingredient: { ...ri.ingredient, category: { id, name } } })),
     }) as LibraryRecipe;
@@ -71,7 +71,7 @@ describe('the recipe library rules', () => {
       withCategory(recipe(3, 'C', [['Gin', 75]]), 5, 'Gin'),
       recipe(4, 'D', [['Lime', 75]]),   // no category
     ];
-    expect(usedCategories(recipes)).toEqual([{ id: 5, name: 'Gin' }, { id: 3, name: 'Rum' }]);
+    expect(usedCategories(recipes)).toEqual([{ id: 5, name: 'Gin', count: 2 }, { id: 3, name: 'Rum', count: 1 }]);
   });
 
   it('keeps filters in the address, leaving the defaults out', () => {

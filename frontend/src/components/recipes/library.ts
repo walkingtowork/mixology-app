@@ -72,16 +72,21 @@ export function applyFilters(recipes: LibraryRecipe[], f: LibraryFilters): Libra
     : shown.sort(byName);
 }
 
-/** The categories the recipes use, by name: the filter chips. */
-export function usedCategories(recipes: LibraryRecipe[]): { id: number; name: string }[] {
-  const byId = new Map<number, string>();
+/** The categories the recipes use, by name, and how many recipes use each: the ingredient filter. */
+export function usedCategories(recipes: LibraryRecipe[]): { id: number; name: string; count: number }[] {
+  const byId = new Map<number, { name: string; recipes: Set<number> }>();
   for (const r of recipes) {
     for (const ri of r.ingredients) {
       const c = ri.ingredient.category;
-      if (c) byId.set(c.id, c.name);
+      if (!c) continue;
+      const seen = byId.get(c.id) ?? { name: c.name, recipes: new Set() };
+      seen.recipes.add(r.id);
+      byId.set(c.id, seen);
     }
   }
-  return [...byId].map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name));
+  return [...byId]
+    .map(([id, { name, recipes: used }]) => ({ id, name, count: used.size }))
+    .sort((a, b) => a.name.localeCompare(b.name));
 }
 
 /** The ingredients, in a line: what a list row shows under the name. */
