@@ -17,6 +17,23 @@ GLASS_CHOICES = [
     ('tiki_mug', 'Tiki Mug'),
 ]
 
+# What a drink can look like in its glass. The frontend's list is DRINK_COLORS (types/cocktails.ts),
+# and each has a --drink-* colour in its theme.css.
+DRINK_COLOR_CHOICES = [
+    ('clear', 'Clear'),
+    ('cream', 'Cream'),
+    ('lemon', 'Lemon'),
+    ('honey', 'Honey'),
+    ('orange', 'Orange'),
+    ('whiskey', 'Whiskey'),
+    ('red', 'Red'),
+    ('pink', 'Pink'),
+    ('berry', 'Berry'),
+    ('blue', 'Blue'),
+    ('green', 'Green'),
+    ('coffee', 'Coffee'),
+]
+
 DECORATION_CHOICES = [
     ('none', 'None'),
     ('ume', 'Ume Blossom Branch'),

@@ -55,14 +55,19 @@
   --glass-leaf: #7FA648;
   --glass-cherry: #B3243B;
 
-  /* What's in a glass, when it isn't the plain --glass-liquid */
+  /* What's in a glass, when it isn't the plain --glass-liquid: one for each of DRINK_COLORS */
   --drink-clear: #DDECEE;
+  --drink-cream: #FBEFD5;
   --drink-lemon: #F7DF72;
+  --drink-honey: #F3C88B;
+  --drink-orange: #F59B45;
   --drink-whiskey: #C9772F;
   --drink-red: #D6452F;
   --drink-pink: #F29BB0;
+  --drink-berry: #8C4A85;
   --drink-blue: #58B2D3;
   --drink-green: #8FC27A;
+  --drink-coffee: #6B4228;
 
   /* The bar carts and the shaker: the logo, and account pictures */
   --cart-brass: #EDB53C;

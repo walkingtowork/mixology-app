@@ -593,7 +593,7 @@ export async function updateProfile(changes: ProfileChanges): Promise<User> {
     method: 'PATCH',
     body: changes,
     error: (res, body) =>
-      (res.status === 400 && fieldMessages(body, ['current_password', 'email', 'fullname', 'avatar_glass'])) ||
+      (res.status === 400 && fieldMessages(body, ['current_password', 'email', 'fullname', 'avatar_glass', 'avatar_color'])) ||
       // A 429: too many current-password checks on this account.
       (res.status === 429 && body.detail) ||
       'Could not save your details. Reload the page and try again.',

@@ -16,6 +16,8 @@ from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APIClient, APITestCase
 
+from cocktails.models import DRINK_COLOR_CHOICES
+
 from .models import AVATAR_CHOICES, Invite
 from .password_reset import reset_url
 
@@ -244,7 +246,7 @@ class AuthAPITests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.data['user'], {
             'id': self.user.id, 'username': 'Alex', 'email': 'alex@example.com', 'fullname': 'Alex Lin',
-            'avatar_glass': '', 'can_invite': False,
+            'avatar_glass': '', 'avatar_color': '', 'can_invite': False,
         })
         self.assertEqual(self.client.get('/api/auth/session/').data['user']['username'], 'Alex')
 
@@ -861,6 +863,15 @@ class ProfileTests(APITestCase):
             self.assertEqual(self.patch({'avatar_glass': glass}).status_code, status.HTTP_200_OK)
             self.user.refresh_from_db()
             self.assertEqual(self.user.avatar_glass, glass)
+
+    def test_avatar_color_is_one_of_the_list_or_blank(self):
+        for color, _ in DRINK_COLOR_CHOICES:
+            response = self.patch({'avatar_color': color})
+            self.assertEqual(response.data['user']['avatar_color'], color)
+        self.assertEqual(self.patch({'avatar_color': '#ff0000'}).status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(self.patch({'avatar_color': ''}).status_code, status.HTTP_200_OK)
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.avatar_color, '')
 
     def test_username_and_other_fields_cannot_be_changed(self):
         self.patch({'username': 'hacker', 'is_staff': True, 'is_superuser': True, 'fullname': 'A'})

@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react';
-import { GLASSES, type CartType, type GlassType, type PictureType } from '../../types/cocktails';
+import type { CSSProperties, ReactNode } from 'react';
+import { GLASSES, type CartType, type DrinkColor, type GlassType, type PictureType } from '../../types/cocktails';
+import { drinkVar } from '../../utils/drinkColors';
 import GlassIcon from './GlassIcon';
 
 /*
@@ -112,10 +113,19 @@ const DRAWINGS: Record<CartType, ReactNode> = {
 const isGlass = (picture: PictureType): picture is GlassType => GLASSES.some(g => g.value === picture);
 
 /** An account picture: a glass, a bar cart or the shaker. Decorative, so name it beside it. */
-export default function PictureIcon({ picture, size }: { picture: PictureType; size: number }) {
-  if (isGlass(picture)) return <GlassIcon glass={picture} size={size} tooltip={false} />;
+export default function PictureIcon({ picture, size, color }: {
+  picture: PictureType;
+  size: number;
+  /** Colours the drink, a cart's paint or the shaker's metal. */
+  color?: DrinkColor | '';
+}) {
+  const tint = drinkVar(color);
+  if (isGlass(picture)) return <GlassIcon glass={picture} size={size} tooltip={false} liquid={tint} />;
+  const paint = tint
+    ? { '--cart-paint': tint, '--cart-paint-blue': tint, '--cart-silver': tint } as CSSProperties
+    : undefined;
   return (
-    <svg width={size} height={size} viewBox="0 0 48 48" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+    <svg style={paint} width={size} height={size} viewBox="0 0 48 48" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
       {DRAWINGS[picture]}
     </svg>
   );

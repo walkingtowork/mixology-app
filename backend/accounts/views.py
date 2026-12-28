@@ -36,6 +36,7 @@ def user_payload(user):
         'email': user.email,
         'fullname': user.fullname,
         'avatar_glass': user.avatar_glass,
+        'avatar_color': user.avatar_color,
         'can_invite': user.has_perm('accounts.add_invite'),
     }
 
@@ -307,7 +308,7 @@ def check_current_password(request, view, user):
 class ProfileSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ['email', 'fullname', 'avatar_glass']
+        fields = ['email', 'fullname', 'avatar_glass', 'avatar_color']
 
     # Case-insensitive, matching the database constraint; changing only the case of your own
     # address is fine.

@@ -45,6 +45,21 @@
   text-align: center;
 }
 
+/* Ten glasses to a row; a second row for the rest. */
+.glass-picker--compact {
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+}
+
+.glass-picker--compact .glass-tile {
+  padding-inline: 1px;
+}
+
+@media (max-width: 1179px) { /* Too narrow for ten with their names */
+  .glass-picker--compact {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 767px) { /* PHONE_QUERY: four across, so every glass and the button below fit on the screen */
   .glass-picker {
     grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
@@ -55,7 +70,7 @@
   }
 
   .glass-picker--compact {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));   /* over .glass-picker's, just above */
   }
 
   .glass-picker--compact .glass-tile {
