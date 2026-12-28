@@ -1,269 +1,226 @@
-import { useState, useEffect } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { FormEvent } from 'react';
 import { useParams } from 'react-router-dom';
-import { fetchPublicMenu, createGuestOrder, fetchGuestOrders, cancelGuestOrder } from '../../services/cocktailsApi';
+import { fetchPublicMenu } from '../../services/cocktailsApi';
 import type { Menu, Order } from '../../types/cocktails';
-import GlassIcon from '../ui/GlassIcon';
 import LoadingSpinner from '../ui/LoadingSpinner';
-import { DecorationSlot } from './DecorationSlot';
-import MenuNotes from './MenuNotes';
+import { orderStatus } from './guestOrders';
+import GuestPage from './GuestPage';
+import GuestSheet from './GuestSheet';
+import { menuPalette, paletteStyle } from './menuPalettes';
+import { useGuestOrders } from './useGuestOrders';
 import './PublicMenu.css';
 
 const GUEST_NAME_KEY = 'barCart_guestName';
+/** As long as the server keeps (Order.guest_name). */
+const NAME_LENGTH = 100;
 
-function formatTime(iso: string) {
-  return new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
-}
+/** What is open over the menu. Asking for a name remembers what to do once it has one. */
+type Sheet = { kind: 'orders' } | { kind: 'name'; order?: number; backToOrders?: boolean };
 
+/** The page behind a menu's share link: the menu in its own colours, and ordering from it. */
 export default function PublicMenu() {
-  const { shareToken } = useParams<{ shareToken: string }>();
+  const { shareToken = '' } = useParams<{ shareToken: string }>();
   const [menu, setMenu] = useState<Menu | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const [guestName, setGuestName] = useState(() => localStorage.getItem(GUEST_NAME_KEY) || '');
-  const [showNameModal, setShowNameModal] = useState(false);
-  const [nameInput, setNameInput] = useState('');
-  const [pendingRecipeId, setPendingRecipeId] = useState<number | null>(null);
-
-  const [lockedRecipes, setLockedRecipes] = useState<Set<number>>(new Set());
-  const [orderError, setOrderError] = useState<string | null>(null);
-
-  const [showMyOrders, setShowMyOrders] = useState(false);
-  const [myOrders, setMyOrders] = useState<Order[]>([]);
-  const [myOrdersLoading, setMyOrdersLoading] = useState(false);
+  const [failed, setFailed] = useState<'missing' | 'offline' | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    if (!shareToken) return;
+    let ignore = false;
     fetchPublicMenu(shareToken)
-      .then(setMenu)
-      .catch(() => setError('Menu not found.'))
-      .finally(() => setLoading(false));
-  }, [shareToken]);
+      .then(loaded => { if (!ignore) setMenu(loaded); })
+      .catch((err: unknown) => {
+        if (!ignore) setFailed(err instanceof Error && err.message.endsWith('404') ? 'missing' : 'offline');
+      });
+    return () => { ignore = true; };
+  }, [shareToken, attempt]);
+
+  if (menu) return <OrderingMenu menu={menu} shareToken={shareToken} />;
+  if (failed === 'missing') return <p className="public-menu-message">Menu not found.</p>;
+  if (failed) {
+    return (
+      <div className="public-menu-message">
+        <p>The menu didn’t load. Check your connection and try again.</p>
+        <button type="button" className="btn btn-primary" onClick={() => { setFailed(null); setAttempt(a => a + 1); }}>
+          Try again
+        </button>
+      </div>
+    );
+  }
+  return <LoadingSpinner />;
+}
+
+function OrderingMenu({ menu, shareToken }: { menu: Menu; shareToken: string }) {
+  const [guestName, setGuestName] = useState(() => localStorage.getItem(GUEST_NAME_KEY) || '');
+  const { orders, place, cancel } = useGuestOrders(shareToken, guestName);
+  const status = orderStatus(orders);
+
+  const [sheet, setSheet] = useState<Sheet | null>(null);
+  const closeSheet = useCallback(() => setSheet(null), []);
+  // Each drink's button, while it isn't a plain "Order".
+  const [buttons, setButtons] = useState<Record<number, 'sending' | 'ordered' | undefined>>({});
+  const [error, setError] = useState<string | null>(null);
+
+  // The browser's own edges (behind the status bar, past the ends of the page) match the menu.
+  const ground = menuPalette(menu).bg;
+  useEffect(() => {
+    const theme = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    const before = theme?.content;
+    document.body.style.backgroundColor = ground;
+    if (theme) theme.content = ground;
+    return () => {
+      document.body.style.backgroundColor = '';
+      if (theme && before !== undefined) theme.content = before;
+    };
+  }, [ground]);
+
+  // The page is inert under a sheet and loses the focus, so give it back afterwards.
+  const opener = useRef<Element | null>(null);
+  useEffect(() => {
+    if (!sheet && opener.current instanceof HTMLElement) opener.current.focus();
+  }, [sheet]);
+  const open = (next: Sheet) => {
+    opener.current = document.activeElement;
+    setError(null);
+    setSheet(next);
+  };
 
   // The error is a toast over the menu, so it clears itself rather than covering a drink.
   useEffect(() => {
-    if (!orderError) return;
-    const timer = setTimeout(() => setOrderError(null), 6000);
+    if (!error) return;
+    const timer = setTimeout(() => setError(null), 6000);
     return () => clearTimeout(timer);
-  }, [orderError]);
+  }, [error]);
+
+  const setButton = (recipeId: number, state?: 'sending' | 'ordered') => {
+    setButtons(prev => ({ ...prev, [recipeId]: state }));
+  };
 
   const placeOrder = async (recipeId: number, name: string) => {
-    if (!shareToken) return;
-    setOrderError(null);
+    setError(null);
+    setButton(recipeId, 'sending');
     try {
-      await createGuestOrder(shareToken, recipeId, name);
+      await place(recipeId, name);
     } catch (err) {
-      setOrderError(err instanceof Error ? err.message : 'Failed to place order');
+      setButton(recipeId);
+      setError(err instanceof Error ? err.message : 'Failed to place order');
       return;
     }
-    setLockedRecipes(prev => new Set(prev).add(recipeId));
-    setTimeout(() => {
-      setLockedRecipes(prev => {
-        const next = new Set(prev);
-        next.delete(recipeId);
-        return next;
-      });
-    }, 5000);
+    // Then "Order" again: a second of the same drink, for a friend, is fine.
+    setButton(recipeId, 'ordered');
+    setTimeout(() => setButton(recipeId), 5000);
   };
 
-  const handleOrderClick = (recipeId: number) => {
-    if (!guestName) {
-      setPendingRecipeId(recipeId);
-      setNameInput('');
-      setShowNameModal(true);
-    } else {
-      placeOrder(recipeId, guestName);
-    }
-  };
-
-  const handleNameSubmit = async () => {
-    const name = nameInput.trim();
-    if (!name) return;
+  const saveName = (name: string, asked: Extract<Sheet, { kind: 'name' }>) => {
     localStorage.setItem(GUEST_NAME_KEY, name);
     setGuestName(name);
-    setShowNameModal(false);
-    if (pendingRecipeId !== null) {
-      await placeOrder(pendingRecipeId, name);
-      setPendingRecipeId(null);
-    }
-    // A changed name has its own order list; earlier orders stay under the old one.
-    if (showMyOrders) await loadMyOrders(name);
+    setSheet(asked.backToOrders ? { kind: 'orders' } : null);
+    if (asked.order !== undefined) void placeOrder(asked.order, name);
   };
-
-  const handleChangeNameClick = () => {
-    setPendingRecipeId(null);
-    setNameInput(guestName);
-    setShowNameModal(true);
-  };
-
-  const loadMyOrders = async (name = guestName) => {
-    if (!shareToken) return;
-    setMyOrdersLoading(true);
-    try {
-      setMyOrders(name ? await fetchGuestOrders(shareToken, name) : []);
-    } catch {
-      setMyOrders([]);
-    } finally {
-      setMyOrdersLoading(false);
-    }
-  };
-
-  const openMyOrders = () => {
-    setShowMyOrders(true);
-    loadMyOrders();
-  };
-
-  const handleCancelMyOrder = async (orderId: number) => {
-    if (!shareToken) return;
-    try {
-      await cancelGuestOrder(shareToken, orderId, guestName);
-      setMyOrders(prev => prev.filter(o => o.id !== orderId));
-    } catch {
-      // Most likely served in the meantime; show what the bar has now.
-      await loadMyOrders();
-    }
-  };
-
-  if (loading) return <LoadingSpinner />;
-  if (error || !menu) return <div className="public-menu-error">{error || 'Menu not found.'}</div>;
 
   return (
-    <div className="public-menu">
-      <DecorationSlot position="top" name={menu.top_decoration} />
-      <DecorationSlot position="bottom" name={menu.bottom_decoration} />
-      <div className="public-menu-header">
-        <h1 className="public-menu-title">{menu.name}</h1>
-        <button className="public-menu-my-orders-btn" onClick={openMyOrders}>
-          My Orders
-        </button>
+    <div className="public-menu" style={paletteStyle(menu)}>
+      <div className={`public-menu-page${status ? ' has-bar' : ''}`} inert={sheet !== null}>
+        <GuestPage
+          menu={menu}
+          guest={!menu.is_active ? <p className="guest-who">Not taking orders right now</p> : guestName && (
+            <button type="button" className="guest-who" onClick={() => open({ kind: 'name' })}>
+              <span className="guest-who-name">Ordering as {guestName}</span> · change
+            </button>
+          )}
+          action={menu.is_active ? recipe => (
+            <button
+              type="button"
+              className={`guest-order${buttons[recipe.id] === 'ordered' ? ' is-ordered' : ''}`}
+              aria-label={`${buttons[recipe.id] === 'ordered' ? 'Ordered' : 'Order'} ${recipe.name}`}
+              disabled={buttons[recipe.id] !== undefined}
+              onClick={() => (guestName ? void placeOrder(recipe.id, guestName) : open({ kind: 'name', order: recipe.id }))}
+            >
+              {buttons[recipe.id] === 'ordered' ? 'Ordered' : 'Order'}
+            </button>
+          ) : undefined}
+        />
+        <div className="guest-bar-place" role="status">
+          {status && (
+            <button type="button" className="guest-bar" onClick={() => open({ kind: 'orders' })}>
+              <span className="guest-bar-words">{status}</span>
+              <span className="guest-bar-arrow" aria-hidden="true">
+                <svg viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+                  <path d="M5 11L9 7L13 11" />
+                </svg>
+              </span>
+            </button>
+          )}
+        </div>
       </div>
 
-      {orderError && <p className="public-menu-order-error" role="alert">{orderError}</p>}
+      {error && <p className={`guest-error${status ? ' has-bar' : ''}`} role="alert">{error}</p>}
 
-      <ul className="public-menu-list">
-        {menu.items.map((item) => (
-          <li key={item.id} className="public-menu-item">
-            {item.recipe.glass && (
-              <div className="public-menu-glass">
-                <GlassIcon glass={item.recipe.glass} size={50} />
-              </div>
-            )}
-            <div className="public-menu-content">
-              <div className="public-menu-drink">{item.recipe.name}</div>
-              {item.recipe.ingredients.length > 0 && (
-                <p className="public-menu-ingredients">
-                  {item.recipe.ingredients.map(ri => ri.ingredient.name).join(', ')}
-                </p>
-              )}
-              {item.recipe.description && (
-                <p className="public-menu-description">{item.recipe.description}</p>
-              )}
-              {menu.is_active && (
-                <button
-                  className={`public-menu-order-btn${lockedRecipes.has(item.recipe.id) ? ' ordered' : ''}`}
-                  onClick={() => handleOrderClick(item.recipe.id)}
-                  disabled={lockedRecipes.has(item.recipe.id)}
-                >
-                  {lockedRecipes.has(item.recipe.id) ? 'Ordered!' : 'Order'}
-                </button>
-              )}
-            </div>
-          </li>
-        ))}
-      </ul>
-
-      <MenuNotes notes={menu.notes} />
-
-      {/* Name modal */}
-      {showNameModal && (
-        <div className="pm-modal-backdrop" onClick={() => setShowNameModal(false)}>
-          <div className="pm-modal" onClick={e => e.stopPropagation()}>
-            <h2 className="pm-modal-title">{guestName ? 'Change your name' : "What's your name?"}</h2>
-            <p className="pm-modal-hint">
-              {guestName
-                ? `Drinks you've already ordered stay under ${guestName}.`
-                : 'So the bartender knows who to hand it to.'}
-            </p>
-            <input
-              className="pm-modal-input"
-              type="text"
-              value={nameInput}
-              onChange={e => setNameInput(e.target.value)}
-              onKeyDown={e => { if (e.key === 'Enter') handleNameSubmit(); }}
-              placeholder="Your name…"
-              autoFocus
-            />
-            <div className="pm-modal-actions">
-              <button
-                className="pm-modal-submit"
-                onClick={handleNameSubmit}
-                disabled={!nameInput.trim()}
-              >
-                {guestName ? 'Save' : "Let's go"}
-              </button>
-              <button className="pm-modal-cancel" onClick={() => setShowNameModal(false)}>
-                Cancel
-              </button>
-            </div>
-          </div>
-        </div>
+      {sheet?.kind === 'name' && (
+        <NameSheet name={guestName} onClose={closeSheet} onSave={name => saveName(name, sheet)} />
       )}
-
-      {/* My Orders drawer */}
-      {showMyOrders && (
-        <>
-          <div className="pm-drawer-overlay" onClick={() => setShowMyOrders(false)} />
-          <div className="pm-drawer">
-            <div className="pm-drawer-header">
-              <h2 className="pm-drawer-title">My Orders</h2>
-              <button className="pm-drawer-close" onClick={() => setShowMyOrders(false)}>✕</button>
-            </div>
-            {guestName && (
-              <p className="pm-drawer-guest">
-                Ordering as <strong>{guestName}</strong>
-                <button
-                  className="pm-drawer-edit-name"
-                  onClick={handleChangeNameClick}
-                  aria-label="Change your name"
-                  title="Change your name"
-                >
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
-                    strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M12 20h9" />
-                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
-                  </svg>
-                </button>
-              </p>
-            )}
-            {myOrdersLoading ? (
-              <LoadingSpinner />
-            ) : myOrders.length === 0 ? (
-              <p className="pm-drawer-empty">No orders yet.</p>
-            ) : (
-              <ul className="pm-drawer-list">
-                {myOrders.map(order => (
-                  <li key={order.id} className={`pm-drawer-item${order.is_fulfilled ? ' fulfilled' : ''}`}>
-                    <div className="pm-drawer-item-info">
-                      <span className="pm-drawer-item-name">{order.recipe.name}</span>
-                      <span className="pm-drawer-item-time">{formatTime(order.created_at)}</span>
-                    </div>
-                    {order.is_fulfilled ? (
-                      <span className="pm-drawer-served">✓ Served</span>
-                    ) : (
-                      <button
-                        className="pm-drawer-cancel-btn"
-                        onClick={() => handleCancelMyOrder(order.id)}
-                      >
-                        Cancel
-                      </button>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </>
+      {sheet?.kind === 'orders' && (
+        <GuestSheet title="Your orders" onClose={closeSheet}>
+          <p className="guest-sheet-who">
+            <span>Ordering as <strong>{guestName}</strong></span>
+            <button type="button" className="guest-link" onClick={() => setSheet({ kind: 'name', backToOrders: true })}>
+              Change name
+            </button>
+          </p>
+          {orders === null ? <LoadingSpinner /> : <OrderList orders={orders} onCancel={cancel} />}
+        </GuestSheet>
       )}
     </div>
   );
+}
+
+function NameSheet({ name, onClose, onSave }: { name: string; onClose: () => void; onSave: (name: string) => void }) {
+  const [typed, setTyped] = useState(name);
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    if (typed.trim()) onSave(typed.trim());
+  };
+  return (
+    <GuestSheet title={name ? 'Change your name' : 'What’s your name?'} typing onClose={onClose}>
+      <form className="guest-name-form" onSubmit={submit}>
+        <p>{name ? `Drinks you’ve already ordered stay under ${name}.` : 'So the bartender knows who to hand it to.'}</p>
+        <input
+          aria-label="Your name"
+          value={typed}
+          onChange={e => setTyped(e.target.value)}
+          maxLength={NAME_LENGTH}
+          autoComplete="given-name"
+          enterKeyHint="done"
+          autoFocus
+        />
+        <button type="submit" className="guest-order" disabled={!typed.trim()}>{name ? 'Save' : 'Order my drink'}</button>
+      </form>
+    </GuestSheet>
+  );
+}
+
+function OrderList({ orders, onCancel }: { orders: Order[]; onCancel: (id: number) => Promise<void> }) {
+  if (orders.length === 0) return <p className="guest-sheet-empty">No orders yet.</p>;
+  return (
+    <ul className="guest-orders" aria-label="Your orders">
+      {/* Newest first: the drink they are waiting for is at the top. */}
+      {[...orders].reverse().map(order => (
+        <li key={order.id}>
+          <div className="guest-orders-text">
+            <strong>{order.recipe.name}</strong>
+            <span>{order.is_fulfilled ? 'Served' : 'Making it'} · ordered {formatTime(order.created_at)}</span>
+          </div>
+          {!order.is_fulfilled && (
+            <button type="button" className="guest-cancel" aria-label={`Cancel ${order.recipe.name}`} onClick={() => void onCancel(order.id)}>
+              Cancel
+            </button>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function formatTime(iso: string) {
+  return new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
 }

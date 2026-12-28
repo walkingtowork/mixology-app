@@ -100,7 +100,7 @@ like it has two selected items). Both are fixed by step 1: semantic tokens in
       `tidy_ingredients` command does (stops if a recipe uses both). Paused 2026-12-27: the
       big tidy is done, so it isn't urgent. Mock it up first. Sketch: "Merge into…" near
       Delete, pick the one to keep, see how many recipes change, confirm
-- [ ] **Menus and the public menu** (8)
+- [x] **Menus and the public menu** (8) — steps 6 and 7a
 - [ ] **Orders and account screens** (5)
 - [ ] **Mobile polish** (5)
 - [x] **Paste a recipe to import** (5) — step 4: `/recipes/import`, read by
@@ -122,9 +122,9 @@ like it has two selected items). Both are fixed by step 1: semantic tokens in
       first; then the same guard can cover the category forms and an unsaved menu look
 - [x] **Menus** — the planner and All menus page (step 6a), and the Look tab with grouped
       looks and a live guest preview (step 6b)
-- [ ] **Full-background menu theming** (3) — palette per decoration set. The palettes exist
+- [x] **Full-background menu theming** (3) — palette per decoration set. The palettes are data
       (`menus/menuPalettes.ts`) and the Look tab previews them on `menus/GuestPage.tsx`; the real
-      guest page takes both in step 7
+      guest page (`menus/PublicMenu.tsx`) draws with both since step 7a
 - [ ] **Theme switcher** (later) — add B or C as another `[data-theme]`
 
 Notes for the redesign (from 14.6, 2026-10-16):

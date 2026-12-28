@@ -1,410 +1,329 @@
+/* The real guest page: GuestPage, plus what a guest can do. Everything is in the menu's own
+   colours (--menu-*, menuPalettes.ts); only the message for a menu that didn't load uses the
+   app's. */
 .public-menu {
-  max-width: 600px;
-  margin: 0 auto;
-  padding: var(--space-12) var(--space-8);
-  position: relative;
-  overflow: hidden;
+  background: var(--menu-bg);
+  color: var(--menu-text);
 }
 
-.public-menu-header {
+.public-menu-page {
+  display: grid;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* Room to scroll the end of the page clear of the bar. */
+.public-menu-page.has-bar {
+  padding-bottom: 88px;
+}
+
+.public-menu-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding: 30vh 24px 0;
+  color: var(--text-muted);
   text-align: center;
-  color: var(--color-text-secondary);
-  font-size: var(--text-sm);
 }
 
-/* Pinned to the bottom of the screen: the Order button a guest tapped may be far down the
-   menu, and a message at the top of the page would go unseen. Below the drawer and modal,
-   and taps go through it to the drink underneath. */
-.public-menu-order-error {
+.public-menu :is(button, input):focus-visible {
+  outline: 3px solid var(--menu-text);
+  outline-offset: 2px;
+}
+
+/* ── On the page ─────────────────────────────────────────────────── */
+
+button.guest-who,
+button.guest-order {
+  cursor: pointer;
+}
+
+button.guest-who {
+  max-width: 100%;
+  border: 0;
+  color: var(--menu-text);
+  font-family: var(--font-ui);
+  white-space: pre;
+}
+
+/* A long name gives way; "change" stays. */
+.guest-who-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+button.guest-order:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--menu-accent-lip);
+}
+
+button.guest-order:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+button.guest-order.is-ordered {
+  background: var(--menu-tile);
+  box-shadow: inset 0 0 0 2px var(--menu-accent);
+  color: var(--glass-ink); /* the tile is light on every palette */
+  opacity: 1;
+}
+
+/* ── The status bar ──────────────────────────────────────────────── */
+
+.guest-bar-place {
   position: fixed;
+  z-index: 100;
+  inset: auto 16px 16px;
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+}
+
+.guest-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  max-width: 560px;
+  height: 56px;
+  padding: 0 8px 0 20px;
+  border: 0;
+  border-radius: 28px;
+  background: var(--menu-text);
+  color: var(--menu-card);
+  font-family: var(--font-ui);
+  font-size: 0.95rem;
+  font-weight: 800;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.guest-bar-words {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.guest-bar-arrow {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--menu-tile);
+  color: var(--glass-ink);
+}
+
+/* At the bottom of the screen: the Order button a guest tapped may be far down the menu, and a
+   message at the top would go unseen. Taps go through it to the drink underneath. */
+.guest-error {
+  position: fixed;
+  z-index: 110;
+  bottom: 24px;
   left: 50%;
-  bottom: var(--space-6);
   transform: translateX(-50%);
   width: max-content;
-  max-width: calc(100% - 2 * var(--space-4));
-  z-index: 150;
-  margin: 0;
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-lg);
-  background: var(--color-text-primary);
-  color: var(--color-surface);
-  font-size: var(--text-sm);
+  max-width: calc(100% - 32px);
+  padding: 12px 18px;
+  border: 2px solid var(--menu-text);
+  border-radius: 18px;
+  background: var(--menu-card);
+  color: var(--menu-text);
+  font-size: 0.95rem;
+  font-weight: 700;
   text-align: center;
   pointer-events: none;
 }
 
-.public-menu-list {
-  position: relative;
-  z-index: 1;
+.guest-error.has-bar {
+  bottom: 84px;
 }
 
-.public-menu-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-4);
-  margin-bottom: var(--space-8);
-}
+/* ── Sheets ──────────────────────────────────────────────────────── */
 
-.public-menu-title {
-  font-family: var(--font-display);
-  font-size: var(--text-4xl);
-  font-weight: 700;
-  margin: 0;
-}
-
-.public-menu-my-orders-btn {
-  flex-shrink: 0;
-  background: none;
-  border: 1.5px solid var(--color-border-strong);
-  border-radius: var(--radius-full);
-  padding: var(--space-2) var(--space-4);
-  font-size: var(--text-sm);
-  font-weight: 500;
-  color: var(--color-text-primary);
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background-color 0.15s, border-color 0.15s;
-}
-
-.public-menu-my-orders-btn:hover {
-  background: var(--color-surface-alt);
-}
-
-.public-menu-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-6);
-}
-
-.public-menu-item {
-  display: flex;
-  gap: var(--space-5);
-  align-items: flex-start;
-  border-bottom: 1px solid var(--color-border);
-  padding-bottom: var(--space-6);
-}
-
-.public-menu-item:last-child {
-  border-bottom: none;
-}
-
-.public-menu-glass {
-  flex-shrink: 0;
-  padding-top: 2px;
-}
-
-.public-menu-content {
-  flex: 1;
-  min-width: 0;
-}
-
-.public-menu-drink {
-  font-family: var(--font-display);
-  font-size: var(--text-xl);
-  font-weight: 600;
-  margin-bottom: var(--space-2);
-}
-
-.public-menu-ingredients {
-  font-size: var(--text-sm);
-  color: var(--color-text-secondary);
-  margin: 0 0 var(--space-2) 0;
-}
-
-.public-menu-description {
-  font-size: var(--text-sm);
-  color: var(--color-text-secondary);
-  margin: 0 0 var(--space-1) 0;
-}
-
-.public-menu-garnish {
-  font-size: var(--text-sm);
-  color: var(--color-text-secondary);
-  font-style: italic;
-  margin: 0 0 var(--space-3) 0;
-}
-
-.public-menu-order-btn {
-  margin-top: var(--space-2);
-  background: var(--color-accent);
-  color: #fff;
-  border: none;
-  border-radius: var(--radius-md);
-  padding: var(--space-2) var(--space-5);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.15s;
-  min-width: 80px;
-}
-
-.public-menu-order-btn:hover:not(:disabled) {
-  background: var(--color-accent-hover);
-}
-
-.public-menu-order-btn.ordered,
-.public-menu-order-btn:disabled {
-  background: var(--color-text-disabled);
-  cursor: default;
-}
-
-.public-menu-error {
-  text-align: center;
-  padding: var(--space-16);
-  color: var(--color-text-secondary);
-}
-
-/* ── Name modal ─────────────────────────────────────────────────── */
-
-.pm-modal-backdrop {
+.guest-sheet-backdrop {
   position: fixed;
+  z-index: 200;
   inset: 0;
-  background: rgba(0, 0, 0, 0.45);
-  z-index: 300;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
-  padding: var(--space-6);
+  background: color-mix(in srgb, var(--glass-ink) 55%, transparent);
 }
 
-.pm-modal {
-  background: var(--color-surface);
-  border-radius: var(--radius-lg);
-  padding: var(--space-8);
+.guest-sheet {
   width: 100%;
-  max-width: 360px;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+  max-width: 460px;
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 12px 20px 28px;
+  border-radius: 28px 28px 0 0;
+  background: var(--menu-card);
+  color: var(--menu-text);
 }
 
-.pm-modal-title {
-  font-family: var(--font-display);
-  font-size: var(--text-xl);
-  font-weight: 700;
-  margin: 0;
-}
-
-.pm-modal-hint {
-  font-size: var(--text-sm);
-  color: var(--color-text-secondary);
-  margin: 0;
-}
-
-.pm-modal-input {
-  width: 100%;
-  box-sizing: border-box;
-  padding: var(--space-3) var(--space-3);
-  border: 1.5px solid var(--color-border-strong);
-  border-radius: var(--radius-md);
-  font-size: var(--text-base);
-  background: var(--color-bg);
-  color: var(--color-text-primary);
+.guest-sheet:focus {
   outline: none;
 }
 
-.pm-modal-input:focus {
-  border-color: var(--color-primary);
+/* One to type in sits near the top instead: a phone's keyboard covers the bottom half. */
+.guest-sheet-backdrop.is-typing {
+  align-items: flex-start;
+  padding: 12vh 16px 0;
 }
 
-.pm-modal-actions {
-  display: flex;
-  gap: var(--space-3);
+.is-typing .guest-sheet {
+  border-radius: 28px;
 }
 
-.pm-modal-submit {
-  flex: 1;
-  background: var(--color-accent);
-  color: #fff;
-  border: none;
-  border-radius: var(--radius-md);
-  padding: var(--space-3);
-  font-size: var(--text-base);
-  font-weight: 600;
-  cursor: pointer;
-  transition: opacity 0.15s;
+/* PHONE_QUERY's other side */
+@media (min-width: 768px) {
+  .guest-sheet-backdrop:not(.is-typing) {
+    align-items: center;
+  }
+
+  .guest-sheet {
+    border-radius: 28px;
+  }
 }
 
-.pm-modal-submit:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-
-.pm-modal-submit:hover:not(:disabled) {
-  opacity: 0.85;
-}
-
-.pm-modal-cancel {
-  background: none;
-  border: 1.5px solid var(--color-border);
-  border-radius: var(--radius-md);
-  padding: var(--space-3) var(--space-4);
-  font-size: var(--text-base);
-  color: var(--color-text-secondary);
-  cursor: pointer;
-}
-
-/* ── My Orders drawer ───────────────────────────────────────────── */
-
-.pm-drawer-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.35);
-  z-index: 200;
-}
-
-.pm-drawer {
-  position: fixed;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: min(360px, 100vw);
-  background: var(--color-surface);
-  z-index: 201;
-  display: flex;
-  flex-direction: column;
-  box-shadow: -4px 0 24px rgba(0, 0, 0, 0.15);
-  overflow-y: auto;
-}
-
-.pm-drawer-header {
+.guest-sheet-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: var(--space-5) var(--space-6);
-  border-bottom: 1px solid var(--color-border);
-  position: sticky;
-  top: 0;
-  background: var(--color-surface);
+  gap: 12px;
 }
 
-.pm-drawer-title {
+.guest-sheet-head h2 {
+  color: var(--menu-text);
   font-family: var(--font-display);
-  font-size: var(--text-xl);
-  font-weight: 700;
-  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
 }
 
-.pm-drawer-close {
+.guest-close {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -10px;
+  border: 0;
   background: none;
-  border: none;
-  font-size: var(--text-lg);
-  color: var(--color-text-secondary);
+  color: var(--menu-muted);
   cursor: pointer;
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-sm);
 }
 
-.pm-drawer-close:hover {
-  background: var(--color-surface-alt);
-}
-
-.pm-drawer-guest {
+.guest-sheet-who {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  margin: 0;
-  padding: var(--space-3) var(--space-6);
-  border-bottom: 1px solid var(--color-border);
-  color: var(--color-text-secondary);
-  font-size: var(--text-sm);
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--menu-muted);
 }
 
-.pm-drawer-guest strong {
-  color: var(--color-text-primary);
+.guest-sheet-who > span {
+  min-width: 0;
   overflow-wrap: anywhere;
 }
 
-.pm-drawer-edit-name {
-  display: inline-flex;
+.guest-sheet-who strong {
+  color: var(--menu-text);
+}
+
+.guest-link {
   flex-shrink: 0;
-  background: none;
-  border: none;
-  color: var(--color-text-secondary);
-  cursor: pointer;
-  padding: var(--space-2);
-  border-radius: var(--radius-sm);
-}
-
-.pm-drawer-edit-name:hover {
-  background: var(--color-surface-alt);
-}
-
-.pm-drawer-empty {
-  padding: var(--space-8) var(--space-6);
-  color: var(--color-text-secondary);
-  text-align: center;
-  font-size: var(--text-sm);
-}
-
-.pm-drawer-list {
-  list-style: none;
+  min-height: 44px;
   padding: 0;
-  margin: 0;
+  border: 0;
+  background: none;
+  color: var(--menu-text);
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
 }
 
-.pm-drawer-item {
+.guest-sheet-empty {
+  padding: 28px 0;
+  color: var(--menu-muted);
+  text-align: center;
+}
+
+.guest-orders {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guest-orders li {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-4) var(--space-6);
-  border-bottom: 1px solid var(--color-border);
+  gap: 12px;
+  min-height: 68px;
+  padding: 10px 0;
+  border-top: 2px dashed var(--menu-lip);
 }
 
-.pm-drawer-item:last-child {
-  border-bottom: none;
-}
-
-.pm-drawer-item-info {
+.guest-orders-text {
   display: flex;
   flex-direction: column;
   gap: 2px;
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 
-.pm-drawer-item-name {
-  font-size: var(--text-base);
+.guest-orders-text strong {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
   font-weight: 600;
-  color: var(--color-text-primary);
 }
 
-.pm-drawer-item-time {
-  font-size: var(--text-xs);
-  color: var(--color-text-secondary);
+.guest-orders-text span {
+  color: var(--menu-muted);
+  font-size: 0.85rem;
 }
 
-.pm-drawer-served {
-  font-size: var(--text-sm);
-  color: var(--color-success, #16a34a);
-  font-weight: 600;
+.guest-cancel {
   flex-shrink: 0;
-}
-
-.pm-drawer-cancel-btn {
-  flex-shrink: 0;
+  height: 44px;
+  padding: 0 16px;
+  border: 2px solid var(--menu-muted);
+  border-radius: 22px;
   background: none;
-  border: 1.5px solid var(--color-danger);
-  border-radius: var(--radius-md);
-  padding: var(--space-1) var(--space-3);
-  font-size: var(--text-sm);
-  color: var(--color-danger);
+  color: var(--menu-text);
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+  font-weight: 800;
   cursor: pointer;
-  transition: background-color 0.15s;
 }
 
-.pm-drawer-cancel-btn:hover {
-  background: var(--color-danger-light);
+.guest-name-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
-@media (max-width: 640px) {
-  .public-menu {
-    padding: var(--space-8) var(--space-4);
-  }
+.guest-name-form p {
+  color: var(--menu-muted);
+}
+
+/* 1rem at least: iOS zooms the page in on anything smaller. */
+.guest-name-form input {
+  width: 100%;
+  height: 48px;
+  padding: 0 16px;
+  border: 2px solid var(--menu-muted);
+  border-radius: 16px;
+  background: var(--menu-card);
+  color: var(--menu-text);
+  font-family: var(--font-ui);
+  font-size: 1rem;
 }

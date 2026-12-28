@@ -1,9 +1,11 @@
-import { act, screen, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as api from '../../services/cocktailsApi';
 import { menu, negroni } from '../../test/fixtures';
 import { renderAt } from '../../test/render';
+import { CHECK_ORDERS_MS } from './guestOrders';
+import { PALETTES } from './menuPalettes';
 import PublicMenu from './PublicMenu';
 
 vi.mock('../../services/cocktailsApi');
@@ -29,7 +31,7 @@ beforeEach(() => {
 describe('PublicMenu', () => {
   it('offers ordering on the active menu', async () => {
     renderMenu();
-    expect(await screen.findByRole('button', { name: 'Order' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Order Negroni' })).toBeInTheDocument();
   });
 
   it('shows the notes below the drinks, with headers and bullets but no Order buttons', async () => {
@@ -51,27 +53,41 @@ describe('PublicMenu', () => {
     expect(screen.queryByRole('region', { name: 'More from the bar' })).not.toBeInTheDocument();
   });
 
-  it('hides the Order button on an inactive menu but keeps My Orders', async () => {
+  it('takes no orders on a menu that is not live, and says so', async () => {
     vi.mocked(api.fetchPublicMenu).mockResolvedValue(menu({ is_active: false }));
     renderMenu();
     expect(await screen.findByText('Negroni')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Order' })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'My Orders' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Order Negroni' })).not.toBeInTheDocument();
+    expect(screen.getByText('Not taking orders right now')).toBeInTheDocument();
+  });
+
+  it("shows a drink's description when it has one", async () => {
+    renderMenu();
+    expect(await screen.findByText('Bitter, sweet, strong.')).toBeInTheDocument();
+  });
+
+  it("puts the browser's own edges in the menu's colour, and back on leaving", async () => {
+    vi.mocked(api.fetchPublicMenu).mockResolvedValue(menu({ top_decoration: 'ghost' }));
+    const { unmount } = renderMenu();
+    await screen.findByText('Negroni');
+    expect(document.body).toHaveStyle({ backgroundColor: PALETTES.night.bg });
+    unmount();
+    expect(document.body.style.backgroundColor).toBe('');
   });
 
   it('asks a first-time guest for their name, then orders with the share token', async () => {
     const { user } = renderMenu();
-    await user.click(await screen.findByRole('button', { name: 'Order' }));
-    await user.type(screen.getByPlaceholderText('Your name…'), ' Sam ');
-    await user.click(screen.getByRole('button', { name: "Let's go" }));
+    await user.click(await screen.findByRole('button', { name: 'Order Negroni' }));
+    await user.type(screen.getByLabelText('Your name'), ' Sam ');
+    await user.click(screen.getByRole('button', { name: 'Order my drink' }));
     expect(api.createGuestOrder).toHaveBeenCalledWith(TOKEN, negroni.id, 'Sam');
-    expect(await screen.findByRole('button', { name: 'Ordered!' })).toBeDisabled();
+    expect(await screen.findByRole('button', { name: 'Ordered Negroni' })).toBeDisabled();
   });
 
   it('orders straight away for a guest whose name is remembered', async () => {
     localStorage.setItem('barCart_guestName', 'Sam');
     const { user } = renderMenu();
-    await user.click(await screen.findByRole('button', { name: 'Order' }));
+    await user.click(await screen.findByRole('button', { name: 'Order Negroni' }));
     expect(api.createGuestOrder).toHaveBeenCalledWith(TOKEN, negroni.id, 'Sam');
   });
 
@@ -79,9 +95,9 @@ describe('PublicMenu', () => {
     localStorage.setItem('barCart_guestName', 'Sam');
     vi.mocked(api.createGuestOrder).mockRejectedValue(new Error("This menu isn't taking orders right now."));
     const { user } = renderMenu();
-    await user.click(await screen.findByRole('button', { name: 'Order' }));
+    await user.click(await screen.findByRole('button', { name: 'Order Negroni' }));
     expect(await screen.findByRole('alert')).toHaveTextContent("This menu isn't taking orders right now.");
-    expect(screen.getByRole('button', { name: 'Order' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Order Negroni' })).toBeEnabled();
   });
 
   it('shows the order limit, then clears the message by itself', async () => {
@@ -91,7 +107,7 @@ describe('PublicMenu', () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {
       const { user } = renderMenu();
-      await user.click(await screen.findByRole('button', { name: 'Order' }));
+      await user.click(await screen.findByRole('button', { name: 'Order Negroni' }));
       expect(await screen.findByRole('alert')).toHaveTextContent(refusal);
       await act(() => vi.advanceTimersByTimeAsync(6000));
       expect(screen.queryByRole('alert')).not.toBeInTheDocument();
@@ -100,28 +116,112 @@ describe('PublicMenu', () => {
     }
   });
 
+  it('sends one order for two quick taps', async () => {
+    localStorage.setItem('barCart_guestName', 'Sam');
+    let answer: (placed: ReturnType<typeof order>) => void = () => {};
+    vi.mocked(api.createGuestOrder).mockReturnValue(new Promise(resolve => { answer = resolve; }));
+    const { user } = renderMenu();
+    const button = await screen.findByRole('button', { name: 'Order Negroni' });
+    await user.dblClick(button);
+    expect(api.createGuestOrder).toHaveBeenCalledTimes(1);
+    await act(async () => answer(order(1)));
+    expect(screen.getByRole('button', { name: 'Ordered Negroni' })).toBeDisabled();
+  });
+
+  it('has no status bar until something is ordered, then says it is being made', async () => {
+    localStorage.setItem('barCart_guestName', 'Sam');
+    const { user } = renderMenu();
+    const button = await screen.findByRole('button', { name: 'Order Negroni' });
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
+    vi.mocked(api.fetchGuestOrders).mockResolvedValue([order(1)]);
+    await user.click(button);
+    expect(await screen.findByRole('button', { name: 'Negroni · making it' })).toBeInTheDocument();
+  });
+
+  it('notices by itself when the drink is served, then stops checking', async () => {
+    localStorage.setItem('barCart_guestName', 'Sam');
+    vi.mocked(api.fetchGuestOrders).mockResolvedValueOnce([order(1)]).mockResolvedValue([order(1, true)]);
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      renderMenu();
+      await screen.findByRole('button', { name: 'Negroni · making it' });
+      await act(() => vi.advanceTimersByTimeAsync(CHECK_ORDERS_MS));
+      expect(screen.getByRole('button', { name: 'Your orders · all served' })).toBeInTheDocument();
+      expect(api.fetchGuestOrders).toHaveBeenCalledTimes(2);
+      await act(() => vi.advanceTimersByTimeAsync(3 * CHECK_ORDERS_MS));
+      expect(api.fetchGuestOrders).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('checks as soon as the guest comes back to the page, and keeps the bar if that fails', async () => {
+    localStorage.setItem('barCart_guestName', 'Sam');
+    vi.mocked(api.fetchGuestOrders).mockResolvedValueOnce([order(1)]).mockRejectedValueOnce(new Error('offline'));
+    renderMenu();
+    await screen.findByRole('button', { name: 'Negroni · making it' });
+    await act(async () => { fireEvent(document, new Event('visibilitychange')); });
+    expect(api.fetchGuestOrders).toHaveBeenCalledTimes(2);
+    expect(screen.getByRole('button', { name: 'Negroni · making it' })).toBeInTheDocument();
+  });
+
+  it('ignores a check that was overtaken by a new order', async () => {
+    localStorage.setItem('barCart_guestName', 'Sam');
+    let answerLate: (orders: ReturnType<typeof order>[]) => void = () => {};
+    vi.mocked(api.fetchGuestOrders)
+      .mockReturnValueOnce(new Promise(resolve => { answerLate = resolve; }))
+      .mockResolvedValue([order(1)]);
+    const { user } = renderMenu();
+    await user.click(await screen.findByRole('button', { name: 'Order Negroni' }));
+    await screen.findByRole('button', { name: 'Negroni · making it' });
+    await act(async () => answerLate([]));
+    expect(screen.getByRole('button', { name: 'Negroni · making it' })).toBeInTheDocument();
+  });
+
   it("lists the guest's own orders and cancels one", async () => {
     localStorage.setItem('barCart_guestName', 'Sam');
     vi.mocked(api.fetchGuestOrders).mockResolvedValue([order(1), order(2, true)]);
     const { user } = renderMenu();
-    await user.click(await screen.findByRole('button', { name: 'My Orders' }));
+    await user.click(await screen.findByRole('button', { name: 'Negroni · making it' }));
     expect(api.fetchGuestOrders).toHaveBeenCalledWith(TOKEN, 'Sam');
-    const rows = await screen.findAllByRole('listitem');
-    const drawerRows = rows.filter(row => within(row).queryByText(/Served|Cancel/));
-    expect(drawerRows).toHaveLength(2);
-    expect(screen.getByText('✓ Served')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    const list = screen.getByRole('list', { name: 'Your orders' });
+    expect(within(list).getAllByRole('listitem')).toHaveLength(2);
+    expect(within(list).getByText(/^Served/)).toBeInTheDocument();
+    await user.click(within(list).getByRole('button', { name: 'Cancel Negroni' }));
     expect(api.cancelGuestOrder).toHaveBeenCalledWith(TOKEN, 1, 'Sam');
+    await waitFor(() => expect(within(list).getAllByRole('listitem')).toHaveLength(1));
+  });
+
+  it('shows a drink as served when it was too late to cancel it', async () => {
+    localStorage.setItem('barCart_guestName', 'Sam');
+    vi.mocked(api.fetchGuestOrders).mockResolvedValueOnce([order(1)]).mockResolvedValue([order(1, true)]);
+    vi.mocked(api.cancelGuestOrder).mockRejectedValue(new Error('This drink has already been served.'));
+    const { user } = renderMenu();
+    await user.click(await screen.findByRole('button', { name: 'Negroni · making it' }));
+    await user.click(screen.getByRole('button', { name: 'Cancel Negroni' }));
+    expect(await screen.findByText(/^Served/)).toBeInTheDocument();
+  });
+
+  it('Escape closes the orders and gives the bar its focus back', async () => {
+    localStorage.setItem('barCart_guestName', 'Sam');
+    vi.mocked(api.fetchGuestOrders).mockResolvedValue([order(1)]);
+    const { user } = renderMenu();
+    const bar = await screen.findByRole('button', { name: 'Negroni · making it' });
+    await user.click(bar);
+    expect(screen.getByRole('dialog', { name: 'Your orders' })).toHaveFocus();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(bar).toHaveFocus();
   });
 
   it('changing the name switches to the new name and leaves old orders behind', async () => {
     localStorage.setItem('barCart_guestName', 'Samm');
-    vi.mocked(api.fetchGuestOrders).mockResolvedValueOnce([order(1)]).mockResolvedValueOnce([]);
+    vi.mocked(api.fetchGuestOrders).mockResolvedValueOnce([order(1)]).mockResolvedValue([]);
     const { user } = renderMenu();
-    await user.click(await screen.findByRole('button', { name: 'My Orders' }));
-    await user.click(await screen.findByRole('button', { name: 'Change your name' }));
-    expect(screen.getByText("Drinks you've already ordered stay under Samm.")).toBeInTheDocument();
-    const input = screen.getByPlaceholderText('Your name…');
+    await user.click(await screen.findByRole('button', { name: 'Negroni · making it' }));
+    await user.click(screen.getByRole('button', { name: 'Change name' }));
+    expect(screen.getByText('Drinks you’ve already ordered stay under Samm.')).toBeInTheDocument();
+    const input = screen.getByLabelText('Your name');
     expect(input).toHaveValue('Samm');
     await user.clear(input);
     await user.type(input, 'Sam');
@@ -132,9 +232,25 @@ describe('PublicMenu', () => {
     expect(await screen.findByText('No orders yet.')).toBeInTheDocument();
   });
 
+  it('changes the name from the top of the menu too', async () => {
+    localStorage.setItem('barCart_guestName', 'Sam');
+    const { user } = renderMenu();
+    await user.click(await screen.findByRole('button', { name: /Ordering as Sam/ }));
+    await user.type(screen.getByLabelText('Your name'), 'my{Enter}');
+    expect(await screen.findByRole('button', { name: /Ordering as Sammy/ })).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
   it('says so when the menu does not exist', async () => {
     vi.mocked(api.fetchPublicMenu).mockRejectedValue(new Error('Failed to fetch menu: 404'));
     renderMenu();
     expect(await screen.findByText('Menu not found.')).toBeInTheDocument();
+  });
+
+  it('offers another try when the menu could not be loaded', async () => {
+    vi.mocked(api.fetchPublicMenu).mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    const { user } = renderMenu();
+    await user.click(await screen.findByRole('button', { name: 'Try again' }));
+    expect(await screen.findByText('Negroni')).toBeInTheDocument();
   });
 });
