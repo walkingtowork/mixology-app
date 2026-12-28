@@ -16,7 +16,10 @@ const look = (name: string, top_decoration: DecorationKey, bottom_decoration: De
 
 export const LOOK_GROUPS: { name: string; looks: Look[] }[] = [
   { name: 'Everyday', looks: [look('Plain', 'none', 'none'), look('Ume & Taco', 'ume', 'taco')] },
-  { name: 'Autumn', looks: [look('Autumn', 'maple', 'pumpkin')] },
+  { name: 'Party', looks: [look('Tiki', 'hibiscus', 'pineapple'), look('Disco', 'disco_ball', 'champagne')] },
+  { name: 'Summer', looks: [look('Citrus', 'lemon_branch', 'citrus')] },
+  { name: 'Autumn', looks: [look('Autumn', 'maple', 'pumpkin'), look('Acorns', 'maple', 'acorn')] },
+  { name: 'Winter', looks: [look('Winter', 'pine_lights', 'snowman')] },
   {
     name: 'Halloween',
     looks: [
