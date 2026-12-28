@@ -32,7 +32,7 @@ from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from .models import Ingredient, Recipe, IngredientCategory, RecipeIngredient, Menu, MenuItem, BuyListItem, Order
 from .serializers import (
-    IngredientSerializer, RecipeSerializer, LibraryRecipeSerializer, IngredientCategorySerializer,
+    IngredientSerializer, RecipeSerializer, RecipeIngredientSerializer, LibraryRecipeSerializer, IngredientCategorySerializer,
     MenuSerializer, MenuListSerializer, MenuItemSerializer,
     BuyListItemSerializer, OrderSerializer, GuestOrderSerializer,
 )
@@ -208,26 +208,28 @@ class MenuViewSet(OwnerScopedMixin, viewsets.ModelViewSet):
         }
 
         names = {}
-        drinks = []  # each with its glass, which the stats page draws one of per order
-        for item in menu.items.select_related('recipe'):
-            names[item.recipe_id] = item.recipe.name
-            drinks.append({
-                'recipe_id': item.recipe_id,
-                'name': item.recipe.name,
-                'glass': item.recipe.glass,
-                'count': counts.get(item.recipe_id, 0),
-                'on_menu': True,
-            })
+        drinks = []
 
-        for recipe in Recipe.objects.filter(owner=request.user, id__in=set(counts) - set(names)):
+        def add(recipe, on_menu):
             names[recipe.id] = recipe.name
             drinks.append({
                 'recipe_id': recipe.id,
                 'name': recipe.name,
+                # The stats page draws a glass per order, coloured from the ingredients.
                 'glass': recipe.glass,
-                'count': counts[recipe.id],
-                'on_menu': False,
+                'color': recipe.color,
+                'ingredients': RecipeIngredientSerializer(recipe.recipe_ingredients.all(), many=True).data,
+                'count': counts.get(recipe.id, 0),
+                'on_menu': on_menu,
             })
+
+        ingredients = 'recipe_ingredients__ingredient__category'
+        for item in menu.items.select_related('recipe').prefetch_related(f'recipe__{ingredients}'):
+            add(item.recipe, on_menu=True)
+        for recipe in Recipe.objects.filter(
+            owner=request.user, id__in=set(counts) - set(names),
+        ).prefetch_related(ingredients):
+            add(recipe, on_menu=False)
 
         # Count descending, then alphabetical so ties don't reshuffle between loads
         drinks.sort(key=lambda d: (-d['count'], d['name']))

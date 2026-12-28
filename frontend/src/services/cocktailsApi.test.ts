@@ -159,7 +159,7 @@ describe('guest order calls', () => {
 
 describe('recipe calls', () => {
   const recipe = {
-    name: 'Bramble', description: null, notes: null, garnish: null, glass: null,
+    name: 'Bramble', description: null, notes: null, garnish: null, glass: null, color: 'berry' as const,
     source_url: 'https://example.com/bramble', ingredients: [],
   };
 
@@ -170,5 +170,17 @@ describe('recipe calls', () => {
     respond(200, { id: 3 });
     await api.updateRecipe(3, { ...recipe, source_url: null });
     expect(JSON.parse(lastRequest().init.body as string)).toMatchObject({ source_url: null });
+  });
+
+  it('send the color, blank to go back to the automatic one', async () => {
+    respond(201, { id: 3 });
+    await api.createRecipe(recipe);
+    expect(JSON.parse(lastRequest().init.body as string)).toMatchObject({ color: 'berry' });
+    respond(200, { id: 3 });
+    await api.updateRecipe(3, { color: '' });
+    expect(JSON.parse(lastRequest().init.body as string)).toEqual({ color: '' });
+    respond(200, { id: 1 });
+    await api.updateIngredient(1, { color: '' });
+    expect(JSON.parse(lastRequest().init.body as string)).toEqual({ color: '' });
   });
 });

@@ -7,10 +7,11 @@ import Button from '../ui/Button';
 import GlassIcon from '../ui/GlassIcon';
 import LoadingSpinner from '../ui/LoadingSpinner';
 import Select from '../ui/Select';
+import { drinkVar, mixedColor } from '../../utils/drinkColors';
 import { fold } from '../../utils/letters';
 import { formatAmount } from './library';
 import { namesIngredient, optionName, resolveLine, writeLine, type LineOption } from './lineReader';
-import { EMPTY_FIELDS, IMPORT_TEXT_KEY, repeatedIngredient, repeatedMessage, saveRecipe, type ReadyLine, type RecipeDraft, type RecipeFields } from './recipeDraft';
+import { EMPTY_FIELDS, IMPORT_TEXT_KEY, measured, repeatedIngredient, repeatedMessage, saveRecipe, type ReadyLine, type RecipeDraft, type RecipeFields } from './recipeDraft';
 import { readRecipe, type ReadIngredient } from './recipeReader';
 import './RecipeImport.css';
 
@@ -100,6 +101,7 @@ export default function RecipeImport() {
 
   const newNames = rows.flatMap(r => (r.chosen?.kind === 'new' && !r.error ? [r.chosen.name] : []));
   const twice = repeatedIngredient(rows);
+  const color = mixedColor(measured(rows.map(r => ({ ...r.read, chosen: r.chosen }))));
   const unreadable = rows.filter(r => r.error).length;
 
   const fields = (): RecipeFields => ({
@@ -227,7 +229,7 @@ export default function RecipeImport() {
               </div>
 
               <p className="import-meta">
-                {read.glass && <GlassIcon glass={read.glass} size={28} tooltip={false} />}
+                {read.glass && <GlassIcon glass={read.glass} size={28} tooltip={false} liquid={drinkVar(color)} />}
                 {read.glass && <span>{GLASS_LABELS[read.glass]} <span className="muted">(read from “{read.glassFrom}”)</span></span>}
                 {read.glass && read.mixed && <span aria-hidden="true">·</span>}
                 {read.mixed && <span>{read.mixed}</span>}

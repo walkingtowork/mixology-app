@@ -81,6 +81,7 @@ class Command(BaseCommand):
                 category=categories.get(ingredient.category_id),
                 is_generic=ingredient.is_generic,
                 stock_level=ingredient.stock_level,
+                color=ingredient.color,
             )
 
         recipes = {}
@@ -92,6 +93,7 @@ class Command(BaseCommand):
                 notes=recipe.notes,
                 garnish=recipe.garnish,
                 glass=recipe.glass,
+                color=recipe.color,
                 source_url=recipe.source_url,
             )
         RecipeIngredient.objects.bulk_create(
@@ -113,6 +115,7 @@ class Command(BaseCommand):
                 is_active=menu.is_active,
                 is_published=menu.is_published,
                 theme_notes=menu.theme_notes,
+                notes=menu.notes,
                 top_decoration=menu.top_decoration,
                 bottom_decoration=menu.bottom_decoration,
             )

@@ -8,7 +8,7 @@ const bitters = { id: 1, name: 'Bitters', notes: null };
 const liqueurs = { id: 2, name: 'Fruit Liqueurs', notes: null };
 
 function ing(id: number, name: string, stock: StockLevel, category: typeof bitters | null, used = 0): Ingredient {
-  return { id, name, category, is_generic: false, stock_level: stock, recipe_count: used };
+  return { id, name, category, is_generic: false, color: '', stock_level: stock, recipe_count: used };
 }
 
 const BAR = [

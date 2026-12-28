@@ -2,15 +2,17 @@ import { useEffect, useRef, useState } from 'react';
 import type { FormEvent, KeyboardEvent, ReactNode } from 'react';
 import { fetchIngredients, fetchRecipe } from '../../services/cocktailsApi';
 import { PHONE_QUERY, useMediaQuery } from '../../hooks/useMediaQuery';
-import { GLASSES, type Ingredient, type Recipe } from '../../types/cocktails';
+import { DRINK_COLOR_LABELS, GLASSES, type Ingredient, type Recipe } from '../../types/cocktails';
+import { mixedColor } from '../../utils/drinkColors';
 import Button from '../ui/Button';
+import ColorPicker from '../ui/ColorPicker';
 import GlassPicker from '../ui/GlassPicker';
 import LoadingSpinner from '../ui/LoadingSpinner';
 import IngredientLines from './IngredientLines';
 import { fold } from '../../utils/letters';
 import { formatAmount } from './library';
 import { newLine, resolveLines, writeLine, type Line } from './lineReader';
-import { EMPTY_FIELDS, repeatedIngredient, repeatedMessage, saveRecipe, type ReadyLine, type RecipeDraft, type RecipeFields } from './recipeDraft';
+import { EMPTY_FIELDS, measured, repeatedIngredient, repeatedMessage, saveRecipe, type ReadyLine, type RecipeDraft, type RecipeFields } from './recipeDraft';
 import './RecipeEditor.css';
 
 /** A snapshot of everything editable, to tell whether anything has changed. */
@@ -18,7 +20,7 @@ const snapshot = (f: RecipeFields, lines: Line[]) =>
   JSON.stringify([f, lines.filter(l => l.text.trim()).map(l => [l.text, l.pinnedId])]);
 
 /** What a phone folds away: everything after the ingredients. */
-const hasDetails = (f: RecipeFields) => [f.garnish, f.notes, f.glass, f.description, f.sourceUrl].some(Boolean);
+const hasDetails = (f: RecipeFields) => [f.garnish, f.notes, f.glass, f.color, f.description, f.sourceUrl].some(Boolean);
 
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
 
@@ -93,6 +95,7 @@ export default function RecipeForm({ recipeId, draft, className = '', back, back
           name: recipe.name,
           garnish: recipe.garnish ?? '',
           glass: recipe.glass ?? '',
+          color: recipe.color ?? '',
           description: recipe.description ?? '',
           notes: recipe.notes ?? '',
           sourceUrl: recipe.source_url ?? '',
@@ -187,6 +190,7 @@ export default function RecipeForm({ recipeId, draft, className = '', back, back
       <kbd className="editor-kbd" aria-hidden="true">{isMac ? '⌘↵' : 'Ctrl ↵'}</kbd>
     </Button>
   );
+  const autoColor = mixedColor(measured(resolveLines(lines, ingredients)));
   const failed = submitError && <p role="alert" className="form-error">{submitError}</p>;
 
   const name = (
@@ -210,7 +214,18 @@ export default function RecipeForm({ recipeId, draft, className = '', back, back
   const glass = (
     <div className="editor-glass">
       <span className="form-label" aria-hidden="true">Glass</span>
-      <GlassPicker label="Glass" options={GLASSES} value={fields.glass} onChange={g => set('glass', g)} />
+      <GlassPicker label="Glass" options={GLASSES} value={fields.glass} onChange={g => set('glass', g)} color={fields.color || autoColor} />
+    </div>
+  );
+  const color = (
+    <div className="editor-color">
+      <span className="form-label" aria-hidden="true">Color</span>
+      <ColorPicker label="Color" none="Auto" noneColor={autoColor} value={fields.color} onChange={c => set('color', c)} />
+      <p className="editor-hint">
+        {autoColor
+          ? `Auto goes by the ingredients: ${DRINK_COLOR_LABELS[autoColor].toLowerCase()}.`
+          : 'Auto goes by the ingredients, once there are some.'}
+      </p>
     </div>
   );
   const ingredientLines = (
@@ -267,7 +282,7 @@ export default function RecipeForm({ recipeId, draft, className = '', back, back
           <button type="button" className="editor-details-toggle" aria-expanded={showDetails} onClick={() => setShowDetails(s => !s)}>
             <span>
               <span className="section-title">More details</span>
-              {!showDetails && <span className="muted">Garnish, method, glass, description, source</span>}
+              {!showDetails && <span className="muted">Garnish, method, glass, color, description, source</span>}
             </span>
             <span className="editor-details-show">{showDetails ? 'Hide' : 'Show'}</span>
           </button>
@@ -276,6 +291,7 @@ export default function RecipeForm({ recipeId, draft, className = '', back, back
               {garnish}
               {method}
               {glass}
+              {color}
               {description}
               {source}
             </div>
@@ -303,12 +319,13 @@ export default function RecipeForm({ recipeId, draft, className = '', back, back
 
       {failed}
 
-      <section className="card editor-basics" aria-label="Name and glass">
+      <section className="card editor-basics" aria-label="Name, glass and color">
         <div className="editor-basics-fields">
           {name}
           {garnish}
         </div>
         {glass}
+        {color}
       </section>
 
       <div className="editor-grid">

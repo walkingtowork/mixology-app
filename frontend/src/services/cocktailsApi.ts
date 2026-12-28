@@ -1,4 +1,4 @@
-import type { Ingredient, Recipe, LibraryRecipe, IngredientCategory, Menu, BuyListItem, StockLevel, Order, DecorationKey, MenuStats, User, Invite, SignupDetails, ProfileChanges } from '../types/cocktails';
+import type { Ingredient, Recipe, LibraryRecipe, IngredientCategory, Menu, BuyListItem, StockLevel, DrinkColor, Order, DecorationKey, MenuStats, User, Invite, SignupDetails, ProfileChanges } from '../types/cocktails';
 
 // Empty by default: every path below already starts with /api, which the Vercel rewrite
 // (and the Vite dev proxy) forwards to Django, so the app is same-origin with no
@@ -114,18 +114,19 @@ export async function createIngredient(
 /**
  * Updates an existing ingredient
  * @param id - The ingredient ID
- * @param ingredient - Partial ingredient data to update (name and/or category_id)
+ * @param ingredient - Partial ingredient data to update (only the fields to change)
  * @returns Promise resolving to the updated Ingredient object
  * @throws Error if the API request fails
  */
 export async function updateIngredient(
   id: number,
-  ingredient: { name?: string; category_id?: number | null; stock_level?: StockLevel }
+  ingredient: { name?: string; category_id?: number | null; stock_level?: StockLevel; color?: DrinkColor | '' }
 ): Promise<Ingredient> {
   const ingredientData: Record<string, unknown> = {};
   if (ingredient.name !== undefined) ingredientData.name = ingredient.name;
   if (ingredient.category_id !== undefined) ingredientData.category_id = ingredient.category_id;
   if (ingredient.stock_level !== undefined) ingredientData.stock_level = ingredient.stock_level;
+  if (ingredient.color !== undefined) ingredientData.color = ingredient.color;
 
   return request<Ingredient>(`/api/ingredients/${id}/`, {
     method: 'PATCH',
@@ -191,6 +192,7 @@ export async function createRecipe(recipe: Omit<Recipe, 'id'>): Promise<Recipe> 
     notes: recipe.notes || '',
     garnish: recipe.garnish || '',
     glass: recipe.glass || '',
+    color: recipe.color,
     source_url: recipe.source_url || null,
     ingredients: recipe.ingredients.map(ri => ({
       ingredient_id: ri.ingredient.id,
@@ -226,6 +228,7 @@ export async function updateRecipe(id: number, recipe: Partial<Recipe>): Promise
   if (recipe.notes !== undefined) recipeData.notes = recipe.notes || '';
   if (recipe.garnish !== undefined) recipeData.garnish = recipe.garnish || '';
   if (recipe.glass !== undefined) recipeData.glass = recipe.glass || '';
+  if (recipe.color !== undefined) recipeData.color = recipe.color;
   if (recipe.source_url !== undefined) recipeData.source_url = recipe.source_url || null;
 
   if (recipe.ingredients !== undefined) {

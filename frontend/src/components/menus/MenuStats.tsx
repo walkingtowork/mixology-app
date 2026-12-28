@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom';
 import { useElementWidth } from '../../hooks/useElementWidth';
 import { fetchMenuStats } from '../../services/cocktailsApi';
 import type { DrinkStat, GuestStat, MenuStats as MenuStatsData } from '../../types/cocktails';
+import { drinkColor, drinkVar } from '../../utils/drinkColors';
 import Button from '../ui/Button';
 import GlassIcon from '../ui/GlassIcon';
 import LoadingSpinner from '../ui/LoadingSpinner';
@@ -23,11 +24,12 @@ function Poured({ drink, most, bars, ref }: { drink: DrinkStat; most: number; ba
       </span>
     );
   }
+  const color = drinkVar(drinkColor(drink));
   return (
     <span className="stats-poured" aria-hidden="true" ref={ref} style={{ gap: GLASS_GAP }}>
       {Array.from({ length: drink.count }, (_, i) => (drink.glass
-        ? <GlassIcon key={i} glass={drink.glass} size={GLASS_SIZE} tooltip={false} />
-        : <span key={i} className="stats-no-glass" />))}
+        ? <GlassIcon key={i} glass={drink.glass} size={GLASS_SIZE} tooltip={false} liquid={color} />
+        : <span key={i} className="stats-no-glass" style={{ background: color }} />))}
     </span>
   );
 }
@@ -104,7 +106,7 @@ export default function MenuStats() {
       ) : (
         <>
           <section className="stats-favorite" aria-label="The favorite">
-            <DrinkTile recipe={{ name: stats.drinks[0].name, glass: stats.drinks[0].glass || null }} size={78} />
+            <DrinkTile recipe={{ ...stats.drinks[0], glass: stats.drinks[0].glass || null }} size={78} />
             <div>
               <h2>{headline.title}</h2>
               <p>{headline.detail}</p>

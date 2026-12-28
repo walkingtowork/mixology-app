@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useRememberedScroll } from '../../hooks/useRememberedScroll';
+import { ingredientColor } from '../../utils/drinkColors';
 import Button from '../ui/Button';
 import LoadingSpinner from '../ui/LoadingSpinner';
 import Bottle from './Bottle';
@@ -67,7 +68,7 @@ export default function IngredientShelves({ data, error, retry, filters, update,
                             checked={ticks.ticked.has(i.id)}
                             onChange={e => ticks.tick(i.id, e.target.checked)}
                           />
-                          <Bottle level={i.stock_level} size={84} />
+                          <Bottle level={i.stock_level} color={ingredientColor(i)} size={84} />
                           {/* The bottle shows the level; only low, out and "to buy" need a word on screen. */}
                           <span className="shelf-item-tags">
                             {isRunningLow(i) ? <StockMark level={i.stock_level} /> : <span className="visually-hidden">{stockLabel(i.stock_level)}</span>}

@@ -5,6 +5,7 @@ import { GLASS_LABELS, type LibraryRecipe, type RecipeIngredient } from '../../t
 import Button from '../ui/Button';
 import GlassIcon from '../ui/GlassIcon';
 import LoadingSpinner from '../ui/LoadingSpinner';
+import { drinkColor, drinkVar, tintStyle } from '../../utils/drinkColors';
 import { letterOf } from '../../utils/letters';
 import { formatAmount, isLow, isOut } from './library';
 import type { LibraryContext } from './RecipeLibrary';
@@ -71,15 +72,16 @@ export default function RecipeDetail() {
   }
 
   const menuCount = recipe.menus.length;
+  const color = drinkColor(recipe);
 
   return (
     <article className="recipe-detail" aria-labelledby="recipe-title">
       {back}
 
       <header className="recipe-hero">
-        <div className="recipe-hero-tile">
+        <div className="recipe-hero-tile" style={recipe.glass ? undefined : tintStyle(color)}>
           {recipe.glass
-            ? <GlassIcon glass={recipe.glass} size={96} />
+            ? <GlassIcon glass={recipe.glass} size={96} liquid={drinkVar(color)} />
             : <span className="recipe-initial" aria-hidden="true">{letterOf(recipe.name)}</span>}
         </div>
         <div className="recipe-hero-text">

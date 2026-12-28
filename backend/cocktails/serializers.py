@@ -81,7 +81,7 @@ class IngredientSerializer(UniqueNamePerOwnerMixin, serializers.ModelSerializer)
 
     class Meta:
         model = Ingredient
-        fields = ['id', 'name', 'category', 'category_id', 'is_generic', 'stock_level', 'recipe_count']
+        fields = ['id', 'name', 'category', 'category_id', 'is_generic', 'stock_level', 'color', 'recipe_count']
 
 
 class RecipeIngredientSerializer(serializers.ModelSerializer):
@@ -102,7 +102,7 @@ class RecipeSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Recipe
-        fields = ['id', 'name', 'description', 'notes', 'garnish', 'glass', 'source_url', 'ingredients']
+        fields = ['id', 'name', 'description', 'notes', 'garnish', 'glass', 'color', 'source_url', 'ingredients']
 
     def validate_ingredients(self, rows):
         """An ingredient appears once per recipe, as the database's unique constraint says.
@@ -144,6 +144,7 @@ class RecipeSerializer(serializers.ModelSerializer):
         instance.notes = validated_data.get('notes', instance.notes)
         instance.garnish = validated_data.get('garnish', instance.garnish)
         instance.glass = validated_data.get('glass', instance.glass)
+        instance.color = validated_data.get('color', instance.color)
         instance.source_url = validated_data.get('source_url', instance.source_url)
         instance.save()
         if ingredients_data is not None:

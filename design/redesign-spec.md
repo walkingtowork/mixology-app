@@ -108,6 +108,8 @@ Orders count is a separate `--danger` circle. They no longer share a colour pair
 - **Glass picker:** a radio group of glass tiles (picture + label), with a "None" tile.
   Selected is green with a lip. `ui/GlassPicker.tsx`. For an account picture, the ten glasses fill
   the first row on a desktop, Initial comes last, and `ui/ColorPicker.tsx` colours the drink.
+- **Color picker:** the twelve drink colours as inked dots, with a dashed first dot for none. On a
+  recipe and an ingredient that one is "Auto", filled with the colour it works out to.
 - **Chip:** filter chips (pill, 34px; selected = dark `--text` fill with cream text) and
   status chips (soft fill + matching dark text, 12px/800). When there are too many choices
   for chips, one chip opens a list (`Select variant="chip"`): the recipe library's
@@ -122,7 +124,9 @@ Orders count is a separate `--danger` circle. They no longer share a colour pair
 ## Glasses
 
 A single 40×40 grid. Outline in `--text`, 2–2.2px, round caps and joins. A flat liquid fill
-in a per-drink colour (amber for whiskey, cream for creamy drinks, pink for hibiscus…). No
+in a per-drink colour (amber for whiskey, cream for creamy drinks, pink for hibiscus…), worked
+out in `utils/drinkColors.ts`; bottles take their ingredient's colour, and a drink with no glass
+is its letter on a tile tinted with it. No
 gradients or drop shadows; on the detail page the glass sits on a soft green tile instead.
 Every glass, including the old CSS-box ones, gets redrawn as SVG in this style. The
 Glencairn, Hurricane and tiki mug shapes in `GlassIcon.tsx` are a good starting point.
@@ -217,9 +221,7 @@ link" is shown as coming later.
      a little shorter (rim at y=10 of 40) to make room. The umbrella was the runner-up: liked, but
      perhaps too busy.
    - **Coupe:** a cherry in the drink.
-   - **Hurricane stays amber.** A Blue Hawaii blue was drawn and put off: the app stores no colour
-     per drink, so every Hurricane drink would turn blue. It belongs with the liquid colours
-     ticket in `backlog.md`.
+   - **Hurricane** takes its drink's colour, like every glass (added after this step).
    - **Collins:** keeps its three small cubes for now.
 
    Mobile polish, the rules the user set, to hold for new screens too:

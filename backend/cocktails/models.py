@@ -132,6 +132,8 @@ class Ingredient(models.Model):
         choices=STOCK_LEVEL_CHOICES,
         default=100,
     )
+    # Chosen by the user. Blank means the app guesses it (frontend/src/utils/drinkColors.ts).
+    color = models.CharField(max_length=20, choices=DRINK_COLOR_CHOICES, blank=True)
 
     class Meta:
         ordering = ['name']
@@ -148,6 +150,8 @@ class Recipe(models.Model):
     notes = models.TextField(blank=True)
     garnish = models.CharField(max_length=200, blank=True)
     glass = models.CharField(max_length=20, choices=GLASS_CHOICES, blank=True)
+    # Chosen by the user. Blank means it's worked out from the ingredients, as above.
+    color = models.CharField(max_length=20, choices=DRINK_COLOR_CHOICES, blank=True)
     source_url = models.URLField(blank=True, null=True)
     ingredients = models.ManyToManyField(
         Ingredient,
