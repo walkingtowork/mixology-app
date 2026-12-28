@@ -7,13 +7,13 @@
   width: 100%;
   margin: 0 auto;
   padding: var(--space-8);
-  padding-top: 10vh;
+  padding-top: 6vh;
   text-align: center;
 }
 
 /* ── Hero ────────────────────────────────────────────────────── */
 .home-hero {
-  margin-bottom: var(--space-12);
+  margin-bottom: var(--space-8);
 }
 
 .home-title-row {
@@ -43,10 +43,139 @@
   margin: 0 0 4px;
 }
 
-.home-subtitle {
-  font-size: var(--text-lg);
-  color: var(--color-text-secondary);
-  font-style: italic;
+/* ── The active menu ─────────────────────────────────────────── */
+.home-menu {
+  margin-bottom: 40px;
+  text-align: left;
+}
+
+/* About one row of drinks. */
+.home-menu--loading {
+  min-height: 212px;
+}
+
+.home-menu-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 6px 12px;
+}
+
+.home-menu-label {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--text-muted);
+}
+
+.home-menu-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.home-menu-full,
+.home-menu-more {
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.home-menu-more {
+  display: block;
+  margin-top: 14px;
+  text-align: center;
+}
+
+.home-menu-note {
+  text-align: center;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.home-menu-note p {
+  margin: 0 0 4px;
+}
+
+.home-drinks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-drink {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  height: 100%;
+  padding: 18px 8px 16px;
+  border-radius: var(--radius-card-sm);
+  background: var(--surface);
+  box-shadow: var(--lip-card);
+  color: var(--text);
+  text-align: center;
+  text-decoration: none;
+}
+
+.home-drink:hover {
+  background: var(--surface-raised);
+  text-decoration: none;
+}
+
+.home-drink-tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 68px;
+  height: 68px;
+  border-radius: 20px;
+  background: var(--primary-soft);
+  color: var(--on-primary-soft);
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 600;
+}
+
+.home-drink-name {
+  min-width: 0;
+  font-weight: 800;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 767px) { /* PHONE_QUERY: two columns, the glass beside the name */
+  .home-drinks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .home-drinks li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .home-drink {
+    flex-direction: row;
+    padding: 10px;
+    text-align: left;
+    font-size: 0.9rem;
+  }
+
+  .home-drink-tile {
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    font-size: 1.2rem;
+  }
+
+  .home-menu {
+    margin-bottom: 24px;
+  }
 }
 
 /* ── Stat cards ──────────────────────────────────────────────── */
@@ -56,10 +185,6 @@
   gap: var(--space-4);
   margin-bottom: var(--space-12);
 }
-
-
-
-
 
 /* ── Glass art row ───────────────────────────────────────────── */
 .home-glasses {

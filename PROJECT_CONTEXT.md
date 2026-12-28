@@ -75,7 +75,8 @@ Motivation: plan drink menus, track ingredient stock, and share menus with frien
 - `IngredientDetail` page gets a "Used in…" recipes section
 - `Menu` model carries a theming placeholder field (`theme_notes`, `TextField`, `blank=True`)
   — superseded by the structured decoration fields below; still unused by any UI
-- Menus appear in the main nav (top + bottom) but **not** in the homepage stat cards
+- Menus appear in the main nav (top + bottom) but **not** in the homepage stat cards.
+  The home page shows the active menu's drinks above them (2026-12-27), each opening its recipe
 
 ---
 

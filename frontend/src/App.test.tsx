@@ -116,10 +116,9 @@ describe('signed in', () => {
     const { user: u } = renderAt('/menus', <App />);
     await u.click(await accountChip());
     await u.click(screen.getByRole('menuitem', { name: 'Log out' }));
-    vi.mocked(api.fetchMenus).mockClear();
     await signIn(u);
-    await waitFor(() => expect(api.fetchRecipes).toHaveBeenCalled());  // the home page's stats
-    expect(api.fetchMenus).not.toHaveBeenCalled();
+    expect(await screen.findByText('No menu is active right now.')).toBeInTheDocument();   // the home page
+    expect(screen.queryByRole('heading', { name: 'Menus' })).not.toBeInTheDocument();
   });
 
   it('a 401 from any request drops back to the login page', async () => {

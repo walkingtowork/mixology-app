@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { fetchRecipes, fetchIngredients, fetchCategories } from '../services/cocktailsApi';
 import type { GlassType } from '../types/cocktails';
+import ActiveMenu from './ActiveMenu';
 import GlassIcon from './ui/GlassIcon';
 import StatCard from './ui/StatCard';
 import './HomePage.css';
@@ -29,6 +30,8 @@ export default function HomePage() {
           <span className="home-halo"><GlassIcon glass={HERO_GLASSES[1]} size={48} tooltip={false} /></span>
         </div>
       </div>
+
+      <ActiveMenu />
 
       <div className="home-stats">
         <StatCard to="/recipes" value={counts?.recipes ?? '—'} label="Recipes" />
