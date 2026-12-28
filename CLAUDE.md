@@ -59,7 +59,7 @@ Use the `owner-scoping` skill whenever you add or change a model, endpoint, acti
 
 ### Frontend
 - React 19 + TypeScript + Vite; React Router v7 for navigation
-- **A redesign is under way** (direction A, "Island cozy"): `design/redesign-spec.md` has the tokens, components, layout and build order. Each step is a PR into the long-lived `redesign` branch, which merges to `main` once at the end. Every page is rebuilt; the glass set and mobile polish are left
+- **A redesign is under way** (direction A, "Island cozy"): `design/redesign-spec.md` has the tokens, components, layout and build order. Each step is a PR into the long-lived `redesign` branch, which merges to `main` once at the end. Every page is rebuilt; some glass changes and mobile polish are left
 - **Theme tokens**: `src/styles/theme.css`, under `[data-theme="cozy"]`. Components use only these semantic names, never raw colours, so another theme is one more block. Shared classes (`card`, `chip`, `tag`, `page-title`) are in `src/styles/components.css`; form inputs take `form-input` and `form-label` (`index.css`)
 - **Core components** in `src/components/ui/`: `Button`, `Select` (use it instead of a native `<select>`), `GlassIcon` (every glass is SVG; the one list of glasses is `GLASSES` in `types/cocktails.ts`), `GlassPicker` (choose a glass), `FormField` (a label, an input and what's wrong with it)
 - **App shell** in `src/components/layout/`: a sidebar on desktop, an icon rail on tablets (768–1099px), a top bar and bottom tab bar on phones (`PHONE_QUERY` in `hooks/useMediaQuery.ts`; CSS breakpoints mark themselves with a `PHONE_QUERY` comment). Nav items are in `layout/nav.ts`. Page routes stay in `App.tsx`

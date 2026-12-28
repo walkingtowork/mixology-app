@@ -113,9 +113,10 @@ like it has two selected items). Both are fixed by step 1: semantic tokens in
       takes a `liquid` colour, so the work is the choice, storing it (additive migrations, see
       `safe-migration`) and passing it everywhere a glass is drawn. The presets need to be
       theme tokens. Decide first how a mixed drink gets its colour; mock it up
-- [ ] **Revise a few glasses** (2) — asked for by the user 2026-12-28: the rocks glass (and
-      highball, to confirm which) should hold one large block of ice, not small cubes. Belongs
-      with step 8 of the redesign, the glass set redrawn; show them rendered first
+- [ ] **Revise a few glasses** (2) — next, step 8 of the redesign. From the user, 2026-12-28:
+      one large cube in Rocks, no ice in Old Fashioned, Hurricane filled almost to the rim in
+      Blue Hawaii blue with a garnish, Collins unchanged. Details in `design/redesign-spec.md`,
+      build order step 8; show them rendered first
 - [ ] **Mobile polish** (5)
 - [x] **Paste a recipe to import** (5) — step 4: `/recipes/import`, read by
       `recipes/recipeReader.ts` on top of the line reader. Lines with no amount ("Absinthe,
