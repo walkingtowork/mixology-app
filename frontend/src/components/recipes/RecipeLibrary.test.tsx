@@ -1,8 +1,8 @@
 import { screen, within } from '@testing-library/react';
 import { Link, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { PHONE_QUERY } from '../../hooks/useMediaQuery';
 import * as api from '../../services/cocktailsApi';
+import { asPhone } from '../../test/media';
 import { renderAt } from '../../test/render';
 import { recordScrollIntoView } from '../../test/scrollIntoView';
 import type { IngredientCategory, LibraryRecipe } from '../../types/cocktails';
@@ -45,14 +45,6 @@ const library = (
 
 const rowNames = () => within(screen.getByRole('region', { name: 'Recipe list' }))
   .getAllByRole('link').map(a => a.querySelector('.library-row-name')?.textContent).filter(Boolean);
-
-function asPhone() {
-  vi.stubGlobal('matchMedia', (query: string) => ({
-    matches: query === PHONE_QUERY,
-    addEventListener: () => {},
-    removeEventListener: () => {},
-  }));
-}
 
 beforeEach(() => {
   sessionStorage.clear();

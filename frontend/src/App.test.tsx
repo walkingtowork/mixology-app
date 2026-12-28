@@ -1,9 +1,9 @@
 import { screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
-import { PHONE_QUERY } from './hooks/useMediaQuery';
 import * as api from './services/cocktailsApi';
 import { menu, user } from './test/fixtures';
+import { asPhone } from './test/media';
 import { renderAt } from './test/render';
 
 vi.mock('./services/cocktailsApi');
@@ -160,11 +160,7 @@ describe('signed in', () => {
   });
 
   it('on a phone, puts the pages in a bottom tab bar instead of the sidebar', async () => {
-    vi.stubGlobal('matchMedia', (query: string) => ({
-      matches: query === PHONE_QUERY,
-      addEventListener: () => {},
-      removeEventListener: () => {},
-    }));
+    asPhone();
     try {
       renderAt('/recipes', <App />);
       await accountChip();

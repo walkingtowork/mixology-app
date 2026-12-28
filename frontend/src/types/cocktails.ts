@@ -37,6 +37,8 @@ export interface Ingredient {
   category: IngredientCategory | null;
   is_generic: boolean;
   stock_level: StockLevel;
+  /** How many recipes use it. Only from the ingredient endpoints, not nested in a recipe. */
+  recipe_count?: number;
 }
 
 export interface RecipeIngredient {

@@ -91,7 +91,12 @@ like it has two selected items). Both are fixed by step 1: semantic tokens in
 - [ ] **Recipes and ingredients** (8) — recipe library done (step 2, PRs #46 and the
       follow-up fixes); recipe editor done (step 3: measure-first lines, glass picker, the
       shared line reader in `recipes/lineReader.ts`). No drag-to-reorder: the backend
-      doesn't store ingredient order. Next ingredients and categories (step 5)
+      doesn't store ingredient order. Ingredients and categories: step 5a (List and Table
+      views, the tick-and-set bar, categories folded into the page) done;
+      step 5b adds the Shelves view
+- [ ] **Merge duplicate ingredients from the app** (3) — a "Merge into…" action on an
+      ingredient, moving its recipe lines and buy-list entry to another, as the one-off
+      `tidy_ingredients` command does (stops if a recipe uses both). Agreed as a later PR
 - [ ] **Menus and the public menu** (8)
 - [ ] **Orders and account screens** (5)
 - [ ] **Mobile polish** (5)
@@ -174,10 +179,11 @@ vision.
 
 ## 9. Features
 
-- [ ] **Buy list page** (3) — the model, API and "add to buy list" from `IngredientDetail`
-      all exist; there is no page that shows the list
-- [ ] **Standalone "add ingredient" on the Ingredients page** (2) — ingredients can only be
-      created from a recipe's ingredient lines today (`RecipeEditor`, at save)
+- [ ] **Buy list page** (3) — the model, API and "add to buy list" (an ingredient's panel,
+      the table) all exist, and the Ingredients page filters to "On buy list"; there is no
+      page of its own, with notes, to shop from
+- [x] **Standalone "add ingredient" on the Ingredients page** (2) — "+ Add ingredient",
+      step 5a
 - [ ] **Starter-ingredient wizard** (8) — a new account starts completely empty, so a
       friend's first load is three empty pages. A guided "stock your bar" wizard on first
       login. Deferred during multi-user planning to keep the ownership model open

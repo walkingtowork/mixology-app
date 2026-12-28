@@ -151,14 +151,14 @@
 }
 
 /* Too narrow for two card columns: stack them. */
-@container recipe-detail (max-width: 760px) {
+@container library-detail (max-width: 760px) {
   .recipe-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
 /* Too narrow for the tile beside the name: put it above. */
-@container recipe-detail (max-width: 600px) {
+@container library-detail (max-width: 600px) {
   .recipe-detail {
     padding: 28px 28px 40px;
   }
@@ -181,7 +181,7 @@
 }
 
 /* Phone width. */
-@container recipe-detail (max-width: 460px) {
+@container library-detail (max-width: 460px) {
   .recipe-detail {
     padding: 16px 16px 32px;
     gap: 18px;

@@ -5,7 +5,8 @@ import { GLASS_LABELS, type LibraryRecipe, type RecipeIngredient } from '../../t
 import Button from '../ui/Button';
 import GlassIcon from '../ui/GlassIcon';
 import LoadingSpinner from '../ui/LoadingSpinner';
-import { formatAmount, isLow, isOut, letterOf } from './library';
+import { letterOf } from '../../utils/letters';
+import { formatAmount, isLow, isOut } from './library';
 import type { LibraryContext } from './RecipeLibrary';
 import './RecipeDetail.css';
 
