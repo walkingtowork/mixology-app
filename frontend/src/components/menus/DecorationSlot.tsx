@@ -4,15 +4,13 @@ import { DECORATIONS } from './decorationRegistry';
 /**
  * Renders one decoration pinned to a corner of the guest menu.
  *
- * Top slot sits top-left, bottom slot sits bottom-right — matching the layout the
- * hardcoded ume/taco pair established. Unknown or artless keys render nothing: a key
+ * Top slot sits top-left, bottom slot sits bottom-right. Unknown or artless keys render nothing: a key
  * dropped from this map later will still be sitting in the database.
  */
-export function DecorationSlot({ position, name, size, opacity = 0.3 }: {
+export function DecorationSlot({ position, name, size }: {
   position: 'top' | 'bottom';
   name: DecorationKey;
   size?: number;
-  opacity?: number;
 }) {
   const Art = DECORATIONS[name]?.Art;
   if (!Art) return null;
@@ -26,7 +24,7 @@ export function DecorationSlot({ position, name, size, opacity = 0.3 }: {
         lineHeight: 0,
         pointerEvents: 'none',
         zIndex: 0,
-        opacity,
+        opacity: 0.75,
       }}
     >
       <Art size={size} />
