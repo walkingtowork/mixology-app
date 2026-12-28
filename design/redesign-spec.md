@@ -183,7 +183,8 @@ link" is shown as coming later.
    a large live preview of the guest page, and "Mix your own" corners. Colours follow the top
    art, or the bottom art when the top is empty (`menus/menuPalettes.ts`), so they need no new
    field. Black art (bats, cat, cobweb) gets the lighter dusk palette, as it vanishes on night.
-   As built: a choice saves at once, with no Save button; a narrow panel (small laptops, tablets,
+   As built: looks are tried out in the preview and kept with "Save look", which asks first when
+   the menu is live; the saved look stays marked meanwhile; a narrow panel (small laptops, tablets,
    phones) puts the looks in a strip above the preview; `/menus/new` asks only for a name. The
    preview is its own component (`menus/GuestPage.tsx`) for step 7 to put on the real page.
 7. Guest menu with full-background theming, orders, stats, account and login.

@@ -118,6 +118,19 @@
   line-height: 1.15;
 }
 
+.look-tile-saved {
+  position: absolute;
+  /* On the tile's edge, so it hides little of the art. */
+  top: -5px;
+  right: -4px;
+  padding: 0 7px;
+  border-radius: var(--radius-pill);
+  background: var(--text);
+  color: var(--surface);
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
 .look-tile-hint {
   margin-top: -3px;
   font-size: 0.75rem;
@@ -134,7 +147,18 @@
   min-height: 0;
 }
 
+/* As wide as the phone below it, buttons included. */
+.look-save {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: calc(390px * var(--preview-zoom) + 14px);
+  min-height: 40px;
+}
+
 .look-caption {
+  flex: 1;
+  min-width: 0;
   font-size: 0.86rem;
   font-weight: 700;
 }

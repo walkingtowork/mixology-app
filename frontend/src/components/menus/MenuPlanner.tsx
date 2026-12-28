@@ -15,7 +15,8 @@ import PlannerHeader from './PlannerHeader';
 import PlannerNotes from './PlannerNotes';
 import RecipeSheet from './RecipeSheet';
 import SharePanel from './SharePanel';
-import { useMenuLook } from './useMenuLook';
+import { sameCorners } from './looks';
+import type { Corners } from './menuPalettes';
 import { plannerTabs, rememberTab, rememberedTab, startingTab, withAdded, type PlannerTab } from './planner';
 import './MenuPlanner.css';
 
@@ -64,7 +65,15 @@ function Planner({ menuId }: { menuId: number }) {
     return () => { ignore = true; };
   }, [menuId]);
 
-  const changeLook = useMenuLook(menuId, setMenu, setError);
+  // A look being tried out, kept here so other tabs don't lose it. Closing or reloading asks first.
+  const [lookDraft, setLookDraft] = useState<Corners | null>(null);
+  const lookUnsaved = Boolean(menu && lookDraft && !sameCorners(lookDraft, menu));
+  useEffect(() => {
+    if (!lookUnsaved) return;
+    const warn = (e: BeforeUnloadEvent) => { e.preventDefault(); };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [lookUnsaved]);
 
   const loadRecipes = useCallback(() => {
     setRecipesFailed(false);
@@ -247,7 +256,14 @@ function Planner({ menuId }: { menuId: number }) {
                 onNew={() => openSheet(null)}
               />
             )}
-            {tab === 'look' && <LookPanel menu={menu} onChange={next => changeLook(next, menu)} />}
+            {tab === 'look' && (
+              <LookPanel
+                menu={menu}
+                draft={lookDraft}
+                onDraft={setLookDraft}
+                onSaved={look => setMenu(m => (m ? { ...m, ...look } : m))}
+              />
+            )}
             {tab === 'share' && <SharePanel menu={menu} />}
           </div>
         </section>

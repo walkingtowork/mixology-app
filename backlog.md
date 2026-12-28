@@ -119,7 +119,7 @@ like it has two selected items). Both are fixed by step 1: semantic tokens in
       closing or reloading the tab (`beforeunload`). Following a nav link or the back link
       with unsaved changes loses them silently. React Router's `useBlocker` needs a data
       router, so this means moving `App.tsx` from `BrowserRouter` to `createBrowserRouter`
-      first; then the same guard can cover the menu and category forms
+      first; then the same guard can cover the category forms and an unsaved menu look
 - [x] **Menus** — the planner and All menus page (step 6a), and the Look tab with grouped
       looks and a live guest preview (step 6b)
 - [ ] **Full-background menu theming** (3) — palette per decoration set. The palettes exist
@@ -175,6 +175,11 @@ Note from the user, 2026-12-17 (Orders page):
       the reserved Acorns and Wheat keys. Show the art and palettes as rendered options
       first. Each look is an entry in `menus/looks.ts` plus a palette; new art also needs a key in
       `DECORATION_CHOICES` (a migration, see `safe-migration`) and `DecorationKey`
+- [ ] **Revisit: should looks save as you pick them?** (1) — look again around March 2027, after
+      a party or two. The Look tab first saved on click; the user liked the intent but chose a
+      "Save look" button, and a question first on a live menu (2026-12-27), so that trying
+      other combinations can't lose one they liked. If finding an earlier combination is still
+      a problem once there are more looks, consider a short list of recent ones too
 - [ ] **Background images for menu theming** (5 / 13) — 5 for curated images, 13 for user
       uploads, which need file storage. Revisit once the fall decorations have seen use
 
