@@ -101,8 +101,8 @@ like it has two selected items). Both are fixed by step 1: semantic tokens in
       big tidy is done, so it isn't urgent. Mock it up first. Sketch: "Merge into…" near
       Delete, pick the one to keep, see how many recipes change, confirm
 - [x] **Menus and the public menu** (8) — steps 6 and 7a
-- [ ] **Orders and account screens** (5) — orders and stats done (step 7b-1); account and the
-      signed-out pages next (7b-2: the tidy list, and the back bar beside the sign-in form)
+- [x] **Orders and account screens** (5) — orders and stats (step 7b-1), account and the
+      signed-out pages (step 7b-2)
 - [ ] **A better logo** (3) — asked for by the user 2026-12-28: the bar cart in the top left
       corner looks a bit like a robot's head. Draw a few different approaches and show them
       rendered, at the sizes they are used. `layout/BrandMark.tsx`
