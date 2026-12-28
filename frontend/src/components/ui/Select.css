@@ -76,6 +76,11 @@
   box-shadow: var(--shadow-popover);
 }
 
+.select--upwards .select-list {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+
 .select-option {
   display: flex;
   align-items: center;

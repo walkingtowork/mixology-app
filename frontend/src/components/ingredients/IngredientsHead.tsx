@@ -5,7 +5,7 @@ import { useSlashToSearch } from '../../hooks/useSlashToSearch';
 import SearchBox from '../ui/SearchBox';
 import Select from '../ui/Select';
 import {
-  applyFilters, counts, countByCategory, isFiltered, NO_FILTERS, sortedCategories, VIEWS,
+  applyFilters, counts, countByCategory, ingredientsLabel, isFiltered, NO_FILTERS, PHONE_VIEWS, sortedCategories, VIEWS,
   type IngredientFilters, type IngredientView,
 } from './ingredients';
 
@@ -37,20 +37,18 @@ export default function IngredientsHead({ ingredients, categories, buyList, filt
   ];
 
   return (
-    <div className={`ingredients-head ingredients-head--${view}`}>
+    <div className={`ingredients-head ingredients-head--${phone || view === 'list' ? 'list' : 'wide'}`}>
       <div className="ingredients-title-row">
         <h1 className="page-title">
           Ingredients {ingredients && <span className="library-count">{ingredients.length}</span>}
         </h1>
-        {!phone && (
-          <div className="ingredients-views" role="group" aria-label="View">
-            {VIEWS.map(v => (
-              <button key={v.value} type="button" aria-pressed={view === v.value} onClick={() => update({ view: v.value })}>
-                {v.label}
-              </button>
-            ))}
-          </div>
-        )}
+        <div className="ingredients-views" role="group" aria-label="View">
+          {(phone ? PHONE_VIEWS : VIEWS).map(v => (
+            <button key={v.value} type="button" aria-pressed={view === v.value} onClick={() => update({ view: v.value })}>
+              {v.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="ingredients-actions">
@@ -91,7 +89,7 @@ export default function IngredientsHead({ ingredients, categories, buyList, filt
           <span aria-live="polite">
             {ingredients && (isFiltered(filters)
               ? `Showing ${shown} of ${ingredients.length}`
-              : `${ingredients.length} ${ingredients.length === 1 ? 'ingredient' : 'ingredients'}`)}
+              : ingredientsLabel(ingredients.length))}
           </span>
           {/* With nothing shown, the list's own "Clear filters" is the one to use. */}
           {isFiltered(filters) && shown > 0 && (

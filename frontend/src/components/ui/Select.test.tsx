@@ -88,4 +88,18 @@ describe('Select', () => {
     renderAt('/', <Select label="Glass" value="" options={UNITS} onChange={vi.fn()} placeholder="No glass" />);
     expect(screen.getByRole('combobox', { name: 'Glass' })).toHaveTextContent('No glass');
   });
+
+  it('opens upwards near the bottom of the window, where the list would be cut off below', async () => {
+    const at = (top: number) => ({ top, bottom: top + 36 }) as DOMRect;
+    const place = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(at(window.innerHeight - 60));
+    const { user } = renderAt('/', <Harness />);
+    const box = screen.getByRole('combobox', { name: 'Unit' });
+    await user.click(box);
+    expect(box.parentElement).toHaveClass('select--upwards');
+    await user.click(box);
+    place.mockReturnValue(at(40));
+    await user.click(box);
+    expect(box.parentElement).not.toHaveClass('select--upwards');
+    place.mockRestore();
+  });
 });

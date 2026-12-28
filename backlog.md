@@ -88,12 +88,12 @@ like it has two selected items). Both are fixed by step 1: semantic tokens in
       with a built-in reader (no paid AI), full-background menu theming
 - [x] **Design tokens and core components** (8) — real primary colour, type, spacing,
       buttons, inputs, cards. Step 1, PR #45 (with the app shell and the SVG glass set)
-- [ ] **Recipes and ingredients** (8) — recipe library done (step 2, PRs #46 and the
+- [x] **Recipes and ingredients** (8) — recipe library done (step 2, PRs #46 and the
       follow-up fixes); recipe editor done (step 3: measure-first lines, glass picker, the
       shared line reader in `recipes/lineReader.ts`). No drag-to-reorder: the backend
       doesn't store ingredient order. Ingredients and categories: step 5a (List and Table
-      views, the tick-and-set bar, categories folded into the page) done;
-      step 5b adds the Shelves view
+      views, the tick-and-set bar, categories folded into the page) and step 5b (the
+      Shelves view, on phones too) done
 - [ ] **Merge duplicate ingredients from the app** (3) — a "Merge into…" action on an
       ingredient, moving its recipe lines and buy-list entry to another, as the one-off
       `tidy_ingredients` command does (stops if a recipe uses both). Agreed as a later PR

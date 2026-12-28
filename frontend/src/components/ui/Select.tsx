@@ -26,15 +26,20 @@ interface SelectProps<T extends string> {
   id?: string;
 }
 
+/** Room the open list needs: its max-height in Select.css, plus the gap and a margin. */
+const LIST_ROOM = 320;
+
 /**
  * A styled replacement for a native <select>: a button that opens a listbox of options.
  * Keyboard: Enter, Space or ↓ opens it; ↑/↓, Home and End move; Enter or Space picks;
- * Escape closes; typing a letter jumps to the next option starting with it.
+ * Escape closes; typing a letter jumps to the next option starting with it. The list opens
+ * upwards when there's no room under the button, as in a bar at the bottom of the window.
  */
 export default function Select<T extends string>({
   label, value, options, onChange, placeholder = 'Choose…', invalid, size = 'md', className = '', id,
 }: SelectProps<T>) {
   const [open, setOpen] = useState(false);
+  const [upwards, setUpwards] = useState(false);
   const [active, setActive] = useState(0);
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -58,6 +63,11 @@ export default function Select<T extends string>({
   }, [open, active, listId]);
 
   const openList = () => {
+    if (button.current) {
+      const { top, bottom } = button.current.getBoundingClientRect();
+      const below = window.innerHeight - bottom;
+      setUpwards(below < LIST_ROOM && top > below);
+    }
     setActive(Math.max(0, options.findIndex(o => o.value === value)));
     setOpen(true);
   };
@@ -92,7 +102,7 @@ export default function Select<T extends string>({
   };
 
   return (
-    <div className={['select', size === 'sm' && 'select--sm', open && 'select--open', className].filter(Boolean).join(' ')} ref={root}>
+    <div className={['select', size === 'sm' && 'select--sm', open && 'select--open', open && upwards && 'select--upwards', className].filter(Boolean).join(' ')} ref={root}>
       <button
         ref={button}
         id={id}
