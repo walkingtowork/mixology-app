@@ -1,0 +1,34 @@
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--line);
+}
+
+.tabs [role='tab'] {
+  flex: 1;
+  min-height: 40px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--text);
+  font-size: 0.92rem;
+  font-weight: 800;
+}
+
+.tabs [aria-selected='true'] {
+  background: var(--surface);
+  box-shadow: 0 2px 0 var(--line-strong);
+}
+
+.tabs--sm {
+  gap: 2px;
+}
+
+/* Each as wide as its word needs, so five fit. */
+.tabs--sm [role='tab'] {
+  flex: 1 1 auto;
+  padding: 0;
+  font-size: 0.85rem;
+}

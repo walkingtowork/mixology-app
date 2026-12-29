@@ -84,6 +84,14 @@ describe('signed out', () => {
     expect(await screen.findByText('No menu is active right now.')).toBeInTheDocument();   // the home page
   });
 
+  it('opens "Take a look inside" from the front page, asking for nothing private', async () => {
+    const { user: u } = renderAt('/', <App />);
+    await u.click(await screen.findByRole('link', { name: 'Take a look inside' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Take a look inside' })).toBeInTheDocument();
+    expect(api.fetchRecipes).not.toHaveBeenCalled();
+    expect(api.fetchMenus).not.toHaveBeenCalled();
+  });
+
   it('leads back to the front page from the logo', async () => {
     const { user: u } = renderAt('/login', <App />);
     await loginHeading();
