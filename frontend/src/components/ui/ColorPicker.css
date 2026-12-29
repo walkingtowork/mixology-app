@@ -1,3 +1,7 @@
+.color-picker-box {
+  container: color-picker / inline-size;
+}
+
 .color-picker {
   display: grid;
   grid-template-columns: repeat(13, minmax(0, 1fr));
@@ -48,13 +52,13 @@
   line-height: 1.15;
 }
 
-@media (max-width: 1179px) { /* As wide as GlassPicker's rows of five */
+@container color-picker (max-width: 779px) { /* Too narrow for thirteen names side by side */
   .color-picker {
     grid-template-columns: repeat(7, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 767px) { /* PHONE_QUERY: the names are still read out */
+@container color-picker (max-width: 409px) { /* A phone: the names are still read out */
   .color-choice {
     justify-content: center;
     min-height: 48px;

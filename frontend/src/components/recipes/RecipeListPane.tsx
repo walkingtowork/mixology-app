@@ -10,6 +10,7 @@ import { BOTTLE_ICON } from '../layout/nav';
 import NavIcon from '../layout/NavIcon';
 import Button from '../ui/Button';
 import GlassIcon from '../ui/GlassIcon';
+import { drinkColor, drinkVar, tintStyle } from '../../utils/drinkColors';
 import LetterRail from '../ui/LetterRail';
 import LoadingSpinner from '../ui/LoadingSpinner';
 import SearchBox from '../ui/SearchBox';
@@ -140,9 +141,9 @@ export default function RecipeListPane({ recipes, error, selectedId, phone }: Pr
                           className="library-row"
                           aria-current={r.id === selectedId ? 'page' : undefined}
                         >
-                          <span className="library-row-glass">
+                          <span className="library-row-glass" style={r.glass ? undefined : tintStyle(drinkColor(r))}>
                             {r.glass
-                              ? <GlassIcon glass={r.glass} size={36} tooltip={false} />
+                              ? <GlassIcon glass={r.glass} size={36} tooltip={false} liquid={drinkVar(drinkColor(r))} />
                               : <span className="library-row-initial" aria-hidden="true">{letterOf(r.name)}</span>}
                           </span>
                           <span className="library-row-text">

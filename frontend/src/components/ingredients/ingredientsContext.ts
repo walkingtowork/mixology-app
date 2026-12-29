@@ -1,6 +1,6 @@
 import { useOutletContext } from 'react-router-dom';
 import type { To } from 'react-router-dom';
-import type { BuyListItem, Ingredient, IngredientCategory, StockLevel } from '../../types/cocktails';
+import type { BuyListItem, Ingredient, IngredientCategory, DrinkColor, StockLevel } from '../../types/cocktails';
 import type { IngredientFilters } from './ingredients';
 import type { IngredientsData } from './useIngredientsData';
 import type { TickedIngredients } from './useTickedIngredients';
@@ -10,6 +10,8 @@ export interface IngredientChange {
   name?: string;
   category_id?: number | null;
   stock_level?: StockLevel;
+  /** Blank goes back to the guess. */
+  color?: DrinkColor | '';
 }
 
 /**

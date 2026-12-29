@@ -52,6 +52,8 @@ export const DRINK_COLORS = [
 
 export type DrinkColor = (typeof DRINK_COLORS)[number]['value'];
 
+export const DRINK_COLOR_LABELS = Object.fromEntries(DRINK_COLORS.map(c => [c.value, c.label])) as Record<DrinkColor, string>;
+
 export type StockLevel = 0 | 25 | 50 | 75 | 100;
 
 export interface IngredientCategory {
@@ -68,6 +70,8 @@ export interface Ingredient {
   category: IngredientCategory | null;
   is_generic: boolean;
   stock_level: StockLevel;
+  /** The color chosen for it. Blank means it's guessed (utils/drinkColors.ts). */
+  color: DrinkColor | '';
   /** How many recipes use it. Only from the ingredient endpoints, not nested in a recipe. */
   recipe_count?: number;
 }
@@ -86,6 +90,8 @@ export interface Recipe {
   notes: string | null;
   garnish: string | null;
   glass: GlassType | null;
+  /** The color chosen for it. Blank means it's worked out from the ingredients. */
+  color: DrinkColor | '';
   source_url: string | null;
   ingredients: RecipeIngredient[];
 }
@@ -196,6 +202,9 @@ export interface DrinkStat {
   recipe_id: number;
   name: string;
   glass: GlassType | '';
+  /** With its ingredients, what its color comes from, as on a Recipe. */
+  color: DrinkColor | '';
+  ingredients: RecipeIngredient[];
   count: number;
   /** False for orders whose drink was removed from the menu after the fact. */
   on_menu: boolean;

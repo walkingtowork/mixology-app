@@ -20,7 +20,7 @@ const liqueurs: IngredientCategory = { id: 2, name: 'Fruit Liqueurs', notes: 'Sw
 const simple = (c: IngredientCategory) => ({ id: c.id, name: c.name, notes: c.notes });
 
 function ing(id: number, name: string, stock: StockLevel, category: IngredientCategory | null, used = 0): Ingredient {
-  return { id, name, category: category && simple(category), is_generic: false, stock_level: stock, recipe_count: used };
+  return { id, name, category: category && simple(category), is_generic: false, stock_level: stock, color: '', recipe_count: used };
 }
 
 const angostura = ing(1, 'Angostura Bitters', 75, bitters, 10);
@@ -188,6 +188,29 @@ describe('an open ingredient', () => {
     await pick(user, await within(panel()).findByRole('combobox', { name: 'Category' }), 'Bitters');
     expect(api.updateIngredient).toHaveBeenCalledWith(3, { category_id: 1 });
     expect(within(list()).getByRole('link', { name: /Absinthe/ })).toHaveTextContent('Bitters');
+  });
+
+  it('takes a color chosen for it, and goes back to the guess', async () => {
+    const { user } = renderAt('/ingredients/1', page);
+    const colors = within(await within(panel()).findByRole('radiogroup', { name: 'Color of Angostura Bitters' }));
+    expect(colors.getByRole('radio', { name: 'Auto' })).toBeChecked();
+    expect(within(panel()).getByText(/Auto goes by its name and category: whiskey/)).toBeInTheDocument();
+
+    await user.click(colors.getByRole('radio', { name: 'Red' }));
+    expect(api.updateIngredient).toHaveBeenCalledWith(1, { color: 'red' });
+    expect(colors.getByRole('radio', { name: 'Red' })).toBeChecked();
+
+    await user.click(colors.getByRole('radio', { name: 'Auto' }));
+    expect(api.updateIngredient).toHaveBeenLastCalledWith(1, { color: '' });
+    expect(colors.getByRole('radio', { name: 'Auto' })).toBeChecked();
+  });
+
+  it('puts the color back and says why when the save fails', async () => {
+    vi.mocked(api.updateIngredient).mockRejectedValue(new Error('No connection'));
+    const { user } = renderAt('/ingredients/1', page);
+    await user.click(await within(panel()).findByRole('radio', { name: 'Red' }));
+    expect(await within(panel()).findByRole('alert')).toHaveTextContent('No connection');
+    expect(within(panel()).getByRole('radio', { name: 'Auto' })).toBeChecked();
   });
 
   it('renames it, and Escape gives up a rename', async () => {

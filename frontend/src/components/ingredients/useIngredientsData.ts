@@ -27,6 +27,7 @@ function applyChange(i: Ingredient, change: IngredientChange, categories: Ingred
   const next = { ...i };
   if (change.name !== undefined) next.name = change.name;
   if (change.stock_level !== undefined) next.stock_level = change.stock_level;
+  if (change.color !== undefined) next.color = change.color;
   if (change.category_id !== undefined) {
     const c = categories.find(c => c.id === change.category_id);
     next.category = c ? { id: c.id, name: c.name, notes: c.notes } : null;

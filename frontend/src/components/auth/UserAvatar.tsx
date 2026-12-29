@@ -1,5 +1,5 @@
 import type { User } from '../../types/cocktails';
-import { drinkVar } from '../../utils/drinkColors';
+import { tintStyle } from '../../utils/drinkColors';
 import PictureIcon from '../ui/PictureIcon';
 import './UserAvatar.css';
 
@@ -10,9 +10,7 @@ export default function UserAvatar({ user, size = 36 }: {
   size?: number;
 }) {
   const { avatar_glass: picture, avatar_color: color } = user;
-  const disc = !picture && color
-    ? { background: `color-mix(in srgb, ${drinkVar(color)} 55%, var(--surface-raised))`, color: 'var(--glass-ink)' }
-    : null;
+  const disc = picture ? undefined : tintStyle(color);
   return (
     <span className="user-avatar" aria-hidden="true" style={{ width: size, height: size, ...disc }}>
       {picture

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { Menu, Recipe } from '../../types/cocktails';
+import { drinkColor, drinkVar, tintStyle } from '../../utils/drinkColors';
 import GlassIcon from '../ui/GlassIcon';
 import { DecorationSlot } from './DecorationSlot';
 import { DECORATIONS } from './decorationRegistry';
@@ -33,8 +34,8 @@ export default function GuestPage({ menu, guest, action }: {
         <ul className="guest-drinks">
           {menu.items.map(({ id, recipe }) => (
             <li key={id} className="guest-drink">
-              <span className="guest-glass" aria-hidden="true">
-                {recipe.glass ? <GlassIcon glass={recipe.glass} size={44} tooltip={false} /> : recipe.name.charAt(0).toUpperCase()}
+              <span className="guest-glass" aria-hidden="true" style={recipe.glass ? undefined : tintStyle(drinkColor(recipe), 'var(--menu-tile)')}>
+                {recipe.glass ? <GlassIcon glass={recipe.glass} size={44} tooltip={false} liquid={drinkVar(drinkColor(recipe))} /> : recipe.name.charAt(0).toUpperCase()}
               </span>
               <div className="guest-drink-text">
                 <h2 className="guest-drink-name">{recipe.name}</h2>

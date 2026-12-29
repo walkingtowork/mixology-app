@@ -5,6 +5,7 @@ import * as api from '../../services/cocktailsApi';
 import { asPhone } from '../../test/media';
 import { renderAt } from '../../test/render';
 import type { Ingredient, LibraryRecipe } from '../../types/cocktails';
+import { drinkVar } from '../../utils/drinkColors';
 import RecipeEditor from './RecipeEditor';
 
 vi.mock('../../services/cocktailsApi');
@@ -160,6 +161,30 @@ describe('saving', () => {
     expect(await screen.findByText('Landed on /recipes/5?q=gin {"backToList":true}')).toBeInTheDocument();
   });
 
+  it('works out the color as the ingredients are typed, and saves it as automatic', async () => {
+    const { user } = renderAt('/recipes/new', editor);
+    await user.type(await screen.findByLabelText('Name'), 'Gimlet');
+    expect(screen.getByText('Auto goes by the ingredients, once there are some.')).toBeInTheDocument();
+    await user.type(await nextLine(), '2 oz gin{Enter}');
+    expect(screen.getByText('Auto goes by the ingredients: clear.')).toBeInTheDocument();
+    await user.type(await nextLine(), '1 oz lime juice{Enter}');
+    expect(screen.getByText('Auto goes by the ingredients: green.')).toBeInTheDocument();
+    // An ingredient the bar doesn't have yet counts too
+    await user.type(await nextLine(), '1 oz Campari{Enter}');
+    expect(screen.getByText('Auto goes by the ingredients: red.')).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'Coupe' }).innerHTML).toContain(drinkVar('red'));
+  });
+
+  it('saves a color chosen over it, or taken back', async () => {
+    vi.mocked(api.fetchRecipe).mockResolvedValue({ ...martini, color: 'blue' });
+    const { user } = renderAt('/recipes/5/edit', editor);
+    const colors = within(await screen.findByRole('radiogroup', { name: 'Color' }));
+    expect(colors.getByRole('radio', { name: 'Blue' })).toBeChecked();
+    await user.click(colors.getByRole('radio', { name: 'Auto' }));
+    await user.click(screen.getByRole('button', { name: /Save recipe/ }));
+    expect(api.updateRecipe).toHaveBeenCalledWith(5, expect.objectContaining({ color: '' }));
+  });
+
   it('creates a new ingredient typed on a line, then the recipe with it', async () => {
     vi.mocked(api.createIngredient).mockResolvedValue(ing(20, 'Yuzu juice'));
     const { user } = renderAt('/recipes/new', editor);
@@ -254,6 +279,7 @@ describe('on a phone', () => {
     const inOrder = [
       screen.getByRole('button', { name: 'Cancel' }), name, screen.getByRole('heading', { name: 'Ingredients' }),
       screen.getByLabelText('Garnish'), screen.getByLabelText('Method and notes'), screen.getByRole('radiogroup', { name: 'Glass' }),
+      screen.getByRole('radiogroup', { name: 'Color' }),
       screen.getByLabelText('Description for guests'), screen.getByLabelText('Source'), screen.getByRole('button', { name: /Save recipe/ }),
     ];
     inOrder.slice(1).forEach((el, i) =>

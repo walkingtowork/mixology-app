@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchMenu, fetchMenus } from '../services/cocktailsApi';
 import type { Menu } from '../types/cocktails';
+import { drinkColor, drinkVar, tintStyle } from '../utils/drinkColors';
 import { letterOf } from '../utils/letters';
 import GlassIcon from './ui/GlassIcon';
 
@@ -75,9 +76,9 @@ export default function ActiveMenu({ max }: { max: number }) {
           {menu.items.slice(0, max).map(({ id, recipe }) => (
             <li key={id}>
               <Link to={`/recipes/${recipe.id}`} className="home-drink">
-                <span className="home-drink-tile">
+                <span className="home-drink-tile" style={recipe.glass ? undefined : tintStyle(drinkColor(recipe))}>
                   {recipe.glass
-                    ? <GlassIcon glass={recipe.glass} size={44} tooltip={false} />
+                    ? <GlassIcon glass={recipe.glass} size={44} tooltip={false} liquid={drinkVar(drinkColor(recipe))} />
                     : <span aria-hidden="true">{letterOf(recipe.name)}</span>}
                 </span>
                 <span className="home-drink-name">{recipe.name}</span>

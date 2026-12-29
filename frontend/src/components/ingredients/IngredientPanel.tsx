@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { deleteIngredient, fetchIngredientRecipes } from '../../services/cocktailsApi';
-import type { Ingredient, Recipe } from '../../types/cocktails';
+import { DRINK_COLOR_LABELS, type Ingredient, type Recipe } from '../../types/cocktails';
+import { guessedColor, ingredientColor } from '../../utils/drinkColors';
 import Button from '../ui/Button';
+import ColorPicker from '../ui/ColorPicker';
 import ConfirmModal from '../ui/ConfirmModal';
 import LoadingSpinner from '../ui/LoadingSpinner';
 import Select from '../ui/Select';
@@ -100,7 +102,7 @@ function Loaded({ ingredient }: { ingredient: Ingredient }) {
       <BackLink />
 
       <header className="ingredient-panel-head">
-        <Bottle level={ingredient.stock_level} size={96} />
+        <Bottle level={ingredient.stock_level} color={ingredientColor(ingredient)} size={96} />
         <div className="ingredient-panel-title">
           {renaming ? (
             <form className="ingredient-rename" onSubmit={e => { e.preventDefault(); rename(); }}>
@@ -195,6 +197,21 @@ function Loaded({ ingredient }: { ingredient: Ingredient }) {
           )}
         </section>
       </div>
+
+      <section className="card ingredient-panel-card" aria-labelledby="color-heading">
+        <h3 className="section-title" id="color-heading">Color</h3>
+        <ColorPicker
+          label={`Color of ${ingredient.name}`}
+          none="Auto"
+          noneColor={guessedColor(ingredient)}
+          value={ingredient.color}
+          onChange={color => run(() => page.save(id, { color }))}
+        />
+        <p className="muted">
+          Colors the bottle, and the drinks it goes in. Auto goes by its name and category:{' '}
+          {DRINK_COLOR_LABELS[guessedColor(ingredient)].toLowerCase()}.
+        </p>
+      </section>
 
       <div className="ingredient-panel-foot">
         <Button variant="ghost" size="sm" className="danger-text" disabled={busy} onClick={() => setConfirmDelete(true)}>

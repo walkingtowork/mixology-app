@@ -1,5 +1,6 @@
 import { createIngredient, createRecipe, updateRecipe } from '../../services/cocktailsApi';
-import type { GlassType, Ingredient, Recipe, StockLevel, Unit } from '../../types/cocktails';
+import type { DrinkColor, GlassType, Ingredient, Recipe, StockLevel, Unit } from '../../types/cocktails';
+import type { Measured } from '../../utils/drinkColors';
 import { fold } from '../../utils/letters';
 import { optionName, type LineOption, type ResolvedLine } from './lineReader';
 
@@ -12,6 +13,8 @@ export interface RecipeFields {
   name: string;
   garnish: string;
   glass: GlassType | '';
+  /** Blank: worked out from the ingredients. */
+  color: DrinkColor | '';
   description: string;
   notes: string;
   sourceUrl: string;
@@ -20,7 +23,7 @@ export interface RecipeFields {
 /** What was pasted on the import page, kept while it's left and come back to (Edit before saving, then Back). */
 export const IMPORT_TEXT_KEY = 'recipes:import-text';
 
-export const EMPTY_FIELDS: RecipeFields = { name: '', garnish: '', glass: '', description: '', notes: '', sourceUrl: '' };
+export const EMPTY_FIELDS: RecipeFields = { name: '', garnish: '', glass: '', color: '', description: '', notes: '', sourceUrl: '' };
 
 /** How to create an ingredient the recipe names that the bar doesn't have yet. */
 export interface NewIngredientOptions {
@@ -47,6 +50,12 @@ export function repeatedIngredient(lines: Pick<ResolvedLine, 'chosen'>[]): strin
 }
 
 export const repeatedMessage = (name: string) => `${name} is listed twice. Combine it into one line.`;
+
+/** The lines that say enough to color the drink, while the rest are still being typed. */
+export const measured = (lines: Pick<ResolvedLine, 'chosen' | 'amount' | 'unit'>[]): Measured[] =>
+  lines.flatMap(({ chosen, amount, unit }) => (chosen && amount !== null && unit !== null
+    ? [{ ingredient: chosen.kind === 'ingredient' ? chosen.ingredient : { name: chosen.name }, amount, unit }]
+    : []));
 
 /** A line ready to save: read in full, with an ingredient (or a new one) chosen. */
 export interface ReadyLine {
@@ -85,6 +94,7 @@ export async function saveRecipe(
     name: fields.name.trim(),
     garnish: fields.garnish.trim() || null,
     glass: fields.glass || null,
+    color: fields.color,
     description: fields.description.trim() || null,
     notes: fields.notes.trim() || null,
     source_url: fields.sourceUrl.trim() || null,

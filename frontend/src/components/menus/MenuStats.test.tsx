@@ -4,13 +4,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as api from '../../services/cocktailsApi';
 import { renderAt } from '../../test/render';
 import type { DrinkStat, MenuStats as Stats } from '../../types/cocktails';
+import { drinkVar } from '../../utils/drinkColors';
 import MenuStats from './MenuStats';
 import { drawAsBars, favorite, GLASS_GAP, GLASS_SIZE } from './stats';
 
 vi.mock('../../services/cocktailsApi');
 
 const drink = (recipe_id: number, name: string, count: number, on_menu = true): DrinkStat =>
-  ({ recipe_id, name, count, on_menu, glass: 'coupe' });
+  ({ recipe_id, name, count, on_menu, glass: 'coupe', color: '', ingredients: [] });
 
 const party: Stats = {
   menu_id: 3, menu_name: 'Friday Night', total_orders: 4, unique_guests: 2,
@@ -42,6 +43,16 @@ describe('menu stats', () => {
     expect(drinks.getByText('Nobody ordered this')).toBeInTheDocument();
     expect(drinks.getByText('Off the menu now')).toBeInTheDocument();
     expect(screen.getByText('Negroni ×2, Aviation')).toBeInTheDocument();
+  });
+
+  it('pours each drink in its color, worked out or chosen', async () => {
+    renderStats({ ...party, drinks: [
+      { ...drink(7, 'Negroni', 1), color: 'blue' },
+      { ...drink(8, 'Spritz', 1), ingredients: [{ id: 1, amount: 2, unit: 'oz', ingredient: { name: 'Aperol' } }] as unknown as DrinkStat['ingredients'] },
+    ] });
+    const rows = within(await screen.findByRole('region', { name: 'A glass for every drink' })).getAllByRole('listitem');
+    expect(rows[0].innerHTML).toContain(drinkVar('blue'));
+    expect(rows[1].innerHTML).toContain(drinkVar('orange'));
   });
 
   it('turns every drink into a bar once one has more glasses than fit on a line', async () => {

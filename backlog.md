@@ -105,17 +105,15 @@ like it has two selected items). Both are fixed by step 1: semantic tokens in
       signed-out pages (step 7b-2)
 - [x] **A better logo** (3) — the two-shelf trolley, picked 2026-12-28 to try for a while, with a tab
       icon and a home screen icon. All five options, and how to switch, are in `design/logo/`
-- [ ] **Drinks in different colours** (5) — decided 2026-12-28. The twelve colours (`DRINK_COLORS`) and
-      the picker are in, used by account pictures. Still to do: an ingredient's colour is guessed from
-      its name, then its category, and can be changed; a drink takes the colour of the ingredient that
-      tints it most, and can be overridden on the recipe. Bottles take their ingredient's colour. A drink
-      with no glass keeps its letter on a tinted tile. Known wrong guesses to override or fix: Grasshopper
-      (green) and 21st Century (pale)
+- [x] **Drinks in different colours** (5) — 2026-12-28. A bottle's colour is guessed from its name, then
+      its category; a drink takes the colour of the ingredient that tints it most; either can be changed
+      (a Color picker on the ingredient and on the recipe form). A drink with no glass keeps its letter on
+      a tinted tile. The rule is in `frontend/src/utils/drinkColors.ts`. Grasshopper and 21st Century,
+      wrong in the prototype, now come out green and pale
 - [ ] **Choose the circle behind your picture** (2) — asked for by the user 2026-12-28 and paused: the
       picture's colour changes the drink; the circle behind it could be a second choice
 - [x] **Revise a few glasses** (2) — step 8: one large cube in Rocks, no ice in Old Fashioned,
-      Hurricane filled almost to the rim with a pineapple wedge. Its Blue Hawaii blue waits for
-      the different colours ticket above
+      Hurricane filled almost to the rim with a pineapple wedge
 - [x] **Mobile polish** (5) — step 8: no sideways scrolling, solid bars that reach the edge, stats
       glasses that turn to bars when they'd wrap
 - [x] **Paste a recipe to import** (5) — step 4: `/recipes/import`, read by
@@ -263,8 +261,8 @@ vision.
 - [ ] **Demo account on production** (2) — asked for by the user 2026-12-28, to do with the starter bar: an
       account of their own for testing and showing the app, filled with a copy of their data. The
       `clone_user_data` command does the copying (guest orders aren't copied, menus get new share links).
-      It leaves out a menu's notes and, once they exist, drink colours: add those first, with a test that
-      notices the next field someone forgets
+      It copies every field, menu notes and drink colours included, and a test notices the next one
+      someone forgets
 - [ ] **Import many recipes at once** (8) — raised by the user 2026-12-28: their own library came from a
       one-off script, and nobody else has that. Agreed, to build after "Take a look inside":
       paste or upload many recipes (text or CSV),

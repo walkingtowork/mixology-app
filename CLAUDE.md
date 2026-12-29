@@ -29,8 +29,8 @@ Both servers must run simultaneously for the app to work. The Vite dev server pr
 ### Data Model
 The core domain lives in `backend/cocktails/models.py`:
 - `IngredientCategory` → groups ingredients (e.g., "Whiskey", "Citrus")
-- `Ingredient` → belongs to a category; has `is_generic` flag for auto-created category representatives
-- `Recipe` → a cocktail with name, notes, garnish, optional source URL
+- `Ingredient` → belongs to a category; has `is_generic` flag for auto-created category representatives, and an optional `color`
+- `Recipe` → a cocktail with name, notes, garnish, optional `color` and source URL
 - `RecipeIngredient` — through model linking Recipe ↔ Ingredient with `amount` + `unit`
 
 When a category is created, a generic ingredient is auto-created for it (e.g., category "Rum" → ingredient "Rum"). This allows recipes to reference a category generically.
@@ -68,6 +68,7 @@ Use the `owner-scoping` skill whenever you add or change a model, endpoint, acti
 
 ### Key Patterns
 - `recipes/RecipeForm` is the recipe form (on a phone: Name, Ingredients, the rest folded under "More details", then Save); `RecipeEditor` puts it on `/recipes/new` and `/recipes/:id/edit`, and `menus/RecipeSheet` in a drawer over the menu planner. Ingredients are typed measure first, one per line ("¾ oz lime juice"); `recipes/lineReader.ts` reads them (pure, tested on its own). New ingredients typed there are created at save
+- **Drink and bottle colours** are worked out in the browser, in `utils/drinkColors.ts` (pure, tested on its own): a bottle's from its name, then its category (`NAME_RULES`, first match wins); a drink's from the ingredient that tints it most. The database holds only what the user chose, in `Ingredient.color` and `Recipe.color`, where blank means automatic. Anything that draws a drink passes `drinkVar(drinkColor(recipe))` to `GlassIcon`, or `tintStyle(…)` to its tile when it has no glass and shows its letter. So any response that includes a drink needs its `color` and its ingredients with their categories
 - `recipes/RecipeImport` (`/recipes/import`) reads a pasted recipe with `recipes/recipeReader.ts` (name, lines, glass, garnish, notes; pure and tested) and either saves it or hands it to the editor as a `RecipeDraft` in navigation state. Both pages save through `saveRecipe` in `recipes/recipeDraft.ts`
 - **Long lists share one layout** (`styles/library.css`: list and open item side by side, one column on a phone) and its pieces: `ui/SearchBox`, `ui/LetterRail`, `hooks/useListParams` (filters in the address, a search box that never drops letters), `hooks/useRememberedScroll`, `hooks/useCurrentLetter`, `hooks/useSlashToSearch`, and `utils/letters.ts` (accent-free matching, A–Z grouping). The recipe library and the Ingredients page both use them
 - `ingredients/IngredientsPage` owns the bar's data (`ingredients/useIngredientsData.ts`) and hands its panels a context (`ingredientsContext.ts`), so a change in a panel shows in the view behind it at once. Ticking ingredients and changing them together (`useTickedIngredients.ts`, `TickedBar`) is shared by the table and the shelves. A phone has List and Shelves, not Table. Stock and category changes show immediately and are put back if the save fails; a late answer to an older save is ignored. The page's rules (filters, sort, counts, shelves) are pure, in `ingredients/ingredients.ts`

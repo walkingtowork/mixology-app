@@ -5,7 +5,7 @@ from io import StringIO
 from unittest import mock
 
 from django.core.management import CommandError, call_command
-from django.db import IntegrityError, connection, transaction
+from django.db import IntegrityError, connection, models, transaction
 from django.db.migrations.executor import MigrationExecutor
 from django.test import TestCase, TransactionTestCase, override_settings
 from django.contrib.auth import get_user_model
@@ -62,6 +62,20 @@ class IngredientAPITests(AuthenticatedAPITestCase):
         self.assertEqual(response.data[0]['name'], 'Gin')
         self.assertEqual(response.data[1]['name'], 'Lemon Juice')  # Ordered by name
         self.assertEqual(response.data[2]['name'], 'Vermouth')
+
+    def test_a_color_can_be_chosen_and_taken_back(self):
+        url = f'/api/ingredients/{self.ingredient1.id}/'
+        self.assertEqual(self.client.get(url).data['color'], '')
+        for color in ('blue', ''):
+            with self.subTest(color=color):
+                response = self.client.patch(url, {'color': color}, format='json')
+                self.assertEqual(response.status_code, status.HTTP_200_OK)
+                self.ingredient1.refresh_from_db()
+                self.assertEqual(self.ingredient1.color, color)
+
+    def test_an_unknown_color_is_refused(self):
+        response = self.client.patch(f'/api/ingredients/{self.ingredient1.id}/', {'color': 'plaid'}, format='json')
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
     def test_list_counts_the_recipes_each_ingredient_is_in(self):
         for name in ('Martini', 'Gimlet'):
@@ -225,6 +239,21 @@ class RecipeAPITests(AuthenticatedAPITestCase):
         self.assertEqual(len(response.data), 1)
         self.assertEqual(response.data[0]['name'], 'Martini')
         self.assertEqual(len(response.data[0]['ingredients']), 2)
+
+    def test_a_color_is_saved_kept_and_taken_back(self):
+        created = self.client.post(
+            '/api/recipes/', {'name': 'Aviation', 'color': 'berry', 'ingredients': []}, format='json',
+        )
+        self.assertEqual(created.status_code, status.HTTP_201_CREATED)
+        url = f"/api/recipes/{created.data['id']}/"
+        for change, expected in [({'name': 'Blue Moon'}, 'berry'), ({'color': 'blue'}, 'blue'), ({'color': ''}, '')]:
+            with self.subTest(change=change):
+                self.client.patch(url, change, format='json')
+                self.assertEqual(self.client.get(url).data['color'], expected)
+
+    def test_an_unknown_color_is_refused(self):
+        response = self.client.patch(f'/api/recipes/{self.recipe.id}/', {'color': 'plaid'}, format='json')
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
     def test_list_recipes_with_ingredients_nested(self):
         """Test that recipe list includes nested ingredient data."""
@@ -1115,6 +1144,46 @@ class MenuStatsAPITests(AuthenticatedAPITestCase):
         self.assertEqual(zero['count'], 0)
         self.assertTrue(zero['on_menu'])
         self.assertEqual(zero['glass'], 'collins')
+
+    def test_each_drink_has_what_its_color_is_worked_out_from(self):
+        campari = Ingredient.objects.create(
+            owner=self.user, name='Campari', color='pink',
+            category=IngredientCategory.objects.create(owner=self.user, name='Amari'),
+        )
+        RecipeIngredient.objects.create(recipe=self.negroni, ingredient=campari, amount=1, unit='oz')
+        Recipe.objects.filter(pk=self.highball.pk).update(color='blue')
+        self.order(self.negroni, 'Sam')
+        MenuItem.objects.filter(menu=self.menu, recipe=self.negroni).delete()
+
+        drinks = {d['name']: d for d in self.get_stats()['drinks']}
+
+        self.assertEqual(drinks['Highball']['color'], 'blue')
+        self.assertEqual(drinks['Negroni']['color'], '')
+        line = drinks['Negroni']['ingredients'][0]
+        self.assertEqual((line['amount'], line['unit']), (1, 'oz'))
+        self.assertEqual(line['ingredient']['color'], 'pink')
+        self.assertEqual(line['ingredient']['category']['name'], 'Amari')
+
+    def test_more_drinks_take_no_more_queries(self):
+        def queries():
+            with CaptureQueriesContext(connection) as captured:
+                self.get_stats()
+            return len(captured)
+
+        def with_ingredient(name):
+            recipe = Recipe.objects.create(owner=self.user, name=name)
+            ingredient = Ingredient.objects.create(
+                owner=self.user, name=name,
+                category=IngredientCategory.objects.create(owner=self.user, name=name),
+            )
+            RecipeIngredient.objects.create(recipe=recipe, ingredient=ingredient, amount=1, unit='oz')
+            MenuItem.objects.create(menu=self.menu, recipe=recipe, order=9)
+
+        with_ingredient('One')
+        before = queries()
+        with_ingredient('Two')
+        with_ingredient('Three')
+        self.assertEqual(queries(), before)
 
     def test_orders_survive_removal_from_menu(self):
         """Orders outlive menu membership and must still reconcile with the total."""
@@ -2530,6 +2599,37 @@ class CloneUserDataCommandTests(TwoUserAPITestCase):
         self.assertFalse(menu.orders.exists())
 
         self.assertEqual(BuyListItem.objects.get(owner=self.demo).ingredient, smith)
+
+    def test_copies_every_field(self):
+        """Fills in every plain field of the source's rows, so one added to a model later and
+        forgotten in the command fails here."""
+        left_out = {'id', 'share_token', 'created_at', 'updated_at', 'added_at'}
+
+        def plain_fields(model):
+            return [f for f in model._meta.concrete_fields if not f.is_relation and f.name not in left_out]
+
+        def filled(field):
+            if field.choices:
+                return next(value for value, _ in reversed(field.choices) if value != field.get_default())
+            if isinstance(field, models.BooleanField):
+                return not field.get_default()
+            if isinstance(field, models.URLField):
+                return 'https://example.com/copied'
+            return f'Copied {field.name}' if isinstance(field, (models.CharField, models.TextField)) else 7
+
+        copied = [IngredientCategory, Ingredient, Recipe, RecipeIngredient, Menu, MenuItem, BuyListItem]
+        parents = {RecipeIngredient: 'recipe__owner', MenuItem: 'menu__owner'}
+        for model in copied:
+            row = model.objects.filter(**{parents.get(model, 'owner'): self.other}).first()
+            model.objects.filter(pk=row.pk).update(**{f.name: filled(f) for f in plain_fields(model)})
+
+        self.clone('other', 'demo')
+
+        for model in copied:
+            owned = model.objects.filter(**{parents.get(model, 'owner'): self.demo})
+            for field in plain_fields(model):
+                with self.subTest(model=model.__name__, field=field.name):
+                    self.assertIn(filled(field), owned.values_list(field.name, flat=True))
 
     def test_leaves_the_source_and_other_users_alone(self):
         self.clone('other', 'demo')

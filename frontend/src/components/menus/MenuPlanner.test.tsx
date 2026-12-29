@@ -12,11 +12,11 @@ import MenuPlanner from './MenuPlanner';
 vi.mock('../../services/cocktailsApi');
 
 const ingredient = (id: number, name: string, stock_level: number) =>
-  ({ id, name, category: null, is_generic: false, stock_level }) as Ingredient;
+  ({ id, name, category: null, is_generic: false, stock_level, color: '' }) as Ingredient;
 const gin = ingredient(1, 'Gin', 75);
 const yuzu = ingredient(2, 'Yuzu', 0);
 const recipe = (id: number, name: string, ...ings: Ingredient[]) => ({
-  id, name, description: null, notes: null, garnish: null, glass: null, source_url: null, menus: [],
+  id, name, description: null, notes: null, garnish: null, glass: null, color: '', source_url: null, menus: [],
   ingredients: ings.map(i => ({ id: id * 10 + i.id, ingredient: i, amount: 1.5, unit: 'oz' })),
 }) as LibraryRecipe;
 const martini = recipe(20, 'Martini', gin);
