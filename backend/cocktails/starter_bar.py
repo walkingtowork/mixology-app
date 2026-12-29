@@ -34,30 +34,30 @@ INGREDIENTS = {
 DRINKS = [
     {
         'name': 'Old Fashioned', 'glass': 'old_fashioned', 'garnish': 'Orange peel',
-        'notes': 'Stir with ice until cold, then strain over a large ice cube. '
+        'notes': 'Stir in a mixing glass with ice until cold, then strain over a large ice cube. '
                  'Squeeze the orange peel over the top and drop it in.',
         'ingredients': [('Bourbon', 2, 'oz'), ('Simple syrup', 0.25, 'oz'), ('Angostura bitters', 2, 'dash')],
     },
     {
         'name': 'Whiskey Sour', 'glass': 'rocks', 'garnish': 'Cherry',
-        'notes': 'Shake without ice to froth the egg white, then again with ice. Strain over fresh ice.',
+        'notes': 'Shake in a cocktail shaker without ice to froth the egg white, then again with ice. Strain over fresh ice.',
         'ingredients': [
             ('Bourbon', 2, 'oz'), ('Lemon juice', 0.75, 'oz'), ('Simple syrup', 0.75, 'oz'), ('Egg white', 0.5, 'oz'),
         ],
     },
     {
         'name': 'Manhattan', 'glass': 'coupe', 'garnish': 'Cherry',
-        'notes': 'Stir with ice until cold, then strain into a chilled coupe.',
+        'notes': 'Stir in a mixing glass with ice until cold, then strain into a chilled coupe.',
         'ingredients': [('Bourbon', 2, 'oz'), ('Sweet vermouth', 1, 'oz'), ('Angostura bitters', 2, 'dash')],
     },
     {
         'name': 'Negroni', 'glass': 'rocks', 'garnish': 'Orange peel',
-        'notes': 'Stir with ice until cold, then strain over a large ice cube.',
+        'notes': 'Stir in a mixing glass with ice until cold, then strain over a large ice cube.',
         'ingredients': [('Gin', 1, 'oz'), ('Campari', 1, 'oz'), ('Sweet vermouth', 1, 'oz')],
     },
     {
         'name': 'Gin Fizz', 'glass': 'collins', 'garnish': 'Lemon wheel',
-        'notes': 'Shake everything but the soda water without ice, then again with ice. '
+        'notes': 'Shake everything but the soda water in a cocktail shaker without ice, then again with ice. '
                  'Strain into the glass and top with the soda water.',
         'ingredients': [
             ('Gin', 2, 'oz'), ('Lemon juice', 1, 'oz'), ('Simple syrup', 0.75, 'oz'),
@@ -66,19 +66,19 @@ DRINKS = [
     },
     {
         'name': 'Rum Espresso Martini', 'glass': 'martini', 'garnish': 'Three coffee beans',
-        'notes': 'Shake hard with ice while the espresso is fresh, then double strain into a chilled glass.',
+        'notes': 'Shake hard in a cocktail shaker with ice while the espresso is fresh, then double strain into a chilled glass.',
         'ingredients': [
             ('Light rum', 2, 'oz'), ('Espresso', 1, 'oz'), ('Coffee liqueur', 0.5, 'oz'), ('Simple syrup', 0.25, 'oz'),
         ],
     },
     {
         'name': 'Daiquiri', 'glass': 'coupe', 'garnish': 'Lime wheel',
-        'notes': 'Shake with ice, then double strain into a chilled coupe.',
+        'notes': 'Shake in a cocktail shaker with ice, then double strain into a chilled coupe.',
         'ingredients': [('Light rum', 2, 'oz'), ('Lime juice', 1, 'oz'), ('Simple syrup', 0.75, 'oz')],
     },
     {
         'name': 'Margarita', 'glass': 'rocks', 'garnish': 'Salt rim, lime wedge',
-        'notes': 'Salt the rim of the glass. Shake with ice, then strain over fresh ice.',
+        'notes': 'Salt the rim of the glass. Shake in a cocktail shaker with ice, then strain over fresh ice.',
         'ingredients': [('Tequila', 2, 'oz'), ('Orange liqueur', 1, 'oz'), ('Lime juice', 1, 'oz')],
     },
 ]
