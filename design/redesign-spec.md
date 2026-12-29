@@ -214,6 +214,9 @@ link" is shown as coming later.
    Cart"; sign in gained a Show button. The old `--color-*` style names are gone.
    Changed 2026-12-28: the signed-out pages are green throughout, with the form on a card and
    coloured drinks on two shelves of four beside it (one shelf above the form on a phone).
+   Added 2026-12-28: a front page at `/` for signed-out visitors (`components/front/`). "Your guests
+   order. You make the drinks." beside three phones of sample menus, over three features. Under 1100px
+   the phones go below the words; on a phone the outer two run off the screen's edges.
 8. **Glasses, then mobile polish** (its own PR, below). The glasses, all in `ui/GlassIcon.tsx`:
    - **Rocks:** one large cube, flat on the bottom of the glass.
    - **Old Fashioned:** no ice.

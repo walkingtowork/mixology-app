@@ -37,7 +37,7 @@ export default function AuthPage({ title, greeting = 'What are we making tonight
   const content = <><h1 className="auth-title">{title}</h1>{children}</>;
   return (
     <div className="auth-page">
-      <header className="auth-top"><BrandMark linked={false} /></header>
+      <header className="auth-top"><BrandMark /></header>
       <div className="auth-bar">
         <p className="auth-greeting">{greeting}</p>
         <div className="auth-shelves" aria-hidden="true">
