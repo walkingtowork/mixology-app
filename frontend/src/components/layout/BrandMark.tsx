@@ -2,13 +2,12 @@ import { Link } from 'react-router-dom';
 import PictureIcon from '../ui/PictureIcon';
 import './BrandMark.css';
 
-/** The logo and wordmark. A link home in the app; not on the signed-out pages, which have no home yet. */
-export default function BrandMark({ linked = true }: { linked?: boolean }) {
-  const mark = (
-    <>
+/** The logo and wordmark, a link home: to the app, or to the front page when signed out. */
+export default function BrandMark() {
+  return (
+    <Link to="/" className="brand">
       <PictureIcon picture="cart_trolley" size={38} />
       <span className="brand-wordmark">The Bar Cart</span>
-    </>
+    </Link>
   );
-  return linked ? <Link to="/" className="brand">{mark}</Link> : <div className="brand">{mark}</div>;
 }

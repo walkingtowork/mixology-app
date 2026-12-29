@@ -9,6 +9,7 @@ import { renderAt } from './test/render';
 vi.mock('./services/cocktailsApi');
 
 const loginHeading = () => screen.findByRole('heading', { name: 'Sign in' });
+const frontHeading = () => screen.findByRole('heading', { name: 'Your guests order. You make the drinks.' });
 const accountChip = () => screen.findByRole('button', { name: 'Account: walkingtowork' });
 
 async function signIn(u: ReturnType<typeof renderAt>['user'], identifier = 'walkingtowork') {
@@ -32,8 +33,8 @@ beforeEach(() => {
 });
 
 describe('signed out', () => {
-  it('sends every app route to the login page', async () => {
-    for (const route of ['/', '/recipes', '/menus/3', '/orders', '/share/', '/nonsense']) {
+  it('sends every app route but the front page to the login page', async () => {
+    for (const route of ['/recipes', '/menus/3', '/orders', '/share/', '/nonsense']) {
       const { unmount } = renderAt(route, <App />);
       expect(await loginHeading(), route).toBeInTheDocument();
       unmount();
@@ -67,8 +68,27 @@ describe('signed out', () => {
 
   it('falls back to the login page when the session check fails', async () => {
     vi.mocked(api.fetchSession).mockRejectedValue(new Error('network down'));
-    renderAt('/', <App />);
+    renderAt('/menus', <App />);
     expect(await loginHeading()).toBeInTheDocument();
+  });
+
+  it('shows the front page at /, from which signing in opens the app', async () => {
+    const { user: u } = renderAt('/', <App />);
+    expect(await frontHeading()).toBeInTheDocument();
+    expect(api.fetchMenus).not.toHaveBeenCalled();
+    // The menus on the phones are pictures: their buttons and headings aren't there to use.
+    expect(screen.getByRole('img', { name: /Patio Season, Taco Tuesday, Snowed In/ })).toBeInTheDocument();
+
+    await u.click(screen.getByRole('link', { name: 'Sign in' }));
+    await signIn(u);
+    expect(await screen.findByText('No menu is active right now.')).toBeInTheDocument();   // the home page
+  });
+
+  it('leads back to the front page from the logo', async () => {
+    const { user: u } = renderAt('/login', <App />);
+    await loginHeading();
+    await u.click(screen.getByRole('link', { name: 'The Bar Cart' }));
+    expect(await frontHeading()).toBeInTheDocument();
   });
 });
 
@@ -83,7 +103,7 @@ describe('signing in', () => {
 
   it("shows the server's message and stays put when the password is wrong", async () => {
     vi.mocked(api.login).mockRejectedValue(new Error('Incorrect email, username or password.'));
-    const { user: u } = renderAt('/', <App />);
+    const { user: u } = renderAt('/login', <App />);
     await signIn(u);
     expect(await screen.findByRole('alert')).toHaveTextContent('Incorrect email, username or password.');
     expect(screen.getByRole('button', { name: 'Sign in' })).toBeEnabled();
@@ -111,6 +131,13 @@ describe('signing in', () => {
 describe('signed in', () => {
   beforeEach(() => {
     vi.mocked(api.fetchSession).mockResolvedValue(user);
+  });
+
+  it('opens the app at /, without a glimpse of the front page', async () => {
+    renderAt('/', <App />);
+    expect(screen.queryByRole('heading', { name: /Your guests order/ })).not.toBeInTheDocument();
+    expect(await accountChip()).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: /Your guests order/ })).not.toBeInTheDocument();
   });
 
   it('logging out returns to the login page and clears the user', async () => {

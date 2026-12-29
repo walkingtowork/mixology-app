@@ -1,0 +1,129 @@
+.front {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 clamp(16px, 4.2vw, 60px) 48px;
+}
+
+.front-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 0;
+}
+
+.front-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  align-items: center;
+  gap: 24px;
+  padding: 24px 0 40px;
+}
+
+.front-pitch h1 {
+  font-size: clamp(2rem, 4.2vw, 3.2rem);
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.front-pitch p {
+  margin-top: 14px;
+  font-size: 1.06rem;
+}
+
+/* ── The phones: the middle one in front, the others leaning out from behind it ── */
+.front-phones {
+  --phone-zoom: 0.6667;
+  --lean: 150px;
+  display: grid;
+  place-items: center;
+  height: 530px;
+}
+
+.front-phone {
+  grid-area: 1 / 1;
+  box-sizing: content-box;
+  width: calc(390px * var(--phone-zoom));
+  overflow: hidden;
+  border: 8px solid var(--glass-ink);
+  border-radius: 38px;
+  background: var(--glass-ink);
+}
+
+.front-phone:nth-child(1) {
+  transform: translateX(calc(-1 * var(--lean))) rotate(-7deg) scale(0.86);
+}
+
+.front-phone:nth-child(2) {
+  z-index: 1;
+  box-shadow: 0 0 0 6px var(--bg);
+}
+
+.front-phone:nth-child(3) {
+  transform: translateX(var(--lean)) rotate(7deg) scale(0.86);
+}
+
+.front-screen {
+  display: grid;
+  width: 390px;
+  height: 720px;
+  overflow: hidden;
+  border-radius: 42px;
+  zoom: var(--phone-zoom);
+}
+
+/* ── What it does ── */
+.front-features {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.front-features h2 {
+  font-size: 1.25rem;
+}
+
+.front-features p {
+  margin-top: 6px;
+}
+
+.front-picture {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 76px;
+  margin-bottom: 12px;
+}
+
+@media (max-width: 1099px) { /* The phones no longer fit beside the words */
+  .front-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .front-pitch {
+    max-width: 560px;
+    margin: 0 auto;
+    text-align: center;
+  }
+}
+
+@media (max-width: 767px) { /* PHONE_QUERY */
+  .front-hero {
+    padding: 14px 0 32px;
+  }
+
+  /* Out to the screen's edges, which cut off the outer phones. */
+  .front-phones {
+    --lean: 62px;
+    height: 510px;
+    margin-inline: calc(-1 * clamp(16px, 4.2vw, 60px));
+    overflow: clip;
+  }
+
+  .front-features {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
