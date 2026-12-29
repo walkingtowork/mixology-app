@@ -114,6 +114,8 @@ like it has two selected items). Both are fixed by step 1: semantic tokens in
       bottles one at a time: set an ingredient's colour without leaving the shelves. To decide: a colour
       choice in the bar that appears when bottles are ticked (`TickedBar`, which the table shares), so
       several change at once, or a picker on each bottle
+- [ ] **More glasses, or variants of them** (not sized) — raised by the user 2026-12-28 while picking the
+      starter bar's glasses, and on hold: ask which ones first
 - [ ] **Choose the circle behind your picture** (2) — asked for by the user 2026-12-28 and paused: the
       picture's colour changes the drink; the circle behind it could be a second choice
 - [x] **Revise a few glasses** (2) — step 8: one large cube in Rocks, no ice in Old Fashioned,
@@ -248,7 +250,7 @@ vision.
       page of its own, with notes, to shop from
 - [x] **Standalone "add ingredient" on the Ingredients page** (2) — "+ Add ingredient",
       step 5a
-- [ ] **Starter bar** (5) — decided 2026-12-28, replacing the wizard idea. A new account is offered "Add a
+- [x] **Starter bar** (5) — built 2026-12-28 (`backend/cocktails/starter_bar.py`); decided the same day, replacing the wizard idea. A new account is offered "Add a
       starter bar": it lists the drinks and ingredients about to be created, then asks to confirm. Added
       once, it's never offered again. Turned down, it asks "are you sure?", then never offers again. The
       answer is kept on the account, and accounts that already have recipes are never asked. Each

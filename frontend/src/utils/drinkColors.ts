@@ -78,7 +78,7 @@ const NAME_RULES: Rule[] = [
   [/\brye\b|bourbon|whisk(e?y|ies)|scotch|cognac|brandy|calvados|appleton|miyagikyo/, 'whiskey', 1],
   [/\btea\b|\bchai\b|brown sugar|demerara|maple|molasses|cinnamon syrup/, 'whiskey', 1],
   [/\blemon\b|\byuzu\b/, 'lemon', 0.9],
-  [/\blime\b/, 'green', 0.6],
+  [/\blime\b/, 'lime', 0.6],
   [/prosecco|champagne|sparkling wine|\bcava\b|white wine|\bbeer\b/, 'lemon', 0.5],
 ];
 
@@ -91,7 +91,7 @@ const CATEGORY_RULES: Rule[] = [
 
 /** How strongly a color the user picked tints a drink, when it isn't what we'd have guessed. */
 const CHOSEN_STRENGTH: Record<DrinkColor, number> = {
-  clear: 0.15, cream: 5, lemon: 1, honey: 1, orange: 1.2, whiskey: 1,
+  clear: 0.15, cream: 5, lemon: 1, lime: 1, honey: 1, orange: 1.2, whiskey: 1,
   red: 4, pink: 3.5, berry: 8, blue: 8, green: 4, coffee: 2,
 };
 

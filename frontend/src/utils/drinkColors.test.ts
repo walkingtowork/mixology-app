@@ -34,12 +34,12 @@ describe('a bottle', () => {
     ['Anko', 'red'],
     ['Añejo Tequila', 'honey'],
     ['Citrus vodka', 'clear'],
-    ['Lime Juice', 'green'],
+    ['Lime Juice', 'lime'],
     ['Gin', 'clear'],
     ['Ginger Beer', 'honey'],
     // Words that only look like a color
     ['Johnnie Walker Blue Label Scotch', 'whiskey'],
-    ["Rose's Lime", 'green'],
+    ["Rose's Lime", 'lime'],
     ['Four Roses Bourbon', 'whiskey'],
   ])('called %s is %s', (name, color) => {
     expect(guessedColor(named(name))).toBe(color);
@@ -69,7 +69,7 @@ describe('a drink', () => {
     ['Negroni', 'red', [[1, 'oz', 'Gin'], [1, 'oz', 'Campari'], [1, 'oz', 'Sweet Vermouth']]],
     ['Martini', 'clear', [[2.5, 'oz', 'Gin'], [0.5, 'oz', 'Dry Vermouth'], [1, 'dash', 'Orange bitters']]],
     ['Old Fashioned', 'whiskey', [[2, 'oz', 'Bourbon'], [0.25, 'oz', 'Simple syrup'], [2, 'dash', 'Angostura bitters']]],
-    ['Margarita', 'green', [[2, 'oz', 'Tequila'], [1, 'oz', 'Orange liqueur'], [1, 'oz', 'Lime Juice']]],
+    ['Margarita', 'lime', [[2, 'oz', 'Tequila'], [1, 'oz', 'Orange liqueur'], [1, 'oz', 'Lime Juice']]],
     ['Espresso Martini', 'coffee', [[2, 'oz', 'Vodka'], [1, 'oz', 'Espresso'], [0.5, 'oz', 'Coffee liqueur']]],
     ['White Russian', 'cream', [[2, 'oz', 'Vodka'], [1, 'oz', 'Kahlua'], [1, 'oz', 'Heavy cream']]],
     ['Bramble', 'berry', [[2, 'oz', 'Gin'], [1, 'oz', 'Lemon Juice'], [0.5, 'oz', 'Crème de mûre']]],

@@ -39,6 +39,7 @@ export const DRINK_COLORS = [
   { value: 'clear', label: 'Clear' },
   { value: 'cream', label: 'Cream' },
   { value: 'lemon', label: 'Lemon' },
+  { value: 'lime', label: 'Lime' },
   { value: 'honey', label: 'Honey' },
   { value: 'orange', label: 'Orange' },
   { value: 'whiskey', label: 'Whiskey' },
@@ -174,6 +175,28 @@ export interface User {
   avatar_color: DrinkColor | '';
   /** Granted "Can add invite" in Django admin, so the account menu offers invites. */
   can_invite: boolean;
+  /** A new account that hasn't answered yet: Home offers it the starter bar. */
+  offer_starter_bar: boolean;
+}
+
+/** Part of the starter bar: not in anyone's bar yet, so it has no ids. */
+export interface StarterIngredient {
+  name: string;
+  category: { name: string };
+}
+
+export interface StarterDrink {
+  name: string;
+  glass: GlassType;
+  ingredients: { ingredient: StarterIngredient; amount: number; unit: Unit }[];
+}
+
+/** The drinks offered to a new account (backend: cocktails/starter_bar.py). */
+export interface StarterBar {
+  /** False once it's added or turned down, or there are recipes already. */
+  offered: boolean;
+  ingredients: StarterIngredient[];
+  drinks: StarterDrink[];
 }
 
 /** A single-use signup link made from the account menu. */

@@ -19,6 +19,8 @@ from backend.throttling import (
     CurrentPasswordThrottle, LockedOut, PasswordResetAccountThrottle, PasswordResetIPThrottle,
 )
 
+from cocktails.starter_bar import is_offered
+
 from .models import Invite, User, username_validator
 from .password_reset import can_reset, emails_are_delivered, send_reset_email, user_for_link
 
@@ -38,6 +40,7 @@ def user_payload(user):
         'avatar_glass': user.avatar_glass,
         'avatar_color': user.avatar_color,
         'can_invite': user.has_perm('accounts.add_invite'),
+        'offer_starter_bar': is_offered(user),
     }
 
 

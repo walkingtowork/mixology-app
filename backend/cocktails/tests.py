@@ -19,6 +19,7 @@ from .models import (
     Ingredient, Recipe, RecipeIngredient, IngredientCategory,
     Menu, MenuItem, Order, BuyListItem,
 )
+from .starter_bar import DRINKS, INGREDIENTS as STARTER_INGREDIENTS
 
 
 class AuthenticatedAPITestCase(APITestCase):
@@ -2253,6 +2254,7 @@ class AnonymousAccessTests(APITestCase):
             f'/api/menus/{self.menu.id}/',
             f'/api/menus/{self.menu.id}/stats/',
             '/api/buy-list/',
+            '/api/starter-bar/',
             '/api/hello/',
         ]
         for url in urls:
@@ -2669,6 +2671,104 @@ class CloneUserDataCommandTests(TwoUserAPITestCase):
             with self.subTest(args=args), self.assertRaisesMessage(CommandError, message):
                 self.clone(*args)
         self.assertEqual(Recipe.objects.filter(owner=self.other).count(), 1)
+
+
+class StarterBarTests(TwoUserAPITestCase):
+    """The eight drinks offered to an account that has none, once."""
+
+    def setUp(self):
+        super().setUp()
+        self.new = get_user_model().objects.create_user(username='new', email='new@example.com')
+        self.client.force_authenticate(user=self.new)
+
+    def offered(self):
+        # A fresh copy of the user, as every real request has.
+        self.client.force_authenticate(user=get_user_model().objects.get(pk=self.new.pk))
+        in_session = self.client.get('/api/auth/session/').data['user']['offer_starter_bar']
+        self.assertEqual(self.client.get('/api/starter-bar/').data['offered'], in_session)
+        return in_session
+
+    def add(self, *have):
+        return self.client.post('/api/starter-bar/', {'have': have}, format='json')
+
+    def test_adds_the_drinks_with_only_the_ticked_ingredients_in_stock(self):
+        self.assertTrue(self.offered())
+        self.assertEqual(self.add('Gin', 'Campari').status_code, status.HTTP_204_NO_CONTENT)
+
+        recipes = {r['name']: r for r in self.client.get('/api/recipes/').data}
+        self.assertEqual(set(recipes), {d['name'] for d in DRINKS})
+        negroni = recipes['Negroni']
+        self.assertEqual(negroni['glass'], 'rocks')
+        self.assertEqual(
+            {(i['ingredient']['name'], i['amount'], i['unit'], i['ingredient']['stock_level'])
+             for i in negroni['ingredients']},
+            {('Gin', 1, 'oz', 100), ('Campari', 1, 'oz', 100), ('Sweet vermouth', 1, 'oz', 0)},
+        )
+        mine = Ingredient.objects.filter(owner=self.new)
+        self.assertEqual(mine.count(), 15)
+        self.assertFalse(mine.filter(category=None).exists())
+        self.assertFalse(mine.exclude(category__owner=self.new).exists())
+        self.assertFalse(self.offered())
+
+    def test_every_drink_is_valid(self):
+        """Written straight to the database, so nothing else checks these against the choices."""
+        self.add()
+        for recipe in Recipe.objects.filter(owner=self.new):
+            recipe.full_clean()
+        for line in RecipeIngredient.objects.filter(recipe__owner=self.new):
+            line.full_clean()
+        used = {name for drink in DRINKS for name, _, _ in drink['ingredients']}
+        self.assertEqual(used, set(STARTER_INGREDIENTS))
+
+    def test_can_only_be_added_once(self):
+        self.add()
+        Recipe.objects.filter(owner=self.new).delete()
+        self.assertFalse(self.offered())
+        self.assertEqual(self.add().status_code, status.HTTP_409_CONFLICT)
+        self.assertFalse(Recipe.objects.filter(owner=self.new).exists())
+
+    def test_turned_down_is_never_offered_again(self):
+        self.assertEqual(self.client.post('/api/starter-bar/decline/').status_code, status.HTTP_204_NO_CONTENT)
+        self.assertFalse(self.offered())
+        self.assertEqual(self.add().status_code, status.HTTP_409_CONFLICT)
+        self.assertFalse(Recipe.objects.filter(owner=self.new).exists())
+
+    def test_an_account_with_recipes_is_not_offered_it(self):
+        Recipe.objects.create(owner=self.new, name='Mine')
+        self.assertFalse(self.offered())
+        self.assertEqual(self.add().status_code, status.HTTP_409_CONFLICT)
+
+    def test_uses_ingredients_already_in_the_bar(self):
+        shelf = IngredientCategory.objects.create(owner=self.new, name='citrus')
+        gin = Ingredient.objects.create(owner=self.new, name='gin', stock_level=50)
+        lime = Ingredient.objects.create(owner=self.new, name='Lime Juice', stock_level=0)
+        self.add('Gin', 'Lime juice', 'Lemon juice')
+        for ingredient, level in ((gin, 50), (lime, 100)):   # half a bottle stays half a bottle
+            ingredient.refresh_from_db()
+            self.assertEqual(ingredient.stock_level, level)
+        self.assertEqual(Ingredient.objects.filter(owner=self.new).count(), 15)
+        self.assertEqual(Ingredient.objects.get(owner=self.new, name='Lemon juice').category, shelf)
+
+    def test_leaves_everyone_elses_bar_alone(self):
+        before = [model.objects.exclude(owner=self.new).count() for model in (Recipe, Ingredient, IngredientCategory)]
+        self.add('Gin')
+        after = [model.objects.exclude(owner=self.new).count() for model in (Recipe, Ingredient, IngredientCategory)]
+        self.assertEqual(after, before)
+        self.assertFalse(
+            RecipeIngredient.objects.filter(recipe__owner=self.new).exclude(ingredient__owner=self.new).exists()
+        )
+
+    def test_refuses_an_unknown_ingredient_and_adds_nothing(self):
+        for body in ({'have': ['Smith & Cross']}, {'have': 'Gin'}, {}):
+            with self.subTest(body=body):
+                response = self.client.post('/api/starter-bar/', body, format='json')
+                self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertTrue(self.offered())
+
+    def test_needs_signing_in(self):
+        self.client.force_authenticate(user=None)
+        for url in ('/api/starter-bar/', '/api/starter-bar/decline/'):
+            self.assertEqual(self.client.post(url, {'have': []}, format='json').status_code, status.HTTP_401_UNAUTHORIZED)
 
 
 class TidyIngredientsCommandTests(TestCase):

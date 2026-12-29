@@ -8,6 +8,7 @@ import IngredientPanel from './components/ingredients/IngredientPanel';
 import NewIngredientPanel from './components/ingredients/NewIngredientPanel';
 import CategoryManager from './components/ingredients/CategoryManager';
 import HomePage from './components/HomePage';
+import StarterBarPage from './components/starter/StarterBarPage';
 import MenuList from './components/menus/MenuList';
 import NewMenu from './components/menus/NewMenu';
 import MenuPlanner from './components/menus/MenuPlanner';
@@ -36,6 +37,7 @@ function SignedInApp() {
       <AppShell>
         <Routes>
           <Route path="/" element={<HomePage />} />
+          <Route path="/starter-bar" element={<StarterBarPage />} />
           {/* The library keeps its list mounted while recipes open beside it. */}
           <Route path="/recipes" element={<RecipeLibrary />}>
             <Route path=":id" element={<RecipeDetailWrapper />} />

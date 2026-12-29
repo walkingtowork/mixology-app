@@ -4,7 +4,7 @@
 
 .color-picker {
   display: grid;
-  grid-template-columns: repeat(13, minmax(0, 1fr));
+  grid-template-columns: repeat(14, minmax(0, 1fr));
 }
 
 .color-choice {
@@ -52,7 +52,7 @@
   line-height: 1.15;
 }
 
-@container color-picker (max-width: 779px) { /* Too narrow for thirteen names side by side */
+@container color-picker (max-width: 779px) { /* Too narrow for fourteen names side by side */
   .color-picker {
     grid-template-columns: repeat(7, minmax(0, 1fr));
   }
