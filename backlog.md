@@ -110,6 +110,10 @@ like it has two selected items). Both are fixed by step 1: semantic tokens in
       (a Color picker on the ingredient and on the recipe form). A drink with no glass keeps its letter on
       a tinted tile. The rule is in `frontend/src/utils/drinkColors.ts`. Grasshopper and 21st Century,
       wrong in the prototype, now come out green and pale
+- [ ] **Change colours from the Shelves** (2) — raised by the user 2026-12-28 after correcting a few
+      bottles one at a time: set an ingredient's colour without leaving the shelves. To decide: a colour
+      choice in the bar that appears when bottles are ticked (`TickedBar`, which the table shares), so
+      several change at once, or a picker on each bottle
 - [ ] **Choose the circle behind your picture** (2) — asked for by the user 2026-12-28 and paused: the
       picture's colour changes the drink; the circle behind it could be a second choice
 - [x] **Revise a few glasses** (2) — step 8: one large cube in Rocks, no ice in Old Fashioned,
