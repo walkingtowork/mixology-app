@@ -2,9 +2,9 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { drinkVar } from '../../utils/drinkColors';
 import Bottle from '../ingredients/Bottle';
-import BrandMark from '../layout/BrandMark';
 import GuestPage from '../menus/GuestPage';
 import GlassIcon from '../ui/GlassIcon';
+import FrontTop from './FrontTop';
 import { SAMPLE_MENUS } from './sampleMenus';
 import './FrontPage.css';
 
@@ -40,15 +40,13 @@ const FEATURES: { title: string; text: string; picture: ReactNode }[] = [
 export default function FrontPage() {
   return (
     <div className="front">
-      <header className="front-top">
-        <BrandMark />
-        <Link to="/login" className="btn btn-secondary">Sign in</Link>
-      </header>
+      <FrontTop />
       <main>
         <section className="front-hero">
           <div className="front-pitch">
             <h1>Your guests order. You make the drinks.</h1>
             <p>Plan a menu from your own recipes, share it with a QR code, and orders arrive as guests tap them.</p>
+            <Link to="/look-inside" className="btn btn-primary btn-lg">Take a look inside</Link>
           </div>
           <div
             className="front-phones" role="img"

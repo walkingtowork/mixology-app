@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { KeyboardEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   activateMenu, addMenuItem, deleteMenu, fetchMenu, fetchMenus, fetchRecipes, removeMenuItem, reorderMenuItems,
@@ -8,6 +7,8 @@ import type { LibraryRecipe, Menu, MenuItem, Recipe } from '../../types/cocktail
 import { PHONE_QUERY, useMediaQuery } from '../../hooks/useMediaQuery';
 import ConfirmModal from '../ui/ConfirmModal';
 import LoadingSpinner from '../ui/LoadingSpinner';
+import Tabs from '../ui/Tabs';
+import { tabPanel } from '../ui/tabPanel';
 import AddPanel, { type AddFilters } from './AddPanel';
 import LookPanel from './LookPanel';
 import PlannerDrinks from './PlannerDrinks';
@@ -50,7 +51,6 @@ function Planner({ menuId }: { menuId: number }) {
   const [sheet, setSheet] = useState<{ recipeId: number | null } | null>(null);
   const [asking, setAsking] = useState<'live' | 'delete' | null>(null);
   const [goingLive, setGoingLive] = useState(false);
-  const tabs = useRef<HTMLDivElement>(null);
   const openedFrom = useRef<Element | null>(null);
 
   useEffect(() => {
@@ -190,17 +190,6 @@ function Planner({ menuId }: { menuId: number }) {
 
   const tab = startingTab(picked, phone, menu.items.length > 0);
   const choose = (next: PlannerTab) => { setPicked(next); rememberTab(menuId, next); };
-  const shownTabs = plannerTabs(phone);
-
-  const onTabKey = (e: KeyboardEvent) => {
-    const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
-    if (!step) return;
-    e.preventDefault();
-    const at = shownTabs.findIndex(t => t.id === tab);
-    const next = shownTabs[(at + step + shownTabs.length) % shownTabs.length].id;
-    choose(next);
-    tabs.current?.querySelector<HTMLElement>(`#planner-tab-${next}`)?.focus();
-  };
 
   const drinks = (
     <>
@@ -225,23 +214,10 @@ function Planner({ menuId }: { menuId: number }) {
         </section>
 
         <section className="planner-side" aria-label="Work on this menu">
-          <div className="planner-tabs" role="tablist" aria-label="Work on this menu" ref={tabs} onKeyDown={onTabKey}>
-            {shownTabs.map(t => (
-              <button
-                key={t.id}
-                type="button"
-                role="tab"
-                id={`planner-tab-${t.id}`}
-                aria-selected={t.id === tab}
-                aria-controls="planner-panel"
-                tabIndex={t.id === tab ? 0 : -1}
-                onClick={() => choose(t.id)}
-              >
-                {t.label}
-              </button>
-            ))}
+          <div className="planner-tabs">
+            <Tabs tabs={plannerTabs(phone)} selected={tab} onSelect={choose} label="Work on this menu" name="planner" />
           </div>
-          <div className="planner-panel" role="tabpanel" id="planner-panel" aria-labelledby={`planner-tab-${tab}`} key={tab}>
+          <div className="planner-panel" {...tabPanel('planner', tab)} key={tab}>
             {tab === 'drinks' && drinks}
             {tab === 'add' && (
               <AddPanel
