@@ -254,8 +254,9 @@ record without a browser. Decided in conversation on 2026-09-21:
   fresh dump right before merging.
 - **Invite-only signup.** No public registration form to find and farm.
 - **New accounts start completely empty.** Every category, ingredient, recipe and menu belongs
-  to exactly one user; nothing is shared or seeded. A starter-ingredient wizard is deliberately
-  deferred to `backlog.md` so the ownership model stays totally open.
+  to exactly one user; nothing is shared or seeded. Since 2026-12-28 an account with no recipes is
+  offered the starter bar, once: eight drinks and their 15 ingredients, created as that account's own
+  rows, and only if they say yes.
 - **Django admin is the admin area.** `accounts/admin.py` already registers `User` with list
   display, filters and search; it just needs the domain models to expose and filter by owner.
   No custom React admin — that would be the single largest chunk of work here for the least

@@ -8,6 +8,7 @@ export const user: User = {
   avatar_glass: '',
   avatar_color: '',
   can_invite: false,
+  offer_starter_bar: false,
 };
 
 export const negroni: LibraryRecipe = {

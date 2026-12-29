@@ -23,6 +23,7 @@ DRINK_COLOR_CHOICES = [
     ('clear', 'Clear'),
     ('cream', 'Cream'),
     ('lemon', 'Lemon'),
+    ('lime', 'Lime'),
     ('honey', 'Honey'),
     ('orange', 'Orange'),
     ('whiskey', 'Whiskey'),

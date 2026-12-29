@@ -1,4 +1,4 @@
-import type { Ingredient, Recipe, LibraryRecipe, IngredientCategory, Menu, BuyListItem, StockLevel, DrinkColor, Order, DecorationKey, MenuStats, User, Invite, SignupDetails, ProfileChanges } from '../types/cocktails';
+import type { Ingredient, Recipe, LibraryRecipe, IngredientCategory, Menu, BuyListItem, StockLevel, DrinkColor, Order, DecorationKey, MenuStats, User, Invite, SignupDetails, ProfileChanges, StarterBar } from '../types/cocktails';
 
 // Empty by default: every path below already starts with /api, which the Vercel rewrite
 // (and the Vite dev proxy) forwards to Django, so the app is same-origin with no
@@ -588,6 +588,30 @@ export async function logout(): Promise<void> {
 function fieldMessages(body: object, fields: string[]): string {
   const byField = body as Record<string, string[] | undefined>;
   return fields.flatMap(f => byField[f] ?? []).join(' ');
+}
+
+/** What the starter bar holds, and whether this account is still offered it. */
+export async function fetchStarterBar(): Promise<StarterBar> {
+  return request<StarterBar>('/api/starter-bar/', {
+    error: (res) => `Failed to load the starter bar: ${res.status} ${res.statusText}`,
+  });
+}
+
+/** Adds the starter bar's drinks and ingredients; those not named in `have` come out of stock. */
+export async function addStarterBar(have: string[]): Promise<void> {
+  return request<void>('/api/starter-bar/', {
+    method: 'POST',
+    body: { have },
+    error: (res, data) => data.detail || `Couldn't add the starter bar: ${res.status} ${res.statusText}`,
+  });
+}
+
+/** Turns the starter bar down, for good. */
+export async function declineStarterBar(): Promise<void> {
+  return request<void>('/api/starter-bar/decline/', {
+    method: 'POST',
+    error: (res, data) => data.detail || `Couldn't save that: ${res.status} ${res.statusText}`,
+  });
 }
 
 /** Saves changes to your own profile and resolves to the updated user. */

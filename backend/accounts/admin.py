@@ -20,7 +20,7 @@ class UserAdmin(BaseUserAdmin):
     ordering = ('username',)
     
     fieldsets = BaseUserAdmin.fieldsets + (
-        ('Additional Info', {'fields': ('fullname',)}),
+        ('Additional Info', {'fields': ('fullname', 'starter_bar')}),
     )
     
     # Email is required, so the "add user" form has to ask for it.

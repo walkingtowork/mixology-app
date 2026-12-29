@@ -48,6 +48,11 @@ class User(AbstractUser):
     # The colour of the drink in it (or the cart's paint, or the circle behind an initial).
     # Blank keeps the picture's own colours.
     avatar_color = models.CharField(max_length=20, choices=DRINK_COLOR_CHOICES, blank=True)
+    # The answer to "Start with a few classics?" (cocktails/starter_bar.py). Blank: not asked yet.
+    starter_bar = models.CharField(
+        max_length=10, choices=[('added', 'Added'), ('declined', 'Turned down')], blank=True,
+        help_text='Blank offers it again, if the account has no recipes.',
+    )
 
     class Meta:
         verbose_name = "User"

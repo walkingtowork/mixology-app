@@ -108,7 +108,7 @@ Orders count is a separate `--danger` circle. They no longer share a colour pair
 - **Glass picker:** a radio group of glass tiles (picture + label), with a "None" tile.
   Selected is green with a lip. `ui/GlassPicker.tsx`. For an account picture, the ten glasses fill
   the first row on a desktop, Initial comes last, and `ui/ColorPicker.tsx` colours the drink.
-- **Color picker:** the twelve drink colours as inked dots, with a dashed first dot for none. On a
+- **Color picker:** the thirteen drink colours as inked dots, with a dashed first dot for none. On a
   recipe and an ingredient that one is "Auto", filled with the colour it works out to.
 - **Chip:** filter chips (pill, 34px; selected = dark `--text` fill with cream text) and
   status chips (soft fill + matching dark text, 12px/800). When there are too many choices
@@ -239,6 +239,9 @@ link" is shown as coming later.
      refresh button beside the Orders heading.
    - **Home has no counts**, at any width: the nav goes to the same places. On a phone it fits the
      screen: at most 8 drinks, and the row of glasses only if there's room.
+   - **A new account's Home offers the starter bar** (added 2026-12-28): the eight drinks on a shelf,
+     "See what's in it" and "No thanks". The next page is bottles to tick on shelves, beside what each
+     drink still needs (`components/starter/`).
    - **The recipe form on a phone** is for jotting down: Name, Ingredients, then Save. Garnish,
      Method, Glass, Description and Source fold under "More details", which starts open when the
      recipe already has any of them. Cancel is small, beside the title.

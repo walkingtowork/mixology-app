@@ -168,7 +168,7 @@ describe('saving', () => {
     await user.type(await nextLine(), '2 oz gin{Enter}');
     expect(screen.getByText('Auto goes by the ingredients: clear.')).toBeInTheDocument();
     await user.type(await nextLine(), '1 oz lime juice{Enter}');
-    expect(screen.getByText('Auto goes by the ingredients: green.')).toBeInTheDocument();
+    expect(screen.getByText('Auto goes by the ingredients: lime.')).toBeInTheDocument();
     // An ingredient the bar doesn't have yet counts too
     await user.type(await nextLine(), '1 oz Campari{Enter}');
     expect(screen.getByText('Auto goes by the ingredients: red.')).toBeInTheDocument();

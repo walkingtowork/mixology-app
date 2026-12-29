@@ -5,6 +5,7 @@ from .views import (
     MenuViewSet, MenuItemViewSet, BuyListViewSet, PublicMenuView, OrderViewSet,
     GuestOrderListView, GuestOrderDetailView,
 )
+from .starter_bar import DeclineStarterBarView, StarterBarView
 
 router = DefaultRouter()
 router.register(r'ingredients', IngredientViewSet, basename='ingredient')
@@ -17,6 +18,8 @@ router.register(r'orders', OrderViewSet, basename='order')
 
 urlpatterns = [
     path('', include(router.urls)),
+    path('starter-bar/', StarterBarView.as_view(), name='starter-bar'),
+    path('starter-bar/decline/', DeclineStarterBarView.as_view(), name='starter-bar-decline'),
     path('public/menu/<uuid:share_token>/', PublicMenuView.as_view(), name='public-menu'),
     path(
         'public/menu/<uuid:share_token>/orders/',

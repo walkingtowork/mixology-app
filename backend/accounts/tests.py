@@ -246,7 +246,7 @@ class AuthAPITests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.data['user'], {
             'id': self.user.id, 'username': 'Alex', 'email': 'alex@example.com', 'fullname': 'Alex Lin',
-            'avatar_glass': '', 'avatar_color': '', 'can_invite': False,
+            'avatar_glass': '', 'avatar_color': '', 'can_invite': False, 'offer_starter_bar': True,
         })
         self.assertEqual(self.client.get('/api/auth/session/').data['user']['username'], 'Alex')
 
