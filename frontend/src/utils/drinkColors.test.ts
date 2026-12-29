@@ -30,6 +30,8 @@ describe('a bottle', () => {
     ['Orange bitters', 'whiskey'],
     ['Chartreuse Bitters', 'green'],
     ['Chartreuse', 'green'],
+    ['Hibiscus Cinnamon Gin', 'red'],
+    ['Anko', 'red'],
     ['Añejo Tequila', 'honey'],
     ['Citrus vodka', 'clear'],
     ['Lime Juice', 'green'],
