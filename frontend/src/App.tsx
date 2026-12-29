@@ -16,6 +16,7 @@ import MenuStats from './components/menus/MenuStats';
 import PublicMenu from './components/menus/PublicMenu';
 import OrdersPage from './components/orders/OrdersPage';
 import OrdersProvider from './components/orders/OrdersProvider';
+import LookInside from './components/front/LookInside';
 import SignupPage from './components/auth/SignupPage';
 import LoginPage from './components/auth/LoginPage';
 import ForgotPasswordPage from './components/auth/ForgotPasswordPage';
@@ -80,6 +81,7 @@ function App() {
           <AuthProvider>
             <PageScroll />
             <Routes>
+              <Route path="/look-inside" element={<LookInside />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/invite/:token" element={<SignupPage />} />
               <Route path="/forgot-password" element={<ForgotPasswordPage />} />

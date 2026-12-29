@@ -4,14 +4,6 @@
   padding: 0 clamp(16px, 4.2vw, 60px) 48px;
 }
 
-.front-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 14px 0;
-}
-
 .front-hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
@@ -29,6 +21,10 @@
 .front-pitch p {
   margin-top: 14px;
   font-size: 1.06rem;
+}
+
+.front-pitch .btn {
+  margin-top: 22px;
 }
 
 /* ── The phones: the middle one in front, the others leaning out from behind it ── */

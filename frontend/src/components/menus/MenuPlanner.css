@@ -291,28 +291,7 @@
 
 /* ── The working panel ── */
 .planner-tabs {
-  display: flex;
-  gap: 4px;
   margin: 24px 20px 0;
-  padding: 4px;
-  border-radius: var(--radius-pill);
-  background: var(--line);
-}
-
-.planner-tabs [role='tab'] {
-  flex: 1;
-  min-height: 40px;
-  border: none;
-  border-radius: var(--radius-pill);
-  background: none;
-  color: var(--text);
-  font-size: 0.92rem;
-  font-weight: 800;
-}
-
-.planner-tabs [aria-selected='true'] {
-  background: var(--surface);
-  box-shadow: 0 2px 0 var(--line-strong);
 }
 
 .planner-panel {
