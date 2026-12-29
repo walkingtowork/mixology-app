@@ -107,6 +107,13 @@
 }
 
 @media (max-width: 767px) { /* PHONE_QUERY */
+  /* It scrolls inside the screen, not with the window, as in AppShell.css: the browser's toolbar
+     then stays put. In Firefox, the toolbar coming back made the page jump on the way up. */
+  .front {
+    height: 100dvh;
+    overflow: hidden auto;
+  }
+
   .front-hero {
     padding: 14px 0 32px;
   }

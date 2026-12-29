@@ -47,6 +47,18 @@ describe('where a page is scrolled on a phone', () => {
     expect(scroller().scrollTop).toBe(480);
   });
 
+  it("scrolls the front page inside the screen, and the browser's Back returns to where you were", async () => {
+    vi.mocked(api.fetchSession).mockResolvedValue(null);
+    const { user: u } = renderAt('/', <Browser />);
+    const link = await screen.findByRole('link', { name: 'Take a look inside' });
+    scroller().scrollTop = 420;
+    await u.click(link);
+    await screen.findByRole('heading', { level: 1, name: 'Take a look inside' });
+    await u.click(screen.getByRole('button', { name: 'Browser back' }));
+    await screen.findByRole('heading', { level: 1, name: /Your guests order/ });
+    await waitFor(() => expect(scroller().scrollTop).toBe(420));
+  });
+
   it("starts a page from the nav at its top, and the browser's Back returns to where you were", async () => {
     const { user: u } = renderAt('/menus', <Browser />);
     await screen.findByRole('heading', { name: 'Menus' });

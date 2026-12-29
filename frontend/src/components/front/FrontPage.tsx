@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import { PHONE_QUERY, useMediaQuery } from '../../hooks/useMediaQuery';
 import { drinkVar } from '../../utils/drinkColors';
+import { PAGE_SCROLLER_ID } from '../../utils/pageScroll';
 import Bottle from '../ingredients/Bottle';
 import GuestPage from '../menus/GuestPage';
 import GlassIcon from '../ui/GlassIcon';
@@ -38,8 +40,9 @@ const FEATURES: { title: string; text: string; picture: ReactNode }[] = [
 
 /** What a signed-out visitor sees at `/` (auth/RequireAuth). */
 export default function FrontPage() {
+  const phone = useMediaQuery(PHONE_QUERY);
   return (
-    <div className="front">
+    <div className="front" id={phone ? PAGE_SCROLLER_ID : undefined}>
       <FrontTop />
       <main>
         <section className="front-hero">

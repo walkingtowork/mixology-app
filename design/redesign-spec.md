@@ -217,6 +217,7 @@ link" is shown as coming later.
    Added 2026-12-28: a front page at `/` for signed-out visitors (`components/front/`). "Your guests
    order. You make the drinks." beside three phones of sample menus, over three features. Under 1100px
    the phones go below the words; on a phone the outer two run off the screen's edges.
+   It scrolls inside the screen there, like the app, or Firefox's toolbar makes it jump.
    Added 2026-12-29: "Take a look inside" (`/look-inside`), screenshots of a made-up bar. Wide: recipe, shelves,
    menu looks and orders in rows, words beside the picture (above it under 1100px). On a phone: five tabs (recipes,
    guests, orders, shelves, looks) with the picture running off the bottom, so nothing scrolls.
