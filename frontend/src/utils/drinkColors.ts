@@ -51,6 +51,7 @@ const NAME_RULES: Rule[] = [
   [/chil[il]i? (amaro|liqueur)|cherry|red wine/, 'red', 2],
   [/\bport\b/, 'red', 3],
   [/verde|matcha|cucumber|yellow chartreuse/, 'green', 2],
+  [/chartreuse/, 'green', 4],   // its bitters too
   [/cynar|vecchio|amaro|fernet|averna|jager/, 'coffee', 1.6],
   [/espresso|coffee|kahlua|mr black|cold brew/, 'coffee', 4],
   [/\bcola\b|\bcoke\b|root beer/, 'coffee', 1],
