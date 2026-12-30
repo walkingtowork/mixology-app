@@ -191,6 +191,7 @@ export async function createRecipe(recipe: Omit<Recipe, 'id'>): Promise<Recipe> 
     description: recipe.description || '',
     notes: recipe.notes || '',
     garnish: recipe.garnish || '',
+    garnish_art: recipe.garnish_art,
     glass: recipe.glass || '',
     color: recipe.color,
     source_url: recipe.source_url || null,
@@ -227,6 +228,7 @@ export async function updateRecipe(id: number, recipe: Partial<Recipe>): Promise
   if (recipe.description !== undefined) recipeData.description = recipe.description || '';
   if (recipe.notes !== undefined) recipeData.notes = recipe.notes || '';
   if (recipe.garnish !== undefined) recipeData.garnish = recipe.garnish || '';
+  if (recipe.garnish_art !== undefined) recipeData.garnish_art = recipe.garnish_art;
   if (recipe.glass !== undefined) recipeData.glass = recipe.glass || '';
   if (recipe.color !== undefined) recipeData.color = recipe.color;
   if (recipe.source_url !== undefined) recipeData.source_url = recipe.source_url || null;

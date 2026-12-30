@@ -21,6 +21,31 @@ export type GlassType = (typeof GLASSES)[number]['value'];
 
 export const GLASS_LABELS = Object.fromEntries(GLASSES.map(g => [g.value, g.label])) as Record<GlassType, string>;
 
+/** What a drink's garnish can be drawn as (ui/garnishArt.tsx). The backend's list is GARNISH_CHOICES
+ *  (cocktails/models.py). */
+export const GARNISHES = [
+  { value: 'orange_peel', label: 'Orange peel' },
+  { value: 'lemon_peel', label: 'Lemon peel' },
+  { value: 'orange_wheel', label: 'Orange wheel' },
+  { value: 'lemon_wheel', label: 'Lemon wheel' },
+  { value: 'lime_wheel', label: 'Lime wheel' },
+  { value: 'cherry', label: 'Cherry' },
+  { value: 'berry', label: 'Berry' },
+  { value: 'olive', label: 'Olive' },
+  { value: 'pineapple', label: 'Pineapple' },
+  { value: 'herb', label: 'Herb sprig' },
+  { value: 'cinnamon', label: 'Cinnamon stick' },
+  { value: 'spice', label: 'Grated spice' },
+  { value: 'coffee_beans', label: 'Coffee beans' },
+  { value: 'cream', label: 'Cream' },
+  { value: 'rim', label: 'Salt or sugar rim' },
+  { value: 'none', label: 'None' },
+] as const;
+
+export type GarnishType = (typeof GARNISHES)[number]['value'];
+
+export const GARNISH_LABELS = Object.fromEntries(GARNISHES.map(g => [g.value, g.label])) as Record<GarnishType, string>;
+
 /** What an account picture can be besides a glass. Drawn by ui/PictureIcon; the backend's list is
  *  AVATAR_CHOICES (accounts/models.py). */
 export const CARTS = [
@@ -93,6 +118,8 @@ export interface Recipe {
   description: string | null;
   notes: string | null;
   garnish: string | null;
+  /** The picture chosen for it. Blank means it's read from the garnish (utils/drinkGarnish.ts). */
+  garnish_art: GarnishType | '';
   /** The glass chosen for it. Blank means it's worked out (utils/drinkGlass.ts). */
   glass: GlassType | '' | null;
   /** The color chosen for it. Blank means it's worked out from the ingredients. */
@@ -192,6 +219,7 @@ export interface StarterIngredient {
 export interface StarterDrink {
   name: string;
   glass: GlassType;
+  garnish: string;
   ingredients: { ingredient: StarterIngredient; amount: number; unit: Unit }[];
 }
 
@@ -238,6 +266,8 @@ export interface DrinkStat {
   name: string;
   /** With the rest down to its ingredients, what it's drawn from, as on a Recipe. */
   notes: string | null;
+  garnish: string;
+  garnish_art: GarnishType | '';
   glass: GlassType | '';
   color: DrinkColor | '';
   ingredients: RecipeIngredient[];

@@ -3,10 +3,9 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../../auth/AuthContext';
 import { declineStarterBar, fetchStarterBar } from '../../services/cocktailsApi';
 import type { StarterBar } from '../../types/cocktails';
-import { drinkColor, drinkVar } from '../../utils/drinkColors';
 import Button from '../ui/Button';
 import ConfirmModal from '../ui/ConfirmModal';
-import GlassIcon from '../ui/GlassIcon';
+import DrinkGlass from '../ui/DrinkGlass';
 import './Starter.css';
 
 /**
@@ -47,7 +46,7 @@ export default function StarterOffer({ onGone }: { onGone: () => void }) {
   return (
     <section className="card starter-offer" aria-labelledby="starter-offer-title">
       <div className="starter-shelf" aria-hidden="true">
-        {bar.drinks.map(d => <GlassIcon key={d.name} glass={d.glass} size={60} tooltip={false} liquid={drinkVar(drinkColor(d))} />)}
+        {bar.drinks.map(d => <DrinkGlass key={d.name} recipe={d} size={60} />)}
       </div>
       <h2 id="starter-offer-title" className="starter-offer-title">Start with a few classics?</h2>
       <p className="muted">

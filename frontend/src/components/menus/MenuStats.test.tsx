@@ -11,7 +11,7 @@ import { drawAsBars, favorite, GLASS_GAP, GLASS_SIZE } from './stats';
 vi.mock('../../services/cocktailsApi');
 
 const drink = (recipe_id: number, name: string, count: number, on_menu = true): DrinkStat =>
-  ({ recipe_id, name, count, on_menu, notes: null, glass: 'coupe', color: '', ingredients: [] });
+  ({ recipe_id, name, count, on_menu, notes: null, garnish: '', garnish_art: '', glass: 'coupe', color: '', ingredients: [] });
 
 const party: Stats = {
   menu_id: 3, menu_name: 'Friday Night', total_orders: 4, unique_guests: 2,

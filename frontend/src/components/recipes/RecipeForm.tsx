@@ -6,6 +6,7 @@ import type { Ingredient, Recipe } from '../../types/cocktails';
 import Button from '../ui/Button';
 import LoadingSpinner from '../ui/LoadingSpinner';
 import DrinkPreview from './DrinkPreview';
+import GarnishField from './GarnishField';
 import IngredientLines from './IngredientLines';
 import { fold } from '../../utils/letters';
 import { formatAmount } from './library';
@@ -93,6 +94,7 @@ export default function RecipeForm({ recipeId, draft, className = '', back, back
         const f: RecipeFields = recipe ? {
           name: recipe.name,
           garnish: recipe.garnish ?? '',
+          garnishArt: recipe.garnish_art ?? '',
           glass: recipe.glass ?? '',
           color: recipe.color ?? '',
           description: recipe.description ?? '',
@@ -192,6 +194,7 @@ export default function RecipeForm({ recipeId, draft, className = '', back, back
       <kbd className="editor-kbd" aria-hidden="true">{isMac ? '⌘↵' : 'Ctrl ↵'}</kbd>
     </Button>
   );
+  const poured = measured(resolveLines(lines, ingredients));
   const failed = submitError && <p role="alert" className="form-error">{submitError}</p>;
 
   const title = <h1 className="page-title">{recipeId ? 'Edit recipe' : 'New recipe'}</h1>;
@@ -256,9 +259,7 @@ export default function RecipeForm({ recipeId, draft, className = '', back, back
             <Field label="Method and notes" htmlFor="recipe-notes">
               <textarea id="recipe-notes" className="form-input editor-method" value={fields.notes} onChange={e => set('notes', e.target.value)} placeholder="Shake hard, double strain…" />
             </Field>
-            <Field label="Garnish" htmlFor="recipe-garnish">
-              <input id="recipe-garnish" className="form-input" value={fields.garnish} onChange={e => set('garnish', e.target.value)} placeholder="Lemon twist, cherry…" autoComplete="off" />
-            </Field>
+            <GarnishField fields={fields} poured={poured} onChange={change => setFields(f => ({ ...f, ...change }))} />
           </div>
 
           <section className="card editor-more" aria-label="More">
@@ -284,7 +285,7 @@ export default function RecipeForm({ recipeId, draft, className = '', back, back
 
         <DrinkPreview
           fields={fields}
-          poured={measured(resolveLines(lines, ingredients))}
+          poured={poured}
           onChange={look => setFields(f => ({ ...f, ...look }))}
         />
       </div>

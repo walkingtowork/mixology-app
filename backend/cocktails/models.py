@@ -39,6 +39,27 @@ DRINK_COLOR_CHOICES = [
     ('coffee', 'Coffee'),
 ]
 
+# What a drink's garnish is drawn as. The frontend's list is GARNISHES (types/cocktails.ts).
+GARNISH_CHOICES = [
+    ('orange_peel', 'Orange peel'),
+    ('lemon_peel', 'Lemon peel'),
+    ('orange_wheel', 'Orange wheel'),
+    ('lemon_wheel', 'Lemon wheel'),
+    ('lime_wheel', 'Lime wheel'),
+    ('cherry', 'Cherry'),
+    ('berry', 'Berry'),
+    ('olive', 'Olive'),
+    ('pineapple', 'Pineapple'),
+    ('herb', 'Herb sprig'),
+    ('cinnamon', 'Cinnamon stick'),
+    ('spice', 'Grated spice'),
+    ('coffee_beans', 'Coffee beans'),
+    ('cream', 'Cream'),
+    ('rim', 'Salt or sugar rim'),
+    # Drawn plain, whatever the garnish says. Not the same as blank, which goes by the garnish.
+    ('none', 'None'),
+]
+
 DECORATION_CHOICES = [
     ('none', 'None'),
     ('ume', 'Ume Blossom Branch'),
@@ -156,6 +177,8 @@ class Recipe(models.Model):
     description = models.TextField(blank=True)
     notes = models.TextField(blank=True)
     garnish = models.CharField(max_length=200, blank=True)
+    # The picture chosen for it. Blank means it's read from the garnish (frontend/src/utils/drinkGarnish.ts).
+    garnish_art = models.CharField(max_length=20, choices=GARNISH_CHOICES, blank=True)
     glass = models.CharField(max_length=20, choices=GLASS_CHOICES, blank=True)
     # Chosen by the user. Blank means it's worked out from the ingredients, as above.
     color = models.CharField(max_length=20, choices=DRINK_COLOR_CHOICES, blank=True)

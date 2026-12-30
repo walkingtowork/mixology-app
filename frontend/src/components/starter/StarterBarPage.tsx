@@ -3,10 +3,10 @@ import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../auth/AuthContext';
 import { addStarterBar, fetchStarterBar } from '../../services/cocktailsApi';
 import type { StarterBar } from '../../types/cocktails';
-import { drinkColor, drinkVar, ingredientColor } from '../../utils/drinkColors';
+import { ingredientColor } from '../../utils/drinkColors';
 import Bottle from '../ingredients/Bottle';
 import Button from '../ui/Button';
-import GlassIcon from '../ui/GlassIcon';
+import DrinkGlass from '../ui/DrinkGlass';
 import LoadingSpinner from '../ui/LoadingSpinner';
 import { missing, needs } from './starter';
 import './Starter.css';
@@ -89,7 +89,7 @@ export default function StarterBarPage() {
             {drinks.map(({ drink, lacks }) => (
               <li key={drink.name} data-ready={!lacks.length || undefined}>
                 <span className="starter-drink-tile" aria-hidden="true">
-                  <GlassIcon glass={drink.glass} size={36} tooltip={false} liquid={drinkVar(drinkColor(drink))} />
+                  <DrinkGlass recipe={drink} size={36} />
                 </span>
                 <span>
                   <b>{drink.name}</b>

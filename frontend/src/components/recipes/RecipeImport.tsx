@@ -8,6 +8,7 @@ import GlassIcon from '../ui/GlassIcon';
 import LoadingSpinner from '../ui/LoadingSpinner';
 import Select from '../ui/Select';
 import { drinkVar, mixedColor } from '../../utils/drinkColors';
+import { drinkGarnish } from '../../utils/drinkGarnish';
 import { drinkGlass } from '../../utils/drinkGlass';
 import { fold } from '../../utils/letters';
 import ImportSeveral from './ImportSeveral';
@@ -177,6 +178,7 @@ export default function RecipeImport() {
     ...EMPTY_FIELDS,
     name: name.trim(),
     garnish: read.garnish,
+    garnishArt: '',
     glass: read.glass ?? '',
     notes,
     sourceUrl: read.sourceUrl,
@@ -341,7 +343,7 @@ export default function RecipeImport() {
               </div>
 
               <p className="import-meta">
-                <GlassIcon glass={glass} size={28} tooltip={false} liquid={drinkVar(color)} />
+                <GlassIcon glass={glass} size={28} tooltip={false} liquid={drinkVar(color)} garnish={drinkGarnish(read)} />
                 <span>{GLASS_LABELS[glass]} <span className="muted">({read.glassFrom ? `read from “${read.glassFrom}”` : 'picked automatically'})</span></span>
                 {read.mixed && <span aria-hidden="true">·</span>}
                 {read.mixed && <span>{read.mixed}</span>}

@@ -147,6 +147,7 @@ class StarterBarView(APIView):
             'drinks': [{
                 'name': drink['name'],
                 'glass': drink['glass'],
+                'garnish': drink['garnish'],
                 'ingredients': [
                     {'ingredient': {'name': n, 'category': {'name': INGREDIENTS[n]}}, 'amount': amount, 'unit': unit}
                     for n, amount, unit in drink['ingredients']

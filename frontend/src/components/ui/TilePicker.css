@@ -1,10 +1,10 @@
-.glass-picker {
+.tile-picker {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
   gap: 8px;
 }
 
-.glass-tile {
+.tile {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -19,26 +19,26 @@
   cursor: pointer;
 }
 
-.glass-tile:hover {
+.tile:hover {
   background: var(--surface-raised);
 }
 
-.glass-tile[aria-checked='true'] {
+.tile[aria-checked='true'] {
   border-color: var(--primary);
   background: var(--primary-soft);
   box-shadow: var(--lip-primary);
 }
 
-.glass-tile:focus-visible {
+.tile:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
 }
 
-.glass-tile[aria-checked='true']:focus-visible {
+.tile[aria-checked='true']:focus-visible {
   box-shadow: var(--lip-primary), var(--focus-ring);
 }
 
-.glass-tile-label {
+.tile-label {
   font-size: 0.72rem;
   font-weight: 800;
   line-height: 1.15;
@@ -46,40 +46,40 @@
 }
 
 /* Every account picture in two rows. */
-.glass-picker--compact {
+.tile-picker--compact {
   grid-template-columns: repeat(9, minmax(0, 1fr));
 }
 
-.glass-picker--compact .glass-tile {
+.tile-picker--compact .tile {
   padding-inline: 1px;
 }
 
 @media (max-width: 1179px) { /* Too narrow for nine with their names */
-  .glass-picker--compact {
+  .tile-picker--compact {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 767px) { /* PHONE_QUERY: four across, so every glass and the button below fit on the screen */
-  .glass-picker {
+  .tile-picker {
     grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
   }
 
-  .glass-tile {
+  .tile {
     padding-inline: 1px;
   }
 
-  .glass-picker--compact {
-    grid-template-columns: repeat(6, minmax(0, 1fr));   /* over .glass-picker's, just above */
+  .tile-picker--compact {
+    grid-template-columns: repeat(6, minmax(0, 1fr));   /* over .tile-picker's, just above */
   }
 
-  .glass-picker--compact .glass-tile {
+  .tile-picker--compact .tile {
     justify-content: center;
     min-height: 60px;
     padding-block: 6px;
   }
 
-  .glass-picker--compact .glass-tile-label {
+  .tile-picker--compact .tile-label {
     position: absolute;
     width: 1px;
     height: 1px;

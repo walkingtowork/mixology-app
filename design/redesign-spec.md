@@ -107,7 +107,8 @@ Orders count is a separate `--danger` circle. They no longer share a colour pair
   Built in step 3: `recipes/IngredientLines.tsx`, reading with `recipes/lineReader.ts`.
 - **Glass picker:** a radio group of glass tiles (picture + label). On a recipe the first is
   "Auto", showing the glass it works out to (`utils/drinkGlass.ts`); there is no "None".
-  Selected is green with a lip. `ui/GlassPicker.tsx`. An account's pictures take two rows on a
+  Selected is green with a lip. `ui/GlassPicker.tsx`, on the tiles it shares with the garnish
+  picture (`ui/TilePicker.tsx`). An account's pictures take two rows on a
   desktop, Initial comes last, and `ui/ColorPicker.tsx` colours the drink.
 - **Color picker:** the thirteen drink colours as inked dots, with a dashed first dot for none. On a
   recipe and an ingredient that one is "Auto", filled with the colour it works out to.
@@ -176,6 +177,22 @@ A picker opens in place of the ingredient list, one at a time.
 Under 760px of width (a phone, an upright tablet, the menu planner's drawer) the drink is a solid bar
 held at the top, edge to edge: a small glass, the name and the two buttons. Its picker opens over the
 form rather than pushing it down, and closes when you go back to the form.
+
+## Garnishes
+
+Built 2026-12-30. A drink is drawn with its garnish: fifteen pictures (`ui/garnishArt.tsx`), one to a
+drink, each placed by a few measurements of the glass (`SEATS`). A tall one makes the whole drink a
+little smaller, so it never leaves the picture. "Auto" reads the garnish as written
+(`utils/drinkGarnish.ts`): the first thing it names that there is a picture of. With nothing written,
+or nothing there is a picture of, the glass is plain. A glass that isn't a drink (the logo, an account
+picture, the back bar) keeps the garnish it always had.
+
+The picture is chosen beside the words: a button at the end of the Garnish field shows the drink and
+opens the tiles under it, drawn on the drink's own glass, Auto first and None last.
+
+The user's choices for the drawings: a twist is one broad strip of peel standing in the drink; cream is
+a flat layer of pure white with no line over it; a salt or sugar rim is white dots that stop at the rim;
+grated spice is separate dots in one flat row.
 
 ## Build order (each a PR, tested, as with the earlier work)
 

@@ -259,6 +259,19 @@ class RecipeAPITests(AuthenticatedAPITestCase):
         response = self.client.patch(f'/api/recipes/{self.recipe.id}/', {'color': 'plaid'}, format='json')
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
+    def test_a_garnish_picture_is_saved_kept_and_taken_back(self):
+        url = f'/api/recipes/{self.recipe.id}/'
+        self.assertEqual(self.client.get(url).data['garnish_art'], '')
+        for change, expected in [
+            ({'garnish_art': 'cherry'}, 'cherry'), ({'garnish': 'Lime wheel'}, 'cherry'),
+            ({'garnish_art': 'none'}, 'none'), ({'garnish_art': ''}, ''),
+        ]:
+            with self.subTest(change=change):
+                self.assertEqual(self.client.patch(url, change, format='json').status_code, status.HTTP_200_OK)
+                self.assertEqual(self.client.get(url).data['garnish_art'], expected)
+        response = self.client.patch(url, {'garnish_art': 'umbrella'}, format='json')
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
     def test_list_recipes_with_ingredients_nested(self):
         """Test that recipe list includes nested ingredient data."""
         url = '/api/recipes/'
@@ -1156,6 +1169,7 @@ class MenuStatsAPITests(AuthenticatedAPITestCase):
         self.assertTrue(zero['on_menu'])
         self.assertEqual(zero['glass'], 'collins')
         self.assertIn('notes', zero)   # a blank glass is worked out from the method
+        self.assertEqual((zero['garnish'], zero['garnish_art']), ('', ''))
 
     def test_each_drink_has_what_its_color_is_worked_out_from(self):
         campari = Ingredient.objects.create(
@@ -2709,7 +2723,7 @@ class StarterBarTests(TwoUserAPITestCase):
         recipes = {r['name']: r for r in self.client.get('/api/recipes/').data}
         self.assertEqual(set(recipes), {d['name'] for d in DRINKS})
         negroni = recipes['Negroni']
-        self.assertEqual(negroni['glass'], 'rocks')
+        self.assertEqual((negroni['glass'], negroni['garnish']), ('rocks', 'Orange peel'))
         self.assertEqual(
             {(i['ingredient']['name'], i['amount'], i['unit'], i['ingredient']['stock_level'])
              for i in negroni['ingredients']},
