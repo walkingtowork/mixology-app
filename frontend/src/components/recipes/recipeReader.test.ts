@@ -228,3 +228,31 @@ WHISKEY SOUR
     expect(names('Gold Rush\n2 oz bourbon\n1 oz lemon juice\nDaiquiri\n2 oz rum\n1 oz lime juice')).toEqual(['Gold Rush', 'Daiquiri']);
   });
 });
+
+describe('shopping links', () => {
+  const read = (line: string) => readRecipe(`Gold Rush\n2 oz bourbon\n1 oz lemon juice\nShake with ice.\n${line}`);
+
+  it.each([
+    'Featured glassware: https://amzn.to/3SRTomz',
+    'Featured glassware: https://www.parchedpenguin.com/int/la...',
+    'Featured glassware: TBA',
+    'My workhorse double jigger: https://amzn.to/3lmmKrK',
+    'Lowball glass: https://libbeyglass.pxf.io/9WEyoE (Use code ANDERS10 to get 10% off!)',
+    'https://www.amazon.co.uk/dp/B000',
+  ])('leaves out "%s"', line => {
+    expect(read(line)).toMatchObject({ notes: 'Shake with ice.', sourceUrl: '' });
+  });
+
+  it.each([
+    'Glass: Coupe',
+    'Honey syrup recipe: https://example.com/honey-syrup',
+    'Strain into a rocks glass.',
+  ])('keeps "%s"', line => {
+    expect(read(line).notes).toBe(`Shake with ice.\n${line}`);
+  });
+
+  it('keeps where the recipe came from', () => {
+    expect(read('Source: https://example.com/gold-rush').sourceUrl).toBe('https://example.com/gold-rush');
+    expect(read('https://www.youtube.com/watch?v=abc').sourceUrl).toBe('https://www.youtube.com/watch?v=abc');
+  });
+});

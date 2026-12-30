@@ -34,6 +34,11 @@ const GARNISH_RE = /^garnish(?:ed)?(?:\s+with)?\s*[:\-–]?\s*(.*)$/i;
 const FOR_GARNISH_RE = /^(.{2,60}?),?\s+(?:(?:for|as|to)\s+(?:a\s+)?)?garnish\.?$/i;
 /** "Source: https://…" */
 const SOURCE_RE = /^(?:source|link|video|recipe|from)\s*:\s*(https?:\/\/\S+)$/i;
+/** A link to a shop, on its own or after a few words: "My jigger: https://amzn.to/…". */
+const SHOP_LINK_RE = /^(?:[^.!?]{1,60}?[:–—-]?\s*)?https?:\/\/(?:[\w-]+\.)*(?:amzn\.\w+|a\.co|amazon\.[\w.]+|etsy\.\w+|ebay\.[\w.]+|geni\.us|shopify\.com)(?:\/\S*)?(?:\s*\([^)]*\))?$/i;
+/** Glasses, tools or bottles to buy, whatever the shop: "Featured glassware: https://…", or "TBA". */
+const GEAR_LINK_RE = /^[^:.]{0,40}\b(?:glass(?:es|ware)?|tools?|equipment|gear|barware|jigger|shaker|tins?|strainer|spoon|peeler|muddler|carafe|picks|mat|merch|bottles)\b[^:.]{0,20}[:–—-]\s*(?:https?:\/\/\S+(?:\s*\([^)]*\))?|TB[AD])$/i;
+const isShopping = (line: string) => SHOP_LINK_RE.test(line) || GEAR_LINK_RE.test(line);
 const RULE_RE = /^[-=_*]{3,}$/;
 /** A video's time stamp, at either end of a line: "0:46 The history", "THE STINGER RECIPE 0:56". */
 const TIME_RE = String.raw`\d{1,2}(?::\d{2}){1,2}`;
@@ -108,7 +113,7 @@ function readTidied(lines: string[], title?: string): ReadRecipe {
   const preps: string[] = [];    // what ingredient lines say about preparing them
 
   for (const line of lines) {
-    if (HEADINGS.test(line)) continue;
+    if (HEADINGS.test(line) || isShopping(line)) continue;
     const url = URL_RE.test(line) ? line : line.match(SOURCE_RE)?.[1];
     if (url) { sourceUrl ||= url; continue; }
 
