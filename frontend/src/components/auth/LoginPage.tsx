@@ -64,6 +64,7 @@ export default function LoginPage() {
         {submitting ? 'Signing in…' : 'Sign in'}
       </Button>
       <Link className="auth-link" to="/forgot-password">Forgot your password?</Link>
+      <p className="muted">New here? Sign-up is coming soon. If you have an invite, open its link.</p>
     </AuthPage>
   );
 }

@@ -88,7 +88,8 @@
   font-weight: 700;
 }
 
-.field-error {
+.field-error,
+.field-hint {
   font-size: 0.85rem;
 }
 

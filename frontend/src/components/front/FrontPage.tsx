@@ -12,11 +12,11 @@ import './FrontPage.css';
 
 const FEATURES: { title: string; text: string; picture: ReactNode }[] = [
   {
-    title: 'Recipes that read what you type',
-    text: 'Write “¾ oz lime juice” or paste a whole recipe, and it fills in the parts.',
+    title: 'Easily add new recipes',
+    text: 'Paste a recipe, a list of them, or a YouTube link, and we fill in the parts for you.',
     picture: <>
-      <GlassIcon glass="coupe" size={64} tooltip={false} liquid={drinkVar('pink')} />
-      <GlassIcon glass="collins" size={64} tooltip={false} liquid={drinkVar('green')} />
+      <GlassIcon glass="coupe" size={64} tooltip={false} liquid={drinkVar('pink')} garnish="cherry" />
+      <GlassIcon glass="collins" size={64} tooltip={false} liquid={drinkVar('green')} garnish="lime_wheel" />
     </>,
   },
   {
@@ -30,10 +30,10 @@ const FEATURES: { title: string; text: string; picture: ReactNode }[] = [
   },
   {
     title: 'A menu for the party',
-    text: 'Choose the drinks and a style, then share a link or QR code. Guests need no account.',
+    text: 'Choose the drinks and a menu style, then share a link or QR code. Guests don’t need an account.',
     picture: <>
-      <GlassIcon glass="tiki_mug" size={64} tooltip={false} />
-      <GlassIcon glass="martini" size={64} tooltip={false} liquid={drinkVar('clear')} />
+      <GlassIcon glass="tiki_mug" size={64} tooltip={false} garnish="herb" />
+      <GlassIcon glass="martini" size={64} tooltip={false} liquid={drinkVar('clear')} garnish="olive" />
     </>,
   },
 ];
@@ -50,6 +50,7 @@ export default function FrontPage() {
             <h1>Your guests order. You make the drinks.</h1>
             <p>Plan a menu from your own recipes, share it with a QR code, and orders arrive as guests tap them.</p>
             <Link to="/look-inside" className="btn btn-primary btn-lg">Take a look inside</Link>
+            <p className="front-soon muted">Sign-up is coming soon. For now, it’s by invitation.</p>
           </div>
           <div
             className="front-phones" role="img"

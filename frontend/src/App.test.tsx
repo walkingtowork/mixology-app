@@ -92,6 +92,11 @@ describe('signed out', () => {
     expect(api.fetchMenus).not.toHaveBeenCalled();
   });
 
+  it.each(['/', '/look-inside', '/login'])('says sign-up is coming soon at %s', async route => {
+    renderAt(route, <App />);
+    expect(await screen.findByText(/Sign-up is coming soon/)).toBeInTheDocument();
+  });
+
   it('leads back to the front page from the logo', async () => {
     const { user: u } = renderAt('/login', <App />);
     await loginHeading();

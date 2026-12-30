@@ -21,7 +21,7 @@ export default function NewPasswordFields({
 
   return (
     <>
-      <FormField label={label} htmlFor={`${idPrefix}-password`}>
+      <FormField label={label} htmlFor={`${idPrefix}-password`} hint="At least 8 characters.">
         <PasswordInput
           id={`${idPrefix}-password`}
           value={password}

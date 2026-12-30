@@ -8,8 +8,8 @@ export default mergeConfig(
   viteConfig,
   defineConfig({
     test: {
-      // Styles are skipped, except the theme, which a test reads to check every drink has a colour.
-      css: { include: [/theme\.css/] },
+      // Styles are skipped, except as text (?raw) for the tests that read them.
+      css: { include: [/theme\.css/, /\?raw/] },
       environment: 'jsdom',
       setupFiles: ['./src/test/setup.ts'],
       include: ['src/**/*.test.{ts,tsx}'],

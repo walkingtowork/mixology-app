@@ -81,7 +81,7 @@ export default function SignupPage() {
   return (
     <AuthPage title="Create your account" greeting={GREETING} onSubmit={handleSubmit}>
       <p className="muted">You've been invited. Pick a username and password to get started.</p>
-      <FormField label="Username" htmlFor="signup-username" error={usernameProblem}>
+      <FormField label="Username" htmlFor="signup-username" hint="Letters and numbers. It can't be changed later." error={usernameProblem}>
         <input
           id="signup-username"
           className="form-input"
