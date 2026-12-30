@@ -11,7 +11,7 @@ import LoadingSpinner from '../ui/LoadingSpinner';
 import IngredientLines from './IngredientLines';
 import { fold } from '../../utils/letters';
 import { formatAmount } from './library';
-import { addNote, newLine, resolveLines, writeLine, type Line } from './lineReader';
+import { newLine, noteLine, resolveLines, writeLine, type Line } from './lineReader';
 import { EMPTY_FIELDS, measured, repeatedIngredient, repeatedMessage, saveRecipe, type ReadyLine, type RecipeDraft, type RecipeFields } from './recipeDraft';
 import './RecipeEditor.css';
 
@@ -81,7 +81,7 @@ export default function RecipeForm({ recipeId, draft, className = '', back, back
         if (ignore) return;
         setIngredients(bar);
         if (draft) {
-          const l = [...draft.lines.map(d => newLine(d.text, d.pinnedId)), newLine()];
+          const l = [...draft.lines.map(d => newLine(d.text, d.pinnedId, d)), newLine()];
           setFields(draft.fields);
           setShowDetails(hasDetails(draft.fields));
           setLines(l);
@@ -148,10 +148,13 @@ export default function RecipeForm({ recipeId, draft, className = '', back, back
       return;
     }
 
+    // ⌘↵ saves from inside a line, before it has had the chance to add to the notes.
+    const notes = typed.reduce((n, line, i) => noteLine(n, line, typedResolved[i]).notes, fields.notes);
+
     setSaving(true);
     setSubmitError(null);
     try {
-      const saved = await saveRecipe(recipeId, fields, typedResolved as ReadyLine[], {
+      const saved = await saveRecipe(recipeId, { ...fields, notes }, typedResolved as ReadyLine[], {
         newIngredient: name => draft?.newIngredients[fold(name)] ?? {},
         // Pinned to its line at once, so saving again after a failure doesn't create it twice.
         onCreated: (i, ingredient) => {
@@ -241,8 +244,10 @@ export default function RecipeForm({ recipeId, draft, className = '', back, back
         onChange={setLines}
         shown={shown}
         onShownChange={setShown}
-        onNote={note => {
-          setFields(f => ({ ...f, notes: addNote(f.notes, note) }));
+        onNotes={update => {
+          const notes = update(fields.notes);
+          if (notes === fields.notes) return;
+          set('notes', notes);
           setShowDetails(true);   // so a phone shows where the words went
         }}
       />

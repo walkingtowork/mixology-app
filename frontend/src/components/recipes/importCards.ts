@@ -1,6 +1,6 @@
 import type { Ingredient } from '../../types/cocktails';
 import { fold } from '../../utils/letters';
-import { newLine, resolveLines, type Line, type ResolvedLine } from './lineReader';
+import { addNote, bottleNote, newLine, resolveLines, type Line, type ResolvedLine } from './lineReader';
 import { repeatedIngredient, repeatedMessage } from './recipeDraft';
 import { readRecipes, type ReadRecipe } from './recipeReader';
 
@@ -27,15 +27,17 @@ export interface DrinkCard {
 export const drinkName = (name: string) => fold(name.trim()).replace(/^the\s+/, '');
 
 /** A card for each drink, ticked unless it's already in the library or earlier in the same paste. */
-export function startCards(paste: string, have: ReadonlySet<string>): DrinkCard[] {
+export function startCards(paste: string, have: ReadonlySet<string>, bar: Ingredient[]): DrinkCard[] {
   const seen = new Set(have);
   return readRecipes(paste).map((read, i) => {
     const name = drinkName(read.name);
     const ticked = !name || !seen.has(name);
     seen.add(name);
+    const lines = read.ingredients.map(ing => newLine(ing.line));
+    const bottles = resolveLines(lines, bar).map(r => (r.error ? '' : bottleNote(r.chosen, r.written)));
     return {
-      key: `drink-${i}`, read, ticked, name: read.name, garnish: read.garnish, notes: read.notes,
-      lines: [...read.ingredients.map(ing => newLine(ing.line)), newLine()],
+      key: `drink-${i}`, read, ticked, name: read.name, garnish: read.garnish, notes: addNote(bottles.filter(Boolean).join('\n'), read.notes),
+      lines: [...lines.map((l, n) => ({ ...l, note: bottles[n] })), newLine()],
       shown: new Set<string>(),
     };
   });

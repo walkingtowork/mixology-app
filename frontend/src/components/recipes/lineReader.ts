@@ -104,16 +104,22 @@ export function splitPrep(line: string): { line: string; prep: string } {
   return { line: bare.slice(0, at), prep: [bare.slice(at).replace(/^[\s,]+/, ''), ...asides].join(', ') };
 }
 
+const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
 /** Those words as a line for the recipe's notes, "Lemon slices: cut in 1/2, remove seeds", or ''. */
 export function prepNote(text: string): string {
   const { line, prep } = splitPrep(text);
   const name = line.replace(/^\s*(?:[-*•·]|\d+[.)])\s+/, '').replace(AMOUNT_RE, '').trim().replace(UNIT_RE, '').replace(/^\s*of\s+/i, '').replace(SIZE_RE, '').trim();
-  return prep && name ? `${name.charAt(0).toUpperCase()}${name.slice(1)}: ${prep}` : '';
+  return prep && name ? `${capital(name)}: ${prep}` : '';
 }
 
 /** Notes with a line added, unless they already say it. */
 export const addNote = (notes: string, note: string) =>
   (!note || notes.includes(note) ? notes : [notes.trimEnd(), note].filter(Boolean).join('\n'));
+
+/** Notes without a line, if they still have it. */
+export const dropNote = (notes: string, note: string | undefined) =>
+  (note ? notes.split('\n').filter(l => l !== note).join('\n') : notes);
 
 export interface ReadLine {
   /** null when the line doesn't start with one. A unit with no amount ("rinse absinthe") reads as 1. */
@@ -236,12 +242,23 @@ export interface LineInput {
   pinnedId: number | null;
   /** Which of the options the arrow keys have moved to: 0 is the best match. */
   choice: number;
+  /** Counts only while the line still names it: typing something else is a new choice. */
+  from?: CommittedAs;
+}
+
+/** What a line was last committed as, and the words it came from ("Bourbon", "Elijah Craig Small
+ *  Batch bourbon"), so the choice between them stays open until the recipe is saved. */
+export interface CommittedAs {
+  name: string;
+  written: string;
 }
 
 /** One option for what a line names: a bar ingredient, or a new one by the name typed. */
 export type LineOption = { kind: 'ingredient'; ingredient: Ingredient } | { kind: 'new'; name: string };
 
 export interface ResolvedLine extends ReadLine {
+  /** The ingredient in the words it was first written in, which `rest` loses once committed. */
+  written: string;
   /** What the line could name, best first; the arrow keys move through these. */
   options: LineOption[];
   /** The option the line names now, if any. */
@@ -258,15 +275,26 @@ export function resolveLine(line: LineInput, ingredients: Ingredient[], usedElse
   const read = readLine(line.text);
   const name = read.rest;
   const exact = exactIngredient(name, ingredients);
-  const options: LineOption[] = matchIngredients(name, ingredients, usedElsewhere)
+  const from = line.from && fold(singular(line.from.name)) === fold(singular(name)) ? line.from : null;
+  const written = from?.written ?? name;
+  let options: LineOption[] = matchIngredients(written, ingredients, usedElsewhere)
     .map(ingredient => ({ kind: 'ingredient' as const, ingredient }));
   // A new ingredient takes a capital like the rest of the bar ("Lemon juice"); the rest is as written.
-  if (name && !exact) {
-    const asNew: LineOption = { kind: 'new', name: name.charAt(0).toUpperCase() + name.slice(1) };
+  if (written && !exactIngredient(written, ingredients)) {
+    const asNew: LineOption = { kind: 'new', name: capital(written) };
     const best = options[0];
-    if (best?.kind === 'ingredient' && (isDifferent(name, best.ingredient)
-      || (read.unit === 'whole' && POURED_RE.test(best.ingredient.name) && !POURED_RE.test(name)))) options.unshift(asNew);
+    if (best?.kind === 'ingredient' && (isDifferent(written, best.ingredient)
+      || (read.unit === 'whole' && POURED_RE.test(best.ingredient.name) && !POURED_RE.test(written)))) options.unshift(asNew);
     else options.push(asNew);
+  }
+
+  // What it was committed as comes first, whatever its first words match best.
+  if (from) {
+    const made = exactIngredient(from.name, ingredients);
+    if (!made || !usedElsewhere.has(made.id)) {
+      const own: LineOption = made ? { kind: 'ingredient', ingredient: made } : { kind: 'new', name: from.name };
+      options = [own, ...options.filter(o => fold(optionName(o)) !== fold(optionName(own)))];
+    }
   }
 
   const pinned = line.pinnedId ? ingredients.find(i => i.id === line.pinnedId) : undefined;
@@ -283,17 +311,19 @@ export function resolveLine(line: LineInput, ingredients: Ingredient[], usedElse
   else if (read.unit === null) error = 'Add a unit after the amount: oz, ml, dash… or “whole” for something you count.';
   else if (!(read.amount !== null && read.amount > 0)) error = 'The amount has to be more than 0.';
   else if (!chosen) error = 'Choose an ingredient.';
-  return { ...read, options, chosen, error };
+  return { ...read, written, options, chosen, error };
 }
 
 /** An ingredient line in the editor. `key` keeps React's identity across edits and removals. */
 export interface Line extends LineInput {
   key: string;
+  /** What it has put in the recipe's notes about the bottle (bottleNote), to take out if that changes. */
+  note?: string;
 }
 
 let nextKey = 0;
-export const newLine = (text = '', pinnedId: number | null = null): Line =>
-  ({ key: `line-${++nextKey}`, text, pinnedId, choice: 0 });
+export const newLine = (text = '', pinnedId: number | null = null, kept: Pick<Line, 'from' | 'note'> = {}): Line =>
+  ({ key: `line-${++nextKey}`, text, pinnedId, choice: 0, ...kept });
 
 /**
  * Each line read, with what the recipe's other lines already use left out: the committed ones,
@@ -319,6 +349,23 @@ export function resolveLines(lines: Line[], ingredients: Ingredient[]): Resolved
 
 /** The name a chosen option shows. */
 export const optionName = (o: LineOption) => (o.kind === 'ingredient' ? o.ingredient.name : o.name);
+
+/** The bottle a recipe asked for, when a broader ingredient stands in for it, as a line for the
+ *  notes: "Bourbon: Elijah Craig Small Batch bourbon". '' when the ingredient's name says it all. */
+export function bottleNote(chosen: LineOption | null, written: string): string {
+  if (chosen?.kind !== 'ingredient') return '';
+  // "Rich" and "simple" are how a syrup is described, not which one it is.
+  const known = new Set([...words(chosen.ingredient.name), 'rich', 'simple']);
+  return words(written).some(w => !known.has(w)) ? `${chosen.ingredient.name}: ${capital(written)}` : '';
+}
+
+/** Notes brought up to date with a line, and what the line has put there now. The bottle is only
+ *  added when it changes, so one you deleted stays deleted. */
+export function noteLine(notes: string, line: Line, resolved: ResolvedLine): { notes: string; note: string } {
+  const note = bottleNote(resolved.chosen, resolved.written);
+  const next = note === (line.note ?? '') ? notes : addNote(dropNote(notes, line.note), note);
+  return { notes: addNote(next, prepNote(line.text)), note };
+}
 
 /** How a committed line is written back out: "¾ oz Lime juice", "1 Egg". It must read back the
  *  same, so something counted that we wouldn't know is keeps the word: "1 whole Star fruit". */
