@@ -82,7 +82,7 @@ const couldBeName = (line: string) =>
 
 /** A pasted line without its markup: headings, bold, bullets and list numbers. Blank for a rule. */
 function tidyLine(raw: string): string {
-  const line = raw.replace(/\u00a0/g, ' ').trim();
+  const line = raw.replace(/\u00a0/g, ' ').trim().replace(/^[-=~]+\s*(\p{L}.*?)\s*[-=~]+$/u, '$1');   // "-Recipe-"
   if (RULE_RE.test(line)) return '';
   const bare = line.replace(/^#+\s*/, '').replace(/\*\*|__/g, '').replace(/^\s*(?:[-*•·]|\d+[.)])\s+/, '').trim();
   return amountFirst(bare);
@@ -172,6 +172,16 @@ function isTitle(line: string): boolean {
  * one, and what follows a drink's recipe with links in it (tools, sponsors), belongs to none.
  */
 export function readRecipes(text: string): ReadRecipe[] {
+  const found = findRecipes(text);
+  return found.length > 1 ? found : [readRecipe(text)];
+}
+
+/**
+ * The recipes in a longer text, none if there isn't one. In a video's description (`inVideo`)
+ * the video is every recipe's source, so any link after a recipe ends it, and a line with a link
+ * under it ("Follow me on Twitter!") isn't a drink's name.
+ */
+export function findRecipes(text: string, inVideo = false): ReadRecipe[] {
   const raw = text.split(/\r?\n/);
   const lines = raw.map(tidyLine);
   const reads = lines.map(line => (line ? readLine(line) : null));
@@ -189,7 +199,8 @@ export function readRecipes(text: string): ReadRecipe[] {
   /** Where the drink whose first ingredient is at `to` is named, among the lines since `from`. */
   const titleBetween = (from: number, to: number): number | null => {
     // Nearest the ingredients first
-    const above = Array.from({ length: to - from }, (_, k) => to - 1 - k).filter(k => lines[k] && !HEADINGS.test(lines[k]));
+    const above = Array.from({ length: to - from }, (_, k) => to - 1 - k)
+      .filter(k => lines[k] && !HEADINGS.test(lines[k]) && !(inVideo && URL_RE.test(lines[k + 1] ?? '')));
     const heading = above.find(k => isHeading(raw[k]) && isTitle(lines[k]));
     if (heading !== undefined) return heading;
     if (above.length && isTitle(lines[above[0]])) return above[0];
@@ -223,7 +234,8 @@ export function readRecipes(text: string): ReadRecipe[] {
     const lastIngredient = ingredient.lastIndexOf(true, end - 1);
     let stop = end;
     for (let k = lastIngredient + 1; k < end; k++) {
-      if (lines[k] && /\S.*https?:\/\//i.test(lines[k]) && !SOURCE_RE.test(lines[k])) {
+      const link = inVideo ? /https?:\/\//i.test(lines[k]) : /\S.*https?:\/\//i.test(lines[k]) && !SOURCE_RE.test(lines[k]);
+      if (link) {
         const blank = lines.lastIndexOf('', k);
         if (blank > lastIngredient) { stop = blank; break; }
       }
@@ -231,8 +243,7 @@ export function readRecipes(text: string): ReadRecipe[] {
     const own = lines.slice(title === null ? start : title + 1, stop).filter(Boolean);
     return readTidied(own, title === null ? '' : tidyName(lines[title]));
   });
-  const real = blocks.filter(b => b.ingredients.length > 1);
-  return real.length > 1 ? real : [readRecipe(text)];
+  return blocks.filter(b => b.ingredients.length > 1);
 }
 
 /** Whether the paste looked like a recipe at all: at least one ingredient line. */

@@ -17,7 +17,10 @@ Last updated: 2026-10-13
 - Start command: `python manage.py migrate && gunicorn backend.wsgi --workers 3`
 - Env vars: `SECRET_KEY`, `ALLOWED_HOSTS=.railway.app`, `DEBUG=False`,
   `CORS_ALLOWED_ORIGINS=https://thebarcart.vercel.app,https://mixology-app-eight.vercel.app`,
-  `SECURE_SSL_REDIRECT=True`, `DATABASE_URL` (auto)
+  `SECURE_SSL_REDIRECT=True`, `DATABASE_URL` (auto), `YOUTUBE_API_KEY` (YouTube links on the
+  import page; without it the page says links aren't set up and offers the paste box). A free
+  key from a Google Cloud project with only "YouTube Data API v3" on, restricted to that API:
+  10,000 lookups a day
 - Static files (the Django admin's CSS/JS) are served by WhiteNoise in finders mode since
   2026-10-13 — no `collectstatic`, so the start command above is unchanged
 - `SECRET_KEY` has **no fallback** since 2026-09-21 — the app raises `ImproperlyConfigured`

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import RecipeForm from './RecipeForm';
-import { IMPORT_TEXT_KEY, type RecipeDraft } from './recipeDraft';
+import { clearImport, type RecipeDraft } from './recipeDraft';
 
 /** /recipes/new and /recipes/:id/edit: the recipe form as a page of the library. */
 export default function RecipeEditor() {
@@ -38,7 +38,7 @@ export default function RecipeEditor() {
       )}
       onCancel={() => leave(recipeId)}
       onSaved={saved => {
-        if (draft) sessionStorage.removeItem(IMPORT_TEXT_KEY);   // the paste is a recipe now
+        if (draft) clearImport();   // the paste is a recipe now
         leave(saved.id);
       }}
     />

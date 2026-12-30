@@ -196,6 +196,14 @@ export interface StarterDrink {
 }
 
 /** The drinks offered to a new account (backend: cocktails/starter_bar.py). */
+/** What a YouTube video says about itself, for reading the recipes in it. */
+export interface VideoText {
+  /** Its plain address, without the playlist or tracking a copied link carries. */
+  url: string;
+  title: string;
+  description: string;
+}
+
 export interface StarterBar {
   /** False once it's added or turned down, or there are recipes already. */
   offered: boolean;

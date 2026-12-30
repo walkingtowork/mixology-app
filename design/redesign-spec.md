@@ -143,7 +143,7 @@ Glencairn, Hurricane and tiki mug shapes in `GlassIcon.tsx` are a good starting 
 
 ## Paste to import
 
-1. Tabs: Paste text · Paste a link (later) · Start blank.
+1. Tabs: Paste text · Paste a link (YouTube) · Start blank.
 2. The reader finds the name (first line or heading), then ingredient lines (amount + unit +
    name, including fractions like "3/4" and "¾"), and everything else becomes notes. The
    glass is read from the method ("chilled coupe"), and so is shaken or stirred.
@@ -155,7 +155,8 @@ Built in step 4 (`recipes/RecipeImport.tsx`, `recipes/recipeReader.ts`). As buil
 match or a changed row offers a dropdown to pick another ingredient (rows already in the bar
 don't, to keep it calm); a line with an amount but no unit is flagged "Check this line" and
 fixed in the editor; new ingredient names take a capital like the rest of the bar. "Paste a
-link" is shown as coming later.
+link" reads YouTube videos since 2026-12-30: the description fills the text box, under a bar naming the
+video, and on a narrow screen what was read comes before that long text.
 
 Several recipes in one paste (2026-12-30, `recipes/ImportSeveral.tsx`) open as cards, three across on a
 desktop, two on a tablet and one on a phone, with a Save bar held at the bottom. A card shows every

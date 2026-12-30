@@ -22,6 +22,13 @@ export interface RecipeFields {
 
 /** What was pasted on the import page, kept while it's left and come back to (Edit before saving, then Back). */
 export const IMPORT_TEXT_KEY = 'recipes:import-text';
+/** The video it came from, if it did (JSON). Kept and cleared with the text. */
+export const IMPORT_VIDEO_KEY = 'recipes:import-video';
+
+export function clearImport() {
+  sessionStorage.removeItem(IMPORT_TEXT_KEY);
+  sessionStorage.removeItem(IMPORT_VIDEO_KEY);
+}
 
 export const EMPTY_FIELDS: RecipeFields = { name: '', garnish: '', glass: '', color: '', description: '', notes: '', sourceUrl: '' };
 
