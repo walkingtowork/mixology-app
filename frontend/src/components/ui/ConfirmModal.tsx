@@ -22,11 +22,16 @@ export default function ConfirmModal({
 }: Props) {
   const titleId = useId();
 
-  // Escape is the same as Cancel.
+  // Escape is the same as Cancel. Caught on the way down, and marked as used, so a drawer under
+  // the question doesn't take it as its own.
   useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape') onCancel(); };
-    document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
+    const onKeyDown = (e: KeyboardEvent) => { 
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      onCancel();
+    };
+    document.addEventListener('keydown', onKeyDown, true);
+    return () => document.removeEventListener('keydown', onKeyDown, true);
   }, [onCancel]);
 
   return (

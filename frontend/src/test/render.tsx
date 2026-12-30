@@ -1,10 +1,10 @@
 import { render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactElement } from 'react';
-import { MemoryRouter } from 'react-router-dom';
+import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 
 /**
- * Renders `ui` inside a router sitting at `route`, and returns Testing Library's queries
+ * Renders `ui` inside a router sitting at `route` (the same kind as main.tsx's), and returns Testing Library's queries
  * plus a `user` for clicks and typing.
  *
  * Pass `<App />` to test routing and guards across the whole app, or a single page wrapped
@@ -22,8 +22,9 @@ import { MemoryRouter } from 'react-router-dom';
  * `cocktailsApi.test.ts`, which tests the module itself, stubs `fetch`.
  */
 export function renderAt(route: string, ui: ReactElement) {
+  const router = createMemoryRouter([{ path: '*', element: ui }], { initialEntries: [route] });
   return {
     user: userEvent.setup(),
-    ...render(<MemoryRouter initialEntries={[route]}>{ui}</MemoryRouter>),
+    ...render(<RouterProvider router={router} />),
   };
 }

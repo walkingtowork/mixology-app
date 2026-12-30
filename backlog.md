@@ -149,11 +149,10 @@ like it has two selected items). Both are fixed by step 1: semantic tokens in
       `display: none`, which hides them from screen readers too, so Home, Recipes, Ingredients, Menus,
       New recipe and the logo's link have no name (Orders has its own `aria-label`). Hide the labels
       visually instead, or give the links an `aria-label`, and add a `title` so hovering names them
-- [ ] **Warn before leaving the editor by an in-app link** (3) — step 3 only warns on
-      closing or reloading the tab (`beforeunload`). Following a nav link or the back link
-      with unsaved changes loses them silently. React Router's `useBlocker` needs a data
-      router, so this means moving `App.tsx` from `BrowserRouter` to `createBrowserRouter`
-      first; then the same guard can cover the category forms and an unsaved menu look
+- [x] **Warn before leaving the editor by an in-app link** (3) — built 2026-12-30 (`recipes/LeaveGuard.tsx`): a link,
+      the nav, Cancel or the browser's Back asks "Leave without saving?", in the menu planner's drawer too
+- [ ] **The same question for an unsaved menu look and the category forms** (2) — `LeaveGuard` can cover them, but
+      React Router allows one at a time, so the planner and its recipe drawer would have to share one
 - [x] **Menus** — the planner and All menus page (step 6a), and the Look tab with grouped
       looks and a live guest preview (step 6b)
 - [x] **Full-background menu theming** (3) — palette per decoration set. The palettes are data

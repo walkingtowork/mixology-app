@@ -99,6 +99,17 @@ describe('adding drinks', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(api.createRecipe).not.toHaveBeenCalled();
   });
+
+  it('asks when the page itself is left, and Escape answers only that question', async () => {
+    const { user } = renderPlanner();
+    await user.click(await screen.findByRole('button', { name: '+ New recipe, added to this menu' }));
+    await user.type(await screen.findByLabelText('Name'), 'Gim');
+    await user.click(screen.getByRole('link', { name: /All menus/ }));
+    await screen.findByRole('dialog', { name: 'Leave without saving?' });
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog', { name: 'Leave without saving?' })).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Name')).toHaveValue('Gim');
+  });
 });
 
 describe('the drinks on the menu', () => {
