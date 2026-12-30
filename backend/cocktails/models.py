@@ -4,17 +4,21 @@ from django.db import models
 from django.core.validators import MinValueValidator
 
 
+# A blank glass means automatic, worked out by the frontend (utils/drinkGlass.ts). Its list is GLASSES
+# (types/cocktails.ts). Account pictures use these too, so a new one needs a migration in both apps.
 GLASS_CHOICES = [
     ('rocks', 'Rocks'),
     ('old_fashioned', 'Old Fashioned'),
     ('martini', 'Martini'),
     ('coupe', 'Coupe'),
+    ('nick_nora', 'Nick & Nora'),
     ('champagne_flute', 'Champagne Flute'),
     ('collins', 'Collins'),
     ('shot', 'Shot'),
     ('glencairn', 'Glencairn'),
     ('hurricane', 'Hurricane'),
     ('tiki_mug', 'Tiki Mug'),
+    ('irish_coffee', 'Irish Coffee'),
 ]
 
 # What a drink can look like in its glass. The frontend's list is DRINK_COLORS (types/cocktails.ts),

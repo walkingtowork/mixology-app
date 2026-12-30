@@ -11,26 +11,24 @@ interface NoGlass {
   last?: boolean;
 }
 
-const NONE: NoGlass = { label: 'None', art: <span className="glass-tile-none" aria-hidden="true" /> };
-
 interface GlassPickerProps<T extends PictureType> {
   label: string;
   /** What there is to pick from: GLASSES for a recipe, PICTURES for an account. */
   options: readonly { value: T; label: string }[];
   value: T | '';
   onChange: (glass: T | '') => void;
-  /** All ten glasses on one row, or rows of five where that won't fit. On a phone the names are
-   *  hidden (still read out), to fit more on the screen. */
+  /** More tiles to a row. On a phone their names are hidden (still read out), to fit more on the
+   *  screen. */
   compact?: boolean;
-  /** The tile for no glass: "None" and an empty circle unless the caller has something better. */
-  none?: NoGlass;
+  /** The tile for choosing none: a recipe's automatic glass, or an account's initial. */
+  none: NoGlass;
   /** What to draw the glasses with. */
   color?: DrinkColor | '';
 }
 
 /** Glass tiles that work as a radio group (design/redesign-spec.md, Glass picker). */
 export default function GlassPicker<T extends PictureType>({
-  label, options, value, onChange, compact = false, none = NONE, color,
+  label, options, value, onChange, compact = false, none, color,
 }: GlassPickerProps<T>) {
   const noGlass = { value: '' as const, label: none.label };
   const choices: { value: T | ''; label: string }[] = none.last ? [...options, noGlass] : [noGlass, ...options];

@@ -117,6 +117,7 @@
   gap: 6px;
 }
 
+.editor-glass .editor-hint,
 .editor-color .editor-hint {
   margin: 0;
 }

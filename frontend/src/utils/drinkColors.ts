@@ -12,12 +12,11 @@ import { fold } from './letters';
 export const drinkVar = (color: DrinkColor | '' | null | undefined) =>
   color ? `var(--drink-${color})` : undefined;
 
-/** A tile or disc holding a letter, tinted with a color; undefined for none, which leaves it plain.
- *  `over` is the CSS color the tint is mixed into. */
-export const tintStyle = (color: DrinkColor | '' | null | undefined, over = 'var(--surface-raised)') =>
+/** A disc holding a letter, tinted with a color; undefined for none, which leaves it plain. */
+export const tintStyle = (color: DrinkColor | '' | null | undefined) =>
   color
     ? {
-      background: `color-mix(in srgb, ${drinkVar(color)} 55%, ${over})`,
+      background: `color-mix(in srgb, ${drinkVar(color)} 55%, var(--surface-raised))`,
       color: 'var(--glass-ink)',
       // A faint edge, or a cream tile disappears into a cream page.
       outline: '1.5px solid color-mix(in srgb, var(--glass-ink) 16%, transparent)',
@@ -95,7 +94,8 @@ const CHOSEN_STRENGTH: Record<DrinkColor, number> = {
   red: 4, pink: 3.5, berry: 8, blue: 8, green: 4, coffee: 2,
 };
 
-const OUNCES: Record<Unit, number> = {
+/** Roughly how many ounces one of each unit is. */
+export const OUNCES: Record<Unit, number> = {
   oz: 1, ml: 1 / 30, tbsp: 0.5, tsp: 1 / 6, barspoon: 1 / 6,
   dash: 0.03, spritz: 0.02, rinse: 0.03, drops: 0.01, pinch: 0, whole: 0.5,
 };

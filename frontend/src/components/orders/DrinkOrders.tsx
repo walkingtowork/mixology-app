@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { GLASS_LABELS, type Order } from '../../types/cocktails';
+import { drinkGlass } from '../../utils/drinkGlass';
 import DrinkTile from '../menus/DrinkTile';
 import { formatMeasure } from '../recipes/library';
 import Button from '../ui/Button';
@@ -19,6 +20,7 @@ export default function DrinkOrders({ orders, inRow = false }: { orders: Order[]
   const [cancelling, setCancelling] = useState<number | null>(null);
 
   const { recipe } = orders[0];
+  const glass = `${GLASS_LABELS[drinkGlass(recipe)]} glass`;
   const together = batch(orders, doubled);
 
   const change = async (run: () => Promise<boolean>) => {
@@ -44,11 +46,11 @@ export default function DrinkOrders({ orders, inRow = false }: { orders: Order[]
             <DrinkTile recipe={recipe} size={62} />
             <div className="drink-orders-title">
               <h2>{recipe.name}</h2>
-              {recipe.glass && <p className="muted">{GLASS_LABELS[recipe.glass]} glass</p>}
+              <p className="muted">{glass}</p>
             </div>
           </>
         )}
-        {inRow && recipe.glass && <p className="drink-orders-title muted">{GLASS_LABELS[recipe.glass]} glass</p>}
+        {inRow && <p className="drink-orders-title muted">{glass}</p>}
         <button type="button" className="chip double-chip" aria-pressed={doubled} aria-label="Double the amounts" onClick={() => setDoubled(d => !d)}>
           2×
         </button>

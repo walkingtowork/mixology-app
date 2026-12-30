@@ -105,9 +105,10 @@ Orders count is a separate `--danger` circle. They no longer share a colour pair
   chips show what was read (`¼` `oz` `Chai syrup ↵`), plus the other matches, chosen with
   ↑↓ or a click. A name the bar doesn't have becomes a new ingredient, created on save.
   Built in step 3: `recipes/IngredientLines.tsx`, reading with `recipes/lineReader.ts`.
-- **Glass picker:** a radio group of glass tiles (picture + label), with a "None" tile.
-  Selected is green with a lip. `ui/GlassPicker.tsx`. For an account picture, the ten glasses fill
-  the first row on a desktop, Initial comes last, and `ui/ColorPicker.tsx` colours the drink.
+- **Glass picker:** a radio group of glass tiles (picture + label). On a recipe the first is
+  "Auto", showing the glass it works out to (`utils/drinkGlass.ts`); there is no "None".
+  Selected is green with a lip. `ui/GlassPicker.tsx`. An account's pictures take two rows on a
+  desktop, Initial comes last, and `ui/ColorPicker.tsx` colours the drink.
 - **Color picker:** the thirteen drink colours as inked dots, with a dashed first dot for none. On a
   recipe and an ingredient that one is "Auto", filled with the colour it works out to.
 - **Chip:** filter chips (pill, 34px; selected = dark `--text` fill with cream text) and
@@ -125,8 +126,8 @@ Orders count is a separate `--danger` circle. They no longer share a colour pair
 
 A single 40×40 grid. Outline in `--text`, 2–2.2px, round caps and joins. A flat liquid fill
 in a per-drink colour (amber for whiskey, cream for creamy drinks, pink for hibiscus…), worked
-out in `utils/drinkColors.ts`; bottles take their ingredient's colour, and a drink with no glass
-is its letter on a tile tinted with it. No
+out in `utils/drinkColors.ts`; bottles take their ingredient's colour, and a drink with
+no glass chosen is drawn in the automatic one (`utils/drinkGlass.ts`). No
 gradients or drop shadows; on the detail page the glass sits on a soft green tile instead.
 Every glass, including the old CSS-box ones, gets redrawn as SVG in this style. The
 Glencairn, Hurricane and tiki mug shapes in `GlassIcon.tsx` are a good starting point.

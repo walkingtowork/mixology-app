@@ -5,12 +5,11 @@ import { useCurrentLetter } from '../../hooks/useCurrentLetter';
 import { useListParams } from '../../hooks/useListParams';
 import { useRememberedScroll } from '../../hooks/useRememberedScroll';
 import { useSlashToSearch } from '../../hooks/useSlashToSearch';
-import { groupByLetter, letterOf } from '../../utils/letters';
+import { groupByLetter } from '../../utils/letters';
 import { BOTTLE_ICON } from '../layout/nav';
 import NavIcon from '../layout/NavIcon';
 import Button from '../ui/Button';
-import GlassIcon from '../ui/GlassIcon';
-import { drinkColor, drinkVar, tintStyle } from '../../utils/drinkColors';
+import DrinkGlass from '../ui/DrinkGlass';
 import LetterRail from '../ui/LetterRail';
 import LoadingSpinner from '../ui/LoadingSpinner';
 import SearchBox from '../ui/SearchBox';
@@ -141,11 +140,7 @@ export default function RecipeListPane({ recipes, error, selectedId, phone }: Pr
                           className="library-row"
                           aria-current={r.id === selectedId ? 'page' : undefined}
                         >
-                          <span className="library-row-glass" style={r.glass ? undefined : tintStyle(drinkColor(r))}>
-                            {r.glass
-                              ? <GlassIcon glass={r.glass} size={36} tooltip={false} liquid={drinkVar(drinkColor(r))} />
-                              : <span className="library-row-initial" aria-hidden="true">{letterOf(r.name)}</span>}
-                          </span>
+                          <span className="library-row-glass"><DrinkGlass recipe={r} size={36} /></span>
                           <span className="library-row-text">
                             <span className="library-row-name">{r.name}</span>
                             <span className="library-row-summary">{summary(r) || 'No ingredients yet'}</span>

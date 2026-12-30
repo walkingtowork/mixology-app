@@ -73,6 +73,27 @@ function countedName(text: string): string | null {
   return COUNTED.has(fold(one).split(/\s+/).at(-1)!) || /\begg white$/i.test(one) ? one : null;
 }
 
+const WORD_NUMBERS: Record<string, number> = {
+  a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12,
+};
+const HALF_RE = /^(?:(?:a|one)\s+)?(half|quarter)\s+(?:of\s+)?(?:(?:a|an|one)\s+)?/i;
+const WORD_NUMBER_RE = new RegExp(String.raw`^(${Object.keys(WORD_NUMBERS).join('|')})(\s+and\s+a\s+half)?\s+`, 'i');
+
+/** An amount in words as a number: "Half a lemon" is "0.5 lemon", "two dashes bitters" "2 dashes
+ *  bitters". Only before a unit or something counted: "One of a Kind" and "Half Moon" are names. */
+function wordsToNumber(text: string): string {
+  const half = text.match(HALF_RE);
+  const whole = half ? null : text.match(WORD_NUMBER_RE);
+  const match = half ?? whole;
+  if (!match) return text;
+  const rest = text.slice(match[0].length);
+  if (!UNIT_RE.test(rest) && !countedName(rest)) return text;
+  const amount = half
+    ? (half[1].toLowerCase() === 'half' ? 0.5 : 0.25)
+    : WORD_NUMBERS[whole![1].toLowerCase()] + (whole![2] ? 0.5 : 0);
+  return `${amount} ${rest}`;
+}
+
 function parseNumber(text: string): number | null {
   const t = text.trim().replace(',', '.');
   const mixed = t.match(/^(\d+)\s+(\d+)\/(\d+)$/);
@@ -109,7 +130,7 @@ const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 /** Those words as a line for the recipe's notes, "Lemon slices: cut in 1/2, remove seeds", or ''. */
 export function prepNote(text: string): string {
   const { line, prep } = splitPrep(text);
-  const name = line.replace(/^\s*(?:[-*•·]|\d+[.)])\s+/, '').replace(AMOUNT_RE, '').trim().replace(UNIT_RE, '').replace(/^\s*of\s+/i, '').replace(SIZE_RE, '').trim();
+  const name = wordsToNumber(line.replace(/^\s*(?:[-*•·]|\d+[.)])\s+/, '')).replace(AMOUNT_RE, '').trim().replace(UNIT_RE, '').replace(/^\s*of\s+/i, '').replace(SIZE_RE, '').trim();
   return prep && name ? `${capital(name)}: ${prep}` : '';
 }
 
@@ -131,9 +152,9 @@ export interface ReadLine {
 
 /** Splits a line into amount, unit and the ingredient's name as written. */
 export function readLine(line: string): ReadLine {
-  let text = splitPrep(line).line
+  let text = wordsToNumber(splitPrep(line).line
     .replace(/^\s*(?:[-*•·]|\d+[.)])\s+/, '')   // a bullet or list number
-    .trim();
+    .trim());
 
   let amount: number | null = null;
   const amountMatch = text.match(AMOUNT_RE);
@@ -354,8 +375,8 @@ export const optionName = (o: LineOption) => (o.kind === 'ingredient' ? o.ingred
  *  notes: "Bourbon: Elijah Craig Small Batch bourbon". '' when the ingredient's name says it all. */
 export function bottleNote(chosen: LineOption | null, written: string): string {
   if (chosen?.kind !== 'ingredient') return '';
-  // "Rich" and "simple" are how a syrup is described, not which one it is.
-  const known = new Set([...words(chosen.ingredient.name), 'rich', 'simple']);
+  // These describe a syrup or a spirit without saying which one it is.
+  const known = new Set([...words(chosen.ingredient.name), 'rich', 'simple', 'whiskey', 'whisky']);
   return words(written).some(w => !known.has(w)) ? `${chosen.ingredient.name}: ${capital(written)}` : '';
 }
 

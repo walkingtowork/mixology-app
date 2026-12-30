@@ -34,17 +34,10 @@
   flex-shrink: 0;
   border-radius: 40px;
   background: var(--primary-soft);
-  color: var(--on-primary-soft);
-  box-shadow: inset 0 -6px 0 color-mix(in srgb, var(--glass-ink) 10%, transparent); /* on the drink's tint too */
+  box-shadow: inset 0 -6px 0 color-mix(in srgb, var(--glass-ink) 10%, transparent);
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-.recipe-initial {
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 4rem;
 }
 
 .recipe-hero-text {
@@ -195,10 +188,6 @@
 
   .recipe-hero-tile .glass-icon {
     transform: scale(0.75);
-  }
-
-  .recipe-initial {
-    font-size: 2.75rem;
   }
 
   .recipe-measure {

@@ -1,4 +1,5 @@
 import type { GlassType } from '../../types/cocktails';
+import { readGlass } from '../../utils/drinkGlass';
 import { prepNote, readLine, type ReadLine, splitPrep } from './lineReader';
 
 /*
@@ -25,23 +26,6 @@ export interface ReadRecipe {
   sourceUrl: string;
 }
 
-/**
- * Words for each glass, most specific first. A Record, so a glass added to GLASSES without
- * words here fails the type check.
- */
-const GLASS_WORDS: Record<GlassType, string[]> = {
-  old_fashioned: ['old fashioned glass', 'old-fashioned glass', 'double old fashioned', 'lowball'],
-  rocks: ['rocks glass', 'on the rocks', 'rocks'],
-  coupe: ['coupe', 'coupette', 'nick and nora', 'nick & nora'],
-  martini: ['martini glass', 'cocktail glass'],
-  champagne_flute: ['champagne flute', 'flute'],
-  collins: ['collins', 'highball'],
-  shot: ['shot glass'],
-  glencairn: ['glencairn'],
-  hurricane: ['hurricane'],
-  tiki_mug: ['tiki mug', 'tiki'],
-};
-
 /** Section headings recipes often have, which aren't part of the recipe itself. */
 const HEADINGS = /^(ingredients?|method|directions|instructions|preparation|steps?|recipe|how to make( it)?|you will need|equipment)\s*:?$/i;
 const URL_RE = /^https?:\/\/\S+$/i;
@@ -50,35 +34,16 @@ const GARNISH_RE = /^garnish(?:ed)?(?:\s+with)?\s*[:\-–]?\s*(.*)$/i;
 const FOR_GARNISH_RE = /^(.{2,60}?),?\s+(?:(?:for|as|to)\s+(?:a\s+)?)?garnish\.?$/i;
 /** "Source: https://…" */
 const SOURCE_RE = /^(?:source|link|video|recipe|from)\s*:\s*(https?:\/\/\S+)$/i;
+/** A link to a shop, on its own or after a few words: "My jigger: https://amzn.to/…". */
+const SHOP_LINK_RE = /^(?:[^.!?]{1,60}?[:–—-]?\s*)?https?:\/\/(?:[\w-]+\.)*(?:amzn\.\w+|a\.co|amazon\.[\w.]+|etsy\.\w+|ebay\.[\w.]+|geni\.us|shopify\.com)(?:\/\S*)?(?:\s*\([^)]*\))?$/i;
+/** Glasses, tools or bottles to buy, whatever the shop: "Featured glassware: https://…", or "TBA". */
+const GEAR_LINK_RE = /^[^:.]{0,40}\b(?:glass(?:es|ware)?|tools?|equipment|gear|barware|jigger|shaker|tins?|strainer|spoon|peeler|muddler|carafe|picks|mat|merch|bottles)\b[^:.]{0,20}[:–—-]\s*(?:https?:\/\/\S+(?:\s*\([^)]*\))?|TB[AD])$/i;
+const isShopping = (line: string) => SHOP_LINK_RE.test(line) || GEAR_LINK_RE.test(line);
 const RULE_RE = /^[-=_*]{3,}$/;
 /** A video's time stamp, at either end of a line: "0:46 The history", "THE STINGER RECIPE 0:56". */
 const TIME_RE = String.raw`\d{1,2}(?::\d{2}){1,2}`;
 const STARTS_WITH_TIME_RE = new RegExp(`^${TIME_RE}\\b`);
 const ENDS_WITH_TIME_RE = new RegExp(`\\s*\\(?${TIME_RE}\\)?$`);
-
-/** How a rocks glass is often implied without being named; used only when no glass is named. */
-const ROCKS_HINTS = ['over ice'];
-
-/** The glass a recipe's text names first (or implies), and the words it was read from. */
-export function readGlass(text: string): { glass: GlassType; from: string } | null {
-  const named = firstGlass(text, Object.entries(GLASS_WORDS) as [GlassType, string[]][]);
-  return named ?? firstGlass(text, [['rocks', ROCKS_HINTS]]);
-}
-
-function firstGlass(text: string, table: [GlassType, string[]][]): { glass: GlassType; from: string } | null {
-  const lower = text.toLowerCase();
-  let best: { glass: GlassType; from: string; at: number } | null = null;
-  for (const [glass, words] of table) {
-    for (const word of words) {
-      const re = new RegExp(String.raw`(?:\b(?:a|an|the)\s+)?(?:\b(?:chilled|frozen|cold|large|small|tall|double|fancy)\s+)?\b${word.replace(/[.*+?^${}()|[\]\\&]/g, '\\$&')}\b`, 'i');
-      const m = lower.match(re);
-      if (m && m.index !== undefined && (!best || m.index < best.at)) {
-        best = { glass, from: text.slice(m.index, m.index + m[0].length).replace(/^(a|an|the)\s+/i, ''), at: m.index };
-      }
-    }
-  }
-  return best && { glass: best.glass, from: best.from };
-}
 
 /** "Shaken" or "Stirred", whichever the method mentions first. */
 export function readMixed(text: string): 'Shaken' | 'Stirred' | null {
@@ -148,7 +113,7 @@ function readTidied(lines: string[], title?: string): ReadRecipe {
   const preps: string[] = [];    // what ingredient lines say about preparing them
 
   for (const line of lines) {
-    if (HEADINGS.test(line)) continue;
+    if (HEADINGS.test(line) || isShopping(line)) continue;
     const url = URL_RE.test(line) ? line : line.match(SOURCE_RE)?.[1];
     if (url) { sourceUrl ||= url; continue; }
 
@@ -232,11 +197,23 @@ export function readRecipes(text: string): ReadRecipe[] {
     return above.find(k => !lines[k - 1] && isTitle(lines[k])) ?? null;
   };
 
+  // Most lists leave a blank line above each name, and many write the names in capitals.
+  const isCapitals = (line: string) => line === line.toUpperCase();
+  const names = lines.filter((line, i) => line && !lines[i - 1] && ingredient[i + 1] && isTitle(line));
+  const inCapitals = names.length > 1 && names.every(isCapitals);
+  /** An ingredient we couldn't read ("Plenty of mint") rather than a name: right in the middle of the
+   *  lines, and either too soon for another drink or not written like the other names. */
+  const isStray = (title: number, ingredientsSoFar: number) =>
+    title > 0 && ingredient[title - 1] && !isHeading(raw[title])
+    && (ingredientsSoFar < 2 || (inCapitals && !isCapitals(lines[title])));
+
   const drinks: { title: number | null; start: number }[] = [];
   let previous = -1;
   lines.forEach((_, i) => {
     if (!ingredient[i]) return;
-    const title = i === previous + 1 && previous >= 0 ? null : titleBetween(previous + 1, i);
+    const found = i === previous + 1 && previous >= 0 ? null : titleBetween(previous + 1, i);
+    const soFar = drinks.length ? ingredient.slice(drinks.at(-1)!.start, i).filter(Boolean).length : 0;
+    const title = found !== null && isStray(found, soFar) ? null : found;
     if (title !== null || previous < 0) drinks.push({ title, start: title ?? i });
     previous = i;
   });

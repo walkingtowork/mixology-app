@@ -1,5 +1,6 @@
+import { readGlass } from '../../utils/drinkGlass';
 import { describe, expect, it } from 'vitest';
-import { readGlass, readMixed, readRecipe, readRecipes } from './recipeReader';
+import { readMixed, readRecipe, readRecipes } from './recipeReader';
 
 const PAPER_PLANE = `PAPER PLANE
 Created by Sam Ross, 2008
@@ -86,7 +87,7 @@ describe('reading a pasted recipe', () => {
 describe('reading the glass and method', () => {
   it.each([
     ['Strain into a chilled coupe.', 'coupe', 'chilled coupe'],
-    ['Serve in a Nick and Nora glass', 'coupe', 'Nick and Nora'],
+    ['Serve in a Nick and Nora glass', 'nick_nora', 'Nick and Nora'],
     ['Pour over ice in a highball', 'collins', 'highball'],
     ['Serve on the rocks', 'rocks', 'on the rocks'],
     ['Build in a tall Collins glass', 'collins', 'tall Collins'],
@@ -192,5 +193,66 @@ describe('reading several recipes from one paste', () => {
 
   it.each([['one recipe', PAPER_PLANE], ['one from a website', WEBSITE], ['no recipe', 'Just some thoughts.']])('reads %s as it always has', (_, text) => {
     expect(readRecipes(text)).toEqual([readRecipe(text)]);
+  });
+});
+
+describe('a line in the middle of a recipe that is hard to read', () => {
+  const list = (line: string) => `GOLD RUSH
+2 oz bourbon
+¾ oz lemon juice
+
+WHISKEY SMASH
+3-4 mint leaves
+${line}
+2 oz bourbon
+¾ oz simple syrup
+
+WHISKEY SOUR
+2 oz bourbon
+¾ oz lemon juice`;
+  const names = (text: string) => readRecipes(text).map(d => d.name);
+
+  it('reads an amount in words as an ingredient', () => {
+    const smash = readRecipes(list('Half a lemon (quartered)'))[1];
+    expect(smash).toMatchObject({ name: 'Whiskey Smash', notes: 'Lemon: quartered' });
+    expect(smash.ingredients.map(i => i.amount)).toEqual([3, 0.5, 2, 0.75]);
+  });
+
+  it("isn't taken for a drink's name, and is kept in the notes", () => {
+    expect(names(list('Plenty of mint'))).toEqual(['Gold Rush', 'Whiskey Smash', 'Whiskey Sour']);
+    expect(readRecipes(list('Plenty of mint'))[1].notes).toBe('Plenty of mint');
+    expect(names(list('1 oz lime juice\nPlenty of mint'))).toEqual(['Gold Rush', 'Whiskey Smash', 'Whiskey Sour']);
+  });
+
+  it('still starts a new drink where a list leaves out the blank line', () => {
+    expect(names('Gold Rush\n2 oz bourbon\n1 oz lemon juice\nDaiquiri\n2 oz rum\n1 oz lime juice')).toEqual(['Gold Rush', 'Daiquiri']);
+  });
+});
+
+describe('shopping links', () => {
+  const read = (line: string) => readRecipe(`Gold Rush\n2 oz bourbon\n1 oz lemon juice\nShake with ice.\n${line}`);
+
+  it.each([
+    'Featured glassware: https://amzn.to/3SRTomz',
+    'Featured glassware: https://www.parchedpenguin.com/int/la...',
+    'Featured glassware: TBA',
+    'My workhorse double jigger: https://amzn.to/3lmmKrK',
+    'Lowball glass: https://libbeyglass.pxf.io/9WEyoE (Use code ANDERS10 to get 10% off!)',
+    'https://www.amazon.co.uk/dp/B000',
+  ])('leaves out "%s"', line => {
+    expect(read(line)).toMatchObject({ notes: 'Shake with ice.', sourceUrl: '' });
+  });
+
+  it.each([
+    'Glass: Coupe',
+    'Honey syrup recipe: https://example.com/honey-syrup',
+    'Strain into a rocks glass.',
+  ])('keeps "%s"', line => {
+    expect(read(line).notes).toBe(`Shake with ice.\n${line}`);
+  });
+
+  it('keeps where the recipe came from', () => {
+    expect(read('Source: https://example.com/gold-rush').sourceUrl).toBe('https://example.com/gold-rush');
+    expect(read('https://www.youtube.com/watch?v=abc').sourceUrl).toBe('https://www.youtube.com/watch?v=abc');
   });
 });

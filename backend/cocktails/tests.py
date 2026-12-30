@@ -1152,6 +1152,7 @@ class MenuStatsAPITests(AuthenticatedAPITestCase):
         self.assertEqual(zero['count'], 0)
         self.assertTrue(zero['on_menu'])
         self.assertEqual(zero['glass'], 'collins')
+        self.assertIn('notes', zero)   # a blank glass is worked out from the method
 
     def test_each_drink_has_what_its_color_is_worked_out_from(self):
         campari = Ingredient.objects.create(

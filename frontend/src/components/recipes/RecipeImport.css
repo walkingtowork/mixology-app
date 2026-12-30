@@ -280,19 +280,6 @@ textarea.form-input.import-text {
   accent-color: var(--primary);
 }
 
-.several-tile {
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  border-radius: 14px;
-  background: var(--surface-sunken);
-  font-family: var(--font-display);
-  font-size: 1.2rem;
-  font-weight: 600;
-}
-
 .several-name {
   min-width: 0;
   font-size: 1.05rem;

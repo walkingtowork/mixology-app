@@ -16,13 +16,13 @@ describe('a drink on its tile', () => {
     expect(container.querySelector('svg')?.innerHTML).toContain(drinkVar('red'));
   });
 
-  it('with no glass is its letter, on a tile of its color', () => {
-    const { container } = render(<DrinkTile recipe={recipe({ color: 'blue' })} />);
-    expect(container).toHaveTextContent('N');
-    expect(container.innerHTML).toContain(drinkVar('blue'));
+  it('is in the automatic glass when none is chosen', () => {
+    const drawn = (extra: Partial<Recipe>) => render(<DrinkTile recipe={recipe(extra)} />).container.innerHTML;
+    expect(drawn({ notes: 'Strain into a coupe' })).toBe(drawn({ glass: 'coupe' }));
+    expect(drawn({ notes: 'Strain into a coupe', glass: 'collins' })).toBe(drawn({ glass: 'collins' }));
   });
 
-  it('with nothing in it yet is a plain tile', () => {
+  it('with nothing in it yet is a glass in its own colors', () => {
     const { container } = render(<DrinkTile recipe={recipe({ ingredients: [] })} />);
     expect(container.innerHTML).not.toContain('--drink-');
   });

@@ -3,10 +3,9 @@ import { Link, useNavigate, useOutletContext, useParams } from 'react-router-dom
 import { deleteRecipe, fetchRecipe } from '../../services/cocktailsApi';
 import { GLASS_LABELS, type LibraryRecipe, type RecipeIngredient } from '../../types/cocktails';
 import Button from '../ui/Button';
-import GlassIcon from '../ui/GlassIcon';
+import DrinkGlass from '../ui/DrinkGlass';
 import LoadingSpinner from '../ui/LoadingSpinner';
-import { drinkColor, drinkVar, tintStyle } from '../../utils/drinkColors';
-import { letterOf } from '../../utils/letters';
+import { drinkGlass } from '../../utils/drinkGlass';
 import { formatMeasure, isLow, isOut } from './library';
 import type { LibraryContext } from './RecipeLibrary';
 import './RecipeDetail.css';
@@ -72,22 +71,17 @@ export default function RecipeDetail() {
   }
 
   const menuCount = recipe.menus.length;
-  const color = drinkColor(recipe);
 
   return (
     <article className="recipe-detail" aria-labelledby="recipe-title">
       {back}
 
       <header className="recipe-hero">
-        <div className="recipe-hero-tile" style={recipe.glass ? undefined : tintStyle(color)}>
-          {recipe.glass
-            ? <GlassIcon glass={recipe.glass} size={96} liquid={drinkVar(color)} />
-            : <span className="recipe-initial" aria-hidden="true">{letterOf(recipe.name)}</span>}
-        </div>
+        <div className="recipe-hero-tile"><DrinkGlass recipe={recipe} size={96} tooltip /></div>
         <div className="recipe-hero-text">
           <h1 id="recipe-title" className="recipe-title">{recipe.name}</h1>
           <div className="recipe-tags">
-            {recipe.glass && <span className="tag tag--plain">{GLASS_LABELS[recipe.glass]}</span>}
+            <span className="tag tag--plain">{GLASS_LABELS[drinkGlass(recipe)]}</span>
             {recipe.garnish && <span className="tag tag--plain">{recipe.garnish}</span>}
             {menuCount > 0 && <span className="tag tag--warm">On {menuCount} {menuCount === 1 ? 'menu' : 'menus'}</span>}
           </div>

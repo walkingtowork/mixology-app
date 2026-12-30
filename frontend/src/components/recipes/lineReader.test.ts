@@ -44,6 +44,20 @@ describe('reading an ingredient line', () => {
     expect(readLine('bourbon')).toEqual({ amount: null, unit: null, rest: 'bourbon' });
   });
 
+  it.each([
+    ['Half a lemon (quartered)', 0.5, 'whole', 'lemon'],
+    ['Half an ounce of lime juice', 0.5, 'oz', 'lime juice'],
+    ['One and a half oz gin', 1.5, 'oz', 'gin'],
+    ['Two dashes of bitters', 2, 'dash', 'bitters'],
+    ['A dash of bitters', 1, 'dash', 'bitters'],
+    ['one egg white', 1, 'whole', 'egg white'],
+    ['Half Moon', null, null, 'Half Moon'],
+    ['One of a Kind', null, null, 'One of a Kind'],
+    ['A La Mode', null, null, 'A La Mode'],
+  ])('reads an amount in words: "%s"', (line, amount, unit, rest) => {
+    expect(readLine(line)).toEqual({ amount, unit, rest });
+  });
+
   it("doesn't take the start of a word for a unit", () => {
     expect(readLine('1 ozark whiskey')).toEqual({ amount: 1, unit: null, rest: 'ozark whiskey' });
     expect(readLine('1 oz mlk')).toEqual({ amount: 1, unit: 'oz', rest: 'mlk' });
@@ -216,6 +230,7 @@ describe('the bottle a recipe asked for', () => {
     ['2 oz fresh lime juice', ''],
     ['2 dashes Angostura', ''],   // the bar's name says more
     ['1 oz rich simple syrup', ''],
+    ['2 oz bourbon whiskey', ''],
     ['2 oz Campari', ''],         // new, so it keeps its own name
   ])('"%s" notes "%s"', (text, expected) => {
     expect(note(text)).toBe(expected);
