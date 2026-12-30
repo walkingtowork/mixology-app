@@ -1,4 +1,5 @@
 import { screen, within } from '@testing-library/react';
+import type { UserEvent } from '@testing-library/user-event';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as api from '../../services/cocktailsApi';
@@ -40,6 +41,12 @@ const editor = (
     <Route path="/recipes" element={<Landed />} />
   </Routes>
 );
+
+/** Opens the glass or color picker on the drink beside the form. */
+async function openPicker(user: UserEvent, which: 'Glass' | 'Color') {
+  await user.click(await screen.findByRole('button', { name: new RegExp(`^${which}: `) }));
+  return within(screen.getByRole('radiogroup', { name: which }));
+}
 
 const nextLine = () => screen.findByRole('textbox', { name: 'Next ingredient' });
 
@@ -128,35 +135,74 @@ describe('loading', () => {
   });
 });
 
-describe('the glass picker', () => {
-  it('is a radio group the arrow keys move through', async () => {
+describe('the drink beside the form', () => {
+  const drink = () => screen.getByRole('region', { name: 'Your drink' });
+
+  it('takes shape as the recipe is written', async () => {
+    const { user } = renderAt('/recipes/new', editor);
+    await user.type(await screen.findByLabelText('Name'), 'Gimlet');
+    expect(drink()).toHaveTextContent('Gimlet');
+    expect(drink()).toHaveTextContent('Color: Auto');
+    expect(drink()).toHaveTextContent('It takes shape here as you write.');
+
+    await user.type(await nextLine(), '2 oz gin{Enter}¾ oz lime juice');   // the line still being typed counts
+    expect(within(drink()).getAllByRole('listitem', { hidden: true }).map(li => li.textContent)).toEqual(['2 ozGin', '¾ ozLime juice']);
+    expect(screen.getByRole('button', { name: 'Glass: Coupe' })).toBeInTheDocument();
+
+    await user.type(screen.getByLabelText('Method and notes'), 'Strain into a Nick and Nora.');
+    expect(screen.getByRole('button', { name: 'Glass: Nick & Nora' })).toBeInTheDocument();
+  });
+
+  it('changes the glass with a radio group the arrow keys move through', async () => {
     const { user } = renderAt('/recipes/5/edit', editor);
-    const group = await screen.findByRole('radiogroup', { name: 'Glass' });
-    const martiniTile = within(group).getByRole('radio', { name: 'Martini' });
+    const group = await openPicker(user, 'Glass');
+    const martiniTile = group.getByRole('radio', { name: 'Martini' });
     expect(martiniTile).toHaveAttribute('aria-checked', 'true');
     martiniTile.focus();
     await user.keyboard('{ArrowRight}');
-    expect(within(group).getByRole('radio', { name: 'Coupe' })).toHaveAttribute('aria-checked', 'true');
-    expect(within(group).getByRole('radio', { name: 'Coupe' })).toHaveFocus();
+    expect(group.getByRole('radio', { name: 'Coupe' })).toHaveAttribute('aria-checked', 'true');
+    expect(group.getByRole('radio', { name: 'Coupe' })).toHaveFocus();
+    expect(screen.getByRole('button', { name: 'Glass: Coupe' })).toBeInTheDocument();
     await user.keyboard('{Home}');
-    expect(within(group).getByRole('radio', { name: 'Auto' })).toHaveAttribute('aria-checked', 'true');
+    expect(group.getByRole('radio', { name: 'Auto' })).toHaveAttribute('aria-checked', 'true');
   });
 
-  it('says which glass Auto is as the method is typed, and saves it as automatic', async () => {
+  it('says which glass Auto is, and saves it as automatic', async () => {
     const { user } = renderAt('/recipes/5/edit', editor);
-    await user.click(within(await screen.findByRole('radiogroup', { name: 'Glass' })).getByRole('radio', { name: 'Auto' }));
+    await user.click((await openPicker(user, 'Glass')).getByRole('radio', { name: 'Auto' }));
     expect(screen.getByText(/^Auto goes by the name/)).toHaveTextContent('Martini.');
-    await user.type(screen.getByLabelText('Method and notes'), ' Strain into a Nick and Nora.');
-    expect(screen.getByText(/^Auto goes by the name/)).toHaveTextContent('Nick & Nora.');
     await user.click(screen.getByRole('button', { name: /Save recipe/ }));
     expect(api.updateRecipe).toHaveBeenCalledWith(5, expect.objectContaining({ glass: null }));
+  });
+
+  it('shows one picker at a time, closed by its button, Escape, or going back to the form', async () => {
+    const { user } = renderAt('/recipes/5/edit', editor);
+    await openPicker(user, 'Glass');
+    await openPicker(user, 'Color');
+    expect(screen.queryByRole('radiogroup', { name: 'Glass' })).not.toBeInTheDocument();
+
+    const button = screen.getByRole('button', { name: /^Color: / });
+    await user.click(button);
+    expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument();
+
+    const colors = await openPicker(user, 'Color');
+    await user.click(colors.getByRole('radio', { name: 'Blue' }));
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument();
+    expect(button).toHaveFocus();
+    expect(button).toHaveAccessibleName('Color: Blue');
+
+    await openPicker(user, 'Color');
+    await user.click(screen.getByLabelText('Garnish'));
+    expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument();
   });
 });
 
 describe('saving', () => {
   it('saves every field and returns to the recipe with the list it came from', async () => {
     const { user } = renderAt('/recipes/5/edit?q=gin', editor);
-    await user.click(await screen.findByRole('radio', { name: 'Coupe' }));
+    await user.click((await openPicker(user, 'Glass')).getByRole('radio', { name: 'Coupe' }));
+    await user.click(screen.getByRole('button', { name: /^More/ }));
     await user.type(screen.getByLabelText('Source'), 'https://example.com/martini');
     await user.click(screen.getByRole('button', { name: /Save recipe/ }));
 
@@ -174,21 +220,27 @@ describe('saving', () => {
   it('works out the color as the ingredients are typed, and saves it as automatic', async () => {
     const { user } = renderAt('/recipes/new', editor);
     await user.type(await screen.findByLabelText('Name'), 'Gimlet');
+    await openPicker(user, 'Color');
     expect(screen.getByText('Auto goes by the ingredients, once there are some.')).toBeInTheDocument();
     await user.type(await nextLine(), '2 oz gin{Enter}');
-    expect(screen.getByText('Auto goes by the ingredients: clear.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Color: Clear' })).toBeInTheDocument();
     await user.type(await nextLine(), '1 oz lime juice{Enter}');
-    expect(screen.getByText('Auto goes by the ingredients: lime.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Color: Lime' })).toBeInTheDocument();
     // An ingredient the bar doesn't have yet counts too
     await user.type(await nextLine(), '1 oz Campari{Enter}');
+    const glasses = await openPicker(user, 'Glass');
+    expect(glasses.getByRole('radio', { name: 'Coupe' }).innerHTML).toContain(drinkVar('red'));
+    await openPicker(user, 'Color');
     expect(screen.getByText('Auto goes by the ingredients: red.')).toBeInTheDocument();
-    expect(screen.getByRole('radio', { name: 'Coupe' }).innerHTML).toContain(drinkVar('red'));
+    vi.mocked(api.createIngredient).mockResolvedValue(ing(20, 'Campari'));
+    await user.click(screen.getByRole('button', { name: /Save recipe/ }));
+    expect(api.createRecipe).toHaveBeenCalledWith(expect.objectContaining({ color: '' }));
   });
 
   it('saves a color chosen over it, or taken back', async () => {
     vi.mocked(api.fetchRecipe).mockResolvedValue({ ...martini, color: 'blue' });
     const { user } = renderAt('/recipes/5/edit', editor);
-    const colors = within(await screen.findByRole('radiogroup', { name: 'Color' }));
+    const colors = await openPicker(user, 'Color');
     expect(colors.getByRole('radio', { name: 'Blue' })).toBeChecked();
     await user.click(colors.getByRole('radio', { name: 'Auto' }));
     await user.click(screen.getByRole('button', { name: /Save recipe/ }));
@@ -281,35 +333,37 @@ describe('on a phone', () => {
   beforeEach(asPhone);
   afterEach(() => { vi.unstubAllGlobals(); });
 
-  it('asks for the name and ingredients, with the rest a tap away, and ends with Save', async () => {
+  it('has every field, with only the description and source a tap away, and ends with Save', async () => {
     const { user } = renderAt('/recipes/new', editor);
     const name = await screen.findByLabelText('Name');
-    expect(screen.queryByLabelText('Garnish')).not.toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /More details/ }));
+    expect(screen.queryByLabelText('Source')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /^More/ }));
     const inOrder = [
       screen.getByRole('button', { name: 'Cancel' }), name, screen.getByRole('heading', { name: 'Ingredients' }),
-      screen.getByLabelText('Garnish'), screen.getByLabelText('Method and notes'), screen.getByRole('radiogroup', { name: 'Glass' }),
-      screen.getByRole('radiogroup', { name: 'Color' }),
+      screen.getByLabelText('Method and notes'), screen.getByLabelText('Garnish'),
       screen.getByLabelText('Description for guests'), screen.getByLabelText('Source'), screen.getByRole('button', { name: /Save recipe/ }),
     ];
     inOrder.slice(1).forEach((el, i) =>
       expect(inOrder[i].compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy());
+    expect(screen.getByRole('button', { name: /^Glass: / })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Color: / })).toBeInTheDocument();
   });
 
-  it('keeps what was typed in the details while they are folded away', async () => {
+  it('keeps what was typed under More while it is folded away', async () => {
     const { user } = renderAt('/recipes/new', editor);
-    const toggle = await screen.findByRole('button', { name: /More details/ });
+    const toggle = await screen.findByRole('button', { name: /^More/ });
     await user.click(toggle);
-    await user.type(screen.getByLabelText('Garnish'), 'Lime wheel');
+    await user.type(screen.getByLabelText('Description for guests'), 'Bright and sharp');
     await user.click(toggle);
-    expect(screen.queryByLabelText('Garnish')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Description for guests')).not.toBeInTheDocument();
     await user.click(toggle);
-    expect(screen.getByLabelText('Garnish')).toHaveValue('Lime wheel');
+    expect(screen.getByLabelText('Description for guests')).toHaveValue('Bright and sharp');
   });
 
-  it('shows the details of a recipe that has some', async () => {
+  it('opens More for a recipe that has something in it', async () => {
+    vi.mocked(api.fetchRecipe).mockResolvedValue({ ...martini, source_url: 'https://example.com/martini' });
     renderAt('/recipes/5/edit', editor);
-    expect(await screen.findByLabelText('Garnish')).toHaveValue('Lemon twist');
+    expect(await screen.findByLabelText('Source')).toHaveValue('https://example.com/martini');
   });
 
   it('goes up to the ingredients when they stop it saving', async () => {

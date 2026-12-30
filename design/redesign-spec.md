@@ -165,6 +165,18 @@ ingredient, marks new ones, and says what was pasted where it matched something 
 One you already have starts unticked with a solid `--warn` tag; ticking it turns its border the same
 colour instead of green, and the Save bar says it will add a second copy.
 
+## New recipe screen
+
+Reworked 2026-12-30 (the user chose option B of three), once a drink's glass and color were picked
+automatically. You write on the left: name, ingredients, method, garnish, then "More", which folds the
+description and source and starts open when the recipe has either. On the right the drink takes shape
+as you write (`recipes/DrinkPreview.tsx`), staying in view, with a button each for its glass and color.
+A picker opens in place of the ingredient list, one at a time.
+
+Under 760px of width (a phone, an upright tablet, the menu planner's drawer) the drink is a solid bar
+held at the top, edge to edge: a small glass, the name and the two buttons. Its picker opens over the
+form rather than pushing it down, and closes when you go back to the form.
+
 ## Build order (each a PR, tested, as with the earlier work)
 
 1. Theme tokens and fonts, app shell (nav, layout grid, tab bar), and the core components
@@ -258,9 +270,7 @@ colour instead of green, and the Save bar says it will add a second copy.
    - **A new account's Home offers the starter bar** (added 2026-12-28): the eight drinks on a shelf,
      "See what's in it" and "No thanks". The next page is bottles to tick on shelves, beside what each
      drink still needs (`components/starter/`).
-   - **The recipe form on a phone** is for jotting down: Name, Ingredients, then Save. Garnish,
-     Method, Glass, Description and Source fold under "More details", which starts open when the
-     recipe already has any of them. Cancel is small, beside the title.
+   - **The recipe form on a phone** ends with Save, and Cancel is small, beside the title.
    - **An order opened by hand on a phone** glides up to sit just under the top bar.
      Closing it, or serving everyone waiting for it, goes back to the start of the queue.
    - **A new page starts at its top**; Back, and a list's own "← Recipes" link, return to where

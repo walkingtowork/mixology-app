@@ -156,7 +156,7 @@ describe('editing before saving', () => {
     await user.click(screen.getByRole('button', { name: 'Edit before saving' }));
 
     expect(await screen.findByLabelText('Name', { selector: 'input' })).toHaveValue('Paper Plane');
-    expect(screen.getByRole('radio', { name: 'Coupe' })).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByRole('button', { name: 'Glass: Coupe' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Edit ¾ oz Bourbon' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Edit ¾ oz Aperol' })).toHaveTextContent('new');
     expect(screen.getByRole('button', { name: 'Edit 2 Gin' })).toBeInTheDocument();

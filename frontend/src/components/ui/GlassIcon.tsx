@@ -148,8 +148,8 @@ const SHAPES: Record<GlassType, Shape> = {
 
 interface GlassIconProps {
   glass: GlassType | null | undefined;
-  /** Rendered width and height in px. */
-  size?: number;
+  /** Rendered width and height in px, or '100%' to fill the box it's in. */
+  size?: number | '100%';
   /** Show the glass's name on hover. Off where the name would be noise, as in an avatar. */
   tooltip?: boolean;
   /** The drink's colour, or the glaze of an opaque glass; defaults to the theme's. */

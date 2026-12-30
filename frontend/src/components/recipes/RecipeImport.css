@@ -394,7 +394,6 @@ textarea.form-input.import-text {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  container: editor / inline-size; /* the narrow layout of the ingredient lines */
 }
 
 .several-foot {
