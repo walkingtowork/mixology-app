@@ -1,9 +1,11 @@
 import json
 import tempfile
 from datetime import timedelta
-from io import StringIO
+from io import BytesIO, StringIO
 from unittest import mock
+from urllib.error import HTTPError, URLError
 
+from django.core.cache import cache
 from django.core.management import CommandError, call_command
 from django.db import IntegrityError, connection, models, transaction
 from django.db.migrations.executor import MigrationExecutor
@@ -20,6 +22,7 @@ from .models import (
     Menu, MenuItem, Order, BuyListItem,
 )
 from .starter_bar import DRINKS, INGREDIENTS as STARTER_INGREDIENTS
+from .video_link import video_id
 
 
 class AuthenticatedAPITestCase(APITestCase):
@@ -2867,3 +2870,107 @@ class TidyIngredientsCommandTests(TestCase):
     def test_refuses_a_missing_merge_target(self):
         with self.assertRaisesMessage(CommandError, 'Merge target "Lime Juice" not found'):
             self.run_plan({'merge': {'Lime Juice': ['Lime']}})
+
+
+class VideoIdTests(TestCase):
+    """Which links are to a YouTube video. The id is all that's ever used of one."""
+
+    def test_reads_the_ways_a_video_is_linked(self):
+        for link in [
+            'https://www.youtube.com/watch?v=HFjhSfW1kR0',
+            'https://www.youtube.com/watch?list=PL123&v=HFjhSfW1kR0&t=42s',
+            'https://youtu.be/HFjhSfW1kR0?si=abc',
+            'youtu.be/HFjhSfW1kR0',
+            'https://m.youtube.com/watch?v=HFjhSfW1kR0',
+            'https://youtube.com/shorts/HFjhSfW1kR0?feature=share',
+            '  https://www.youtube.com/live/HFjhSfW1kR0  ',
+        ]:
+            with self.subTest(link):
+                self.assertEqual(video_id(link), 'HFjhSfW1kR0')
+
+    def test_refuses_everything_else(self):
+        for link in [
+            'https://example.com/watch?v=HFjhSfW1kR0',
+            'https://youtube.com.example.com/watch?v=HFjhSfW1kR0',
+            'https://www.youtube.com/@DereksDrinks',
+            'https://www.youtube.com/playlist?list=PL123',
+            'https://www.youtube.com/watch?v=HFjhSfW1kR0%26key=x',
+            'ftp://youtu.be/HFjhSfW1kR0',
+            'http://[bad',
+            'daiquiri',
+        ]:
+            with self.subTest(link):
+                self.assertIsNone(video_id(link))
+
+
+@override_settings(YOUTUBE_API_KEY='test-key')
+class VideoLinkTests(AuthenticatedAPITestCase):
+    LINK = 'https://youtu.be/HFjhSfW1kR0?si=abc'
+
+    def setUp(self):
+        super().setUp()
+        cache.clear()   # the rate limit's count
+        self.addCleanup(cache.clear)
+        patcher = mock.patch('cocktails.video_link.urlopen')
+        self.urlopen = patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def answer(self, body):
+        self.urlopen.return_value = BytesIO(json.dumps(body).encode())
+
+    def read(self, url=LINK):
+        return self.client.post('/api/video-link/', {'url': url}, format='json')
+
+    def test_returns_the_title_description_and_plain_address(self):
+        self.answer({'items': [{'snippet': {'title': 'Daiquiri', 'description': '2 oz rum', 'channelTitle': 'x'}}]})
+        response = self.read()
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data, {
+            'url': 'https://www.youtube.com/watch?v=HFjhSfW1kR0', 'title': 'Daiquiri', 'description': '2 oz rum',
+        })
+        self.assertNotIn('public', response.headers.get('Cache-Control', ''))
+
+    def test_asks_only_youtubes_api_with_the_key_out_of_the_address(self):
+        self.answer({'items': []})
+        self.read()
+        asked = self.urlopen.call_args.args[0]
+        self.assertEqual(asked.full_url, 'https://www.googleapis.com/youtube/v3/videos?part=snippet&id=HFjhSfW1kR0')
+        self.assertEqual(asked.get_header('X-goog-api-key'), 'test-key')
+
+    def test_a_private_or_deleted_video_is_not_found(self):
+        self.answer({'items': []})
+        response = self.read()
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+        self.assertIn('private or deleted', response.data['detail'])
+
+    def test_a_link_to_something_else_is_refused_without_asking(self):
+        response = self.read('https://example.com/recipe')
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("isn't a link to a YouTube video", response.data['detail'])
+        self.urlopen.assert_not_called()
+
+    def test_a_refusal_or_no_answer_says_so_without_the_details(self):
+        refused = HTTPError('https://x', 403, 'Forbidden', {}, BytesIO(b'{"error": "quotaExceeded"}'))
+        for error in [refused, URLError('no route'), TimeoutError()]:
+            with self.subTest(repr(error)), self.assertLogs('cocktails.video_link', 'WARNING'):
+                self.urlopen.side_effect = error
+                response = self.read()
+                self.assertEqual(response.status_code, status.HTTP_503_SERVICE_UNAVAILABLE)
+                self.assertNotIn('quota', response.data['detail'])
+
+    @override_settings(YOUTUBE_API_KEY='')
+    def test_without_a_key_it_says_links_are_not_set_up(self):
+        response = self.read()
+        self.assertEqual(response.status_code, status.HTTP_503_SERVICE_UNAVAILABLE)
+        self.assertIn("isn't set up", response.data['detail'])
+        self.urlopen.assert_not_called()
+
+    def test_needs_signing_in(self):
+        self.client.force_authenticate(None)
+        self.assertEqual(self.read().status_code, status.HTTP_401_UNAUTHORIZED)
+        self.urlopen.assert_not_called()
+
+    def test_is_limited_per_account(self):
+        with mock.patch('backend.throttling.VideoLinkThrottle.get_rate', return_value='2/hour'):
+            codes = [self.read('https://example.com').status_code for _ in range(3)]
+        self.assertEqual(codes, [400, 400, 429])

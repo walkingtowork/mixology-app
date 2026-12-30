@@ -12,10 +12,13 @@ import { drinkName, readCard, startCards, type DrinkCard } from './importCards';
 import { formatAmount, formatMeasure } from './library';
 import { namesIngredient, optionName, type ResolvedLine } from './lineReader';
 import { EMPTY_FIELDS, measured, saveRecipe, type ReadyLine } from './recipeDraft';
+import type { Video } from './videoReader';
 
 interface Props {
   /** The text the drinks are read from. A different paste is a different list (give it a key). */
   paste: string;
+  /** The video whose description it is, if it is one. */
+  video: Video | null;
   bar: Ingredient[];
   /** A new ingredient now exists: add it to `bar`, so nothing creates it again. */
   onIngredient: (ingredient: Ingredient) => void;
@@ -33,7 +36,7 @@ const count = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
  * keep, fix a line where it is, and save them together. An unticked drink adds nothing, not
  * even its new ingredients.
  */
-export default function ImportSeveral({ paste, bar, onIngredient, onSaved, onBack, onMore }: Props) {
+export default function ImportSeveral({ paste, video, bar, onIngredient, onSaved, onBack, onMore }: Props) {
   const { search } = useLocation();
   /** The names already in the library, once known. */
   const [have, setHave] = useState<ReadonlySet<string> | null>(null);
@@ -53,13 +56,13 @@ export default function ImportSeveral({ paste, bar, onIngredient, onSaved, onBac
   const startBar = useRef(bar);
   useEffect(() => {
     let ignore = false;
-    const start = (names: ReadonlySet<string>) => { setHave(names); setCards(startCards(paste, names, startBar.current)); };
+    const start = (names: ReadonlySet<string>) => { setHave(names); setCards(startCards(paste, names, startBar.current, video)); };
     fetchRecipes()
       .then(recipes => { if (!ignore) start(new Set(recipes.map(r => drinkName(r.name)))); })
       // Not knowing what's there already is no reason to stop: say so and carry on.
       .catch(() => { if (!ignore) { setHaveUnknown(true); start(new Set()); } });
     return () => { ignore = true; };
-  }, [paste]);
+  }, [paste, video]);
 
   useEffect(() => { if (done) doneTitle.current?.focus(); }, [done]);
 
@@ -146,9 +149,10 @@ export default function ImportSeveral({ paste, bar, onIngredient, onSaved, onBac
         <Button type="button" size="sm" disabled={saving} onClick={() => setCards(cur => cur.map(c => ({ ...c, ticked: !allTicked })))}>
           {allTicked ? 'Untick all' : 'Tick all'}
         </Button>
-        <Button type="button" size="sm" disabled={saving} onClick={onBack}>Edit pasted text</Button>
+        <Button type="button" size="sm" disabled={saving} onClick={onBack}>{video ? 'Edit the text' : 'Edit pasted text'}</Button>
         <Button type="button" size="sm" className="danger-text" disabled={saving} onClick={() => setClearing(true)}>Clear all</Button>
       </div>
+      {video && <p className="muted">Tick the ones you want to keep.</p>}
       {haveUnknown && <p className="muted">Couldn’t check which of these you already have.</p>}
 
       <ul className="several-grid" ref={list} inert={saving}>
@@ -237,7 +241,7 @@ export default function ImportSeveral({ paste, bar, onIngredient, onSaved, onBac
       {clearing && (
         <ConfirmModal
           title="Clear all?"
-          message={`This clears the ${count(cards.length, 'drink')} here and what you pasted. ${saved.length ? 'The ones already saved stay in your recipes.' : 'Nothing has been saved.'}`}
+          message={`This clears the ${count(cards.length, 'drink')} here and ${video ? 'the video they came from' : 'what you pasted'}. ${saved.length ? 'The ones already saved stay in your recipes.' : 'Nothing has been saved.'}`}
           confirmLabel="Clear all"
           danger
           onConfirm={onMore}

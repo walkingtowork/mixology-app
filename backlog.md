@@ -1,7 +1,7 @@
 # Product Backlog
 
-Last reviewed: 2026-10-15. Reorganised with the user into the agreed build order, with
-story points on every item. Status verified against the code, not just memory.
+Last reviewed: 2026-12-30. Reorganised with the user on 2026-10-15 into the agreed build order,
+with story points on every item. Status verified against the code, not just memory.
 
 See `PROJECT_CONTEXT.md` for the *why* behind agreed decisions, and `tasks/` for
 per-feature task breakdowns.
@@ -34,13 +34,12 @@ are live. → `tasks/tasks-multi-user-accounts.md`, decisions in `PROJECT_CONTEX
 
 - [x] **13.0 Password reset** (8) — merged 2026-10-15 (PR #29). Manual testing is deferred
       to one pass over all the user-account work once 16.0 is done
-- [ ] **14.0 Personal Info screen** (5)
-- [ ] **14.6 Glass-icon avatars** (2) — the user's idea: pick a `GlassIcon` in place of the
-      yellow initial circle. Raise it when starting 14.0
-- [ ] **15.0 Rate limiting, Tier 1** (5) — DRF throttles plus `django-axes` for logins, and
-      throttling of the anonymous order endpoint (15.5). Wiring axes to the DRF login view
-      needs care
-- [ ] **16.0 Documentation and skills** (3)
+- [x] **14.0 Personal Info screen** (5) — live (PRs #32 and #34)
+- [x] **14.6 Glass-icon avatars** (2) — live with 14.0
+- [x] **15.0 Rate limiting, Tier 1** (5) — live since 2026-10-20 (PR #31). Still to do: the
+      check that `TRUSTED_PROXY_COUNT` is right in production, before anyone else hosts
+- [ ] **16.0 Documentation and skills** (3) — 16.1–16.4 done; left: `README.md` (16.5), the
+      security review (16.6) and the last tidy of these files (16.7)
 
 ## 3. Housekeeping after multi-user ships
 
@@ -115,7 +114,7 @@ like it has two selected items). Both are fixed by step 1: semantic tokens in
       choice in the bar that appears when bottles are ticked (`TickedBar`, which the table shares), so
       several change at once, or a picker on each bottle
 - [ ] **More glasses, or variants of them** (not sized) — raised by the user 2026-12-28 while picking the
-      starter bar's glasses, and on hold: ask which ones first
+      starter bar's glasses. Nick & Nora and Irish Coffee came 2026-12-30; ask which others first
 - [ ] **Choose the circle behind your picture** (2) — asked for by the user 2026-12-28 and paused: the
       picture's colour changes the drink; the circle behind it could be a second choice
 - [x] **Revise a few glasses** (2) — step 8: one large cube in Rocks, no ice in Old Fashioned,
@@ -131,13 +130,13 @@ like it has two selected items). Both are fixed by step 1: semantic tokens in
       fit them: they need a yield, batch amounts (cups, grams, parts) and steps, and no glass or
       garnish. To decide first: whether it hangs off the `Ingredient` (its line in a drink then
       links to how it's made) or is a kind of `Recipe`, and whether having everything to make it
-      counts as having it in stock. Mock it up
+      counts as having it in stock. Mock it up. (Was listed twice, also as "Recipes for home-made ingredients")
 - [ ] **Where categories belong** (2) — asked for by the user 2026-12-28: a page they expect to visit
       very rarely, maybe better as a subpage of Ingredients. It already opens inside Ingredients
       (`/ingredients/categories`), and since the counts left Home, "Manage categories" there and in an
       ingredient's panel are the ways in. So the question is whether that button should be quieter,
       such as in a menu or at the end of the category filter
-- [ ] **Import from a link** (5) — the "Paste a link" tab, shown as "later". Many recipe
+- [ ] **Import from a recipe site's link** (5) — the "Paste a link" tab reads YouTube only. Many recipe
       sites publish structured recipe data (schema.org `Recipe`); fetching a page needs the
       backend (the browser can't read other sites), so it's a small proxy endpoint plus
       mapping that data onto the same reader
@@ -237,13 +236,11 @@ Note from the user, 2026-12-17 (Orders page):
 
 ## 8. AI-assisted entry
 
-Both need a model, not hand-written parsing: recipe text is too varied, and bottles need
-vision.
+Needs a model: bottles need vision. Pasted recipes don't, after all: the built-in reader
+(`recipes/recipeReader.ts`) took that one's place.
 
 - [ ] **AI foundation** (3) — a backend endpoint, the API key in Railway, per-user usage
       limits since every call costs money
-- [ ] **Paste-to-import recipes** (5) — paste a recipe (e.g. a YouTube description), review
-      the parsed ingredients and amounts, save
 - [ ] **Bottle recognition from photos** (8) — photograph several bottles, review the
       matches against existing ingredients and categories, add them in one go
 
@@ -268,7 +265,7 @@ vision.
       - Rum Espresso Martini: 2 oz light rum, 1 oz espresso, ½ oz coffee liqueur, ¼ oz simple syrup
       - Daiquiri: 2 oz light rum, 1 oz lime juice, ¾ oz simple syrup
       - Margarita: 2 oz tequila, 1 oz orange liqueur, 1 oz lime juice
-- [ ] **Demo account on production** (2) — asked for by the user 2026-12-28, to do with the starter bar: an
+- [x] **Demo account on production** (2) — the user has one, and called it good enough 2026-12-29. Asked for by the user 2026-12-28, to do with the starter bar: an
       account of their own for testing and showing the app, filled with a copy of their data. The
       `clone_user_data` command does the copying (guest orders aren't copied, menus get new share links).
       It copies every field, menu notes and drink colours included, and a test notices the next one
@@ -291,15 +288,17 @@ vision.
       the Irish coffee), citrus, mint… Each glass would say where a garnish sits. Decide then: automatic from the
       recipe's garnish text, like the glass and color; and whether plain is a choice
 - [ ] **Rework the New recipe screen** (5) — the user, 2026-12-30: now that a drink's glass and color are picked
-      automatically, the screen can be simpler. Come back to it once PR #73 and the glasses PR are merged. Start with
-      options to look at
-- [ ] **Import from a YouTube link** (5) — agreed 2026-12-29, after the import above; turns on the "Paste a
-      link" tab. The backend asks the YouTube Data API for the description (a free key, in Railway;
-      YouTube's rules forbid reading the page itself). One drink opens in today's preview, several in
-      the cards with none ticked, each keeping the video as its source. Nothing found: say so and
-      offer the paste box with the link filled in. Save the recipe and link, never the description:
-      the API's terms limit storing its data to 30 days, and ask for a privacy policy and a link to
-      YouTube's terms. Recheck them before any public launch
+      automatically, the screen can be simpler. Next up. The user chose
+      option B, 2026-12-30: write on the left (name, ingredients, method, garnish, then "More" folding description
+      and source) and watch the drink take shape on the right, with buttons to change its glass and color. On a
+      phone a small version of the drink stays at the top, and every field is there below it. Drawings:
+      https://claude.ai/artifact/6WLGBSVR9kg8EupooJEtPS (private to the user)
+- [x] **Import from a YouTube link** (5) — built 2026-12-30: the "Paste a link" tab (`recipes/VideoLink.tsx`,
+      `cocktails/video_link.py`). One drink opens in the preview, several in the cards with none ticked, each
+      with the video as its source; no recipe in the description keeps the video and offers the text box.
+      Needs `YOUTUBE_API_KEY` in Railway. The title and description are never stored: the API's terms
+      limit keeping its data to 30 days, and ask for a privacy policy and a link to YouTube's terms (the tab
+      has the link; the app has no privacy policy of its own). Recheck them before any public launch
 - [ ] **A recipe library to browse** (unsized idea) — raised by the user 2026-12-29, still thinking: browse
       ready-made recipes and add several at once, probably better than importing for people who have
       none written down. Chosen by us is a step up from the starter bar; submitted by users needs
@@ -312,9 +311,10 @@ vision.
       copies a whole bar safely
 - [ ] **Recipe tags** (8) — use `tasks/prd-tags.md`, but review it first
 - [ ] **Ingredient substitutions** (8) — not yet defined; may be a 13
-- [ ] **Recipes for home-made ingredients** (8) — linking a recipe to the ingredient it
-      produces; not yet defined
-- [ ] **Sugar cube handling** (2, spike) — work out what the problem actually is
+- [ ] **Sugar cube handling** (2, spike) — probably settled by the unit for counted things ("1 sugar
+      cube"). Ask the user whether anything is left
+- [ ] **Pieces of a fruit share its stock** (not sized) — "Lemon slice" is an ingredient of its own, apart
+      from "Lemon", so having lemons doesn't make a drink with slices makeable
 
 ## 10. Security and operations
 

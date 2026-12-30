@@ -1,4 +1,4 @@
-import type { Ingredient, Recipe, LibraryRecipe, IngredientCategory, Menu, BuyListItem, StockLevel, DrinkColor, Order, DecorationKey, MenuStats, User, Invite, SignupDetails, ProfileChanges, StarterBar } from '../types/cocktails';
+import type { Ingredient, Recipe, LibraryRecipe, IngredientCategory, Menu, BuyListItem, StockLevel, DrinkColor, Order, DecorationKey, MenuStats, User, Invite, SignupDetails, ProfileChanges, StarterBar, VideoText } from '../types/cocktails';
 
 // Empty by default: every path below already starts with /api, which the Vercel rewrite
 // (and the Vite dev proxy) forwards to Django, so the app is same-origin with no
@@ -588,6 +588,15 @@ export async function logout(): Promise<void> {
 function fieldMessages(body: object, fields: string[]): string {
   const byField = body as Record<string, string[] | undefined>;
   return fields.flatMap(f => byField[f] ?? []).join(' ');
+}
+
+/** The title and description of the YouTube video a link is to. */
+export async function readVideoLink(url: string): Promise<VideoText> {
+  return request<VideoText>('/api/video-link/', {
+    method: 'POST',
+    body: { url },
+    error: (res, data) => data.detail || `Couldn't read that link: ${res.status} ${res.statusText}`,
+  });
 }
 
 /** What the starter bar holds, and whether this account is still offered it. */

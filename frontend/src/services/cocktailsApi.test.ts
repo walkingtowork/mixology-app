@@ -184,3 +184,13 @@ describe('recipe calls', () => {
     expect(JSON.parse(lastRequest().init.body as string)).toEqual({ color: '' });
   });
 });
+
+describe('readVideoLink', () => {
+  it('sends the link, and passes on why one could not be read', async () => {
+    respond(200, { url: 'u', title: 't', description: 'd' });
+    await api.readVideoLink('https://youtu.be/x');
+    expect(JSON.parse(lastRequest().init.body as string)).toEqual({ url: 'https://youtu.be/x' });
+    respond(404, { detail: "Couldn't find that video." });
+    await expect(api.readVideoLink('https://youtu.be/x')).rejects.toThrow("Couldn't find that video.");
+  });
+});

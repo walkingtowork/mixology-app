@@ -40,6 +40,11 @@ class GuestOrderCreateThrottle(AnonRateThrottle):
         return super().allow_request(request, view)
 
 
+class VideoLinkThrottle(SignedInUserThrottle):
+    """Reading a YouTube link, per account. All accounts share one API key and its daily quota."""
+    scope = 'video_link'
+
+
 class PasswordResetIPThrottle(AnonRateThrottle):
     """Asking for a reset link, per IP. Visible: going over is a 429."""
     scope = 'password_reset'

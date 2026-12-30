@@ -2,7 +2,8 @@ import type { Ingredient } from '../../types/cocktails';
 import { fold } from '../../utils/letters';
 import { addNote, bottleNote, newLine, resolveLines, type Line, type ResolvedLine } from './lineReader';
 import { repeatedIngredient, repeatedMessage } from './recipeDraft';
-import { readRecipes, type ReadRecipe } from './recipeReader';
+import type { ReadRecipe } from './recipeReader';
+import { readText, type Video } from './videoReader';
 
 /*
  * The rules behind the cards of a paste with several drinks (ImportSeveral): which start
@@ -26,12 +27,15 @@ export interface DrinkCard {
 /** A drink's name for telling whether you have it: "The Rum Hot Toddy" is "Rum hot toddy". */
 export const drinkName = (name: string) => fold(name.trim()).replace(/^the\s+/, '');
 
-/** A card for each drink, ticked unless it's already in the library or earlier in the same paste. */
-export function startCards(paste: string, have: ReadonlySet<string>, bar: Ingredient[]): DrinkCard[] {
+/**
+ * A card for each drink, ticked unless it's already in the library or earlier in the same paste.
+ * A video's drinks all start unticked: someone chose the video, not everything in it.
+ */
+export function startCards(paste: string, have: ReadonlySet<string>, bar: Ingredient[], video: Video | null = null): DrinkCard[] {
   const seen = new Set(have);
-  return readRecipes(paste).map((read, i) => {
+  return readText(paste, video).map((read, i) => {
     const name = drinkName(read.name);
-    const ticked = !name || !seen.has(name);
+    const ticked = !video && (!name || !seen.has(name));
     seen.add(name);
     const lines = read.ingredients.map(ing => newLine(ing.line));
     const bottles = resolveLines(lines, bar).map(r => (r.error ? '' : bottleNote(r.chosen, r.written)));

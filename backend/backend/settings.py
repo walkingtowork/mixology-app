@@ -226,6 +226,11 @@ PASSWORD_RESET_TIMEOUT = 60 * 60 * 24 * 3
 # reject it outright.
 
 
+# Reads YouTube links on /recipes/import (cocktails/video_link.py). Unset, the page says links
+# aren't set up and offers the paste box.
+YOUTUBE_API_KEY = os.getenv('YOUTUBE_API_KEY', '').strip()
+
+
 # The real client IP (15.6), for rate limiting and login lockout. Requests arrive as
 # browser -> Vercel rewrite -> Railway edge -> gunicorn, so REMOTE_ADDR is a Railway proxy and
 # is the same for everyone. Each proxy appends the address it saw to X-Forwarded-For, and
@@ -304,6 +309,9 @@ REST_FRAMEWORK = {
         # (CurrentPasswordThrottle). Someone fixing a typo or two never gets near it; a
         # session guessing the password gets 10 tries an hour.
         'current_password': '10/hour',
+        # Reading a YouTube link, per account. The key allows 10,000 lookups a day between
+        # everyone; nobody importing by hand gets near this.
+        'video_link': '60/hour',
     },
     # How many proxies sit in front of Django; DRF counts that many entries in from the right
     # of X-Forwarded-For. axes uses the same lookup (AXES_CLIENT_IP_CALLABLE below).

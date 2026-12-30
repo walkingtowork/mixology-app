@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { KeyboardEvent } from 'react';
+import type { ChangeEvent, KeyboardEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { fetchCategories, fetchIngredients } from '../../services/cocktailsApi';
 import { GLASS_LABELS, type Ingredient, type IngredientCategory } from '../../types/cocktails';
@@ -13,8 +13,10 @@ import { fold } from '../../utils/letters';
 import ImportSeveral from './ImportSeveral';
 import { formatAmount, formatMeasure } from './library';
 import { addNote, bottleNote, namesIngredient, newLine, optionName, resolveLines, writeLine, type LineOption } from './lineReader';
-import { EMPTY_FIELDS, IMPORT_TEXT_KEY, measured, repeatedIngredient, repeatedMessage, saveRecipe, type ReadyLine, type RecipeDraft, type RecipeFields } from './recipeDraft';
-import { readRecipes, type ReadIngredient } from './recipeReader';
+import { clearImport, EMPTY_FIELDS, IMPORT_TEXT_KEY, IMPORT_VIDEO_KEY, measured, repeatedIngredient, repeatedMessage, saveRecipe, type ReadyLine, type RecipeDraft, type RecipeFields } from './recipeDraft';
+import type { ReadIngredient } from './recipeReader';
+import { isVideoLink, readText, readVideo, type Video } from './videoReader';
+import VideoLink from './VideoLink';
 import './RecipeImport.css';
 
 const PLACEHOLDER = `Paper Plane
@@ -56,10 +58,20 @@ function summaryOf(rows: Row[], newCount: number): string {
   ].filter(Boolean).join(' · ');
 }
 
+/** The video kept from before the page was left, if there was one. */
+function keptVideo(): Video | null {
+  try {
+    return JSON.parse(sessionStorage.getItem(IMPORT_VIDEO_KEY) ?? 'null') as Video | null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * /recipes/import: paste a recipe and see it read (design/redesign-spec.md, Paste to import).
  * Nothing is written until Save, or until the editor saves after "Edit before saving".
- * A paste with several recipes in it opens as cards to choose from instead (ImportSeveral).
+ * A paste with several recipes in it opens as cards to choose from instead (ImportSeveral). A link
+ * to a YouTube video fills the same box with its description (VideoLink), and is every recipe's source.
  */
 export default function RecipeImport() {
   const navigate = useNavigate();
@@ -69,6 +81,12 @@ export default function RecipeImport() {
   const [categories, setCategories] = useState<IngredientCategory[]>([]);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [text, setText] = useState(() => sessionStorage.getItem(IMPORT_TEXT_KEY) ?? '');
+  /** The video the text is the description of, or that a recipe pasted here is from. */
+  const [video, setVideo] = useState<Video | null>(keptVideo);
+  /** The link tab: what's in it. Null while the text tab is showing. */
+  const [link, setLink] = useState<string | null>(null);
+  /** Read the link as soon as the tab opens: it was pasted into the text box. */
+  const [readNow, setReadNow] = useState(false);
   /** The name as typed over what was read; null keeps following the paste. */
   const [nameTyped, setNameTyped] = useState<string | null>(null);
   /** Which option each line uses, by the folded name as pasted, so it survives editing the paste. */
@@ -92,15 +110,51 @@ export default function RecipeImport() {
     else sessionStorage.removeItem(IMPORT_TEXT_KEY);
   }, [text]);
 
-  const drinks = useMemo(() => readRecipes(text), [text]);
+  useEffect(() => {
+    if (video) sessionStorage.setItem(IMPORT_VIDEO_KEY, JSON.stringify(video));
+    else sessionStorage.removeItem(IMPORT_VIDEO_KEY);
+  }, [video]);
+
+  const drinks = useMemo(() => readText(text, video), [text, video]);
   const several = drinks.length > 1;
   const read = drinks[0];
-  /** The paste whose drinks are laid out to choose from. Kept while the paste is looked at again,
+  /** The paste (and its video) whose drinks are laid out to choose from. Kept while the paste is looked at again,
    *  so going back to unchanged text keeps what was ticked and fixed. */
-  const [reviewed, setReviewed] = useState<string | null>(() => (several ? text : null));
+  const [reviewed, setReviewed] = useState<{ paste: string; video: Video | null } | null>(() => (several ? { paste: text, video } : null));
   const [reviewing, setReviewing] = useState(several);
   const pasted = useRef(false);
-  const review = (paste: string) => { setReviewed(paste); setReviewing(true); };
+  const review = (paste: string, from: Video | null) => { setReviewed({ paste, video: from }); setReviewing(true); };
+  /** What was chosen for one recipe means nothing for the next. */
+  const forgetChoices = () => { setNameTyped(null); setChoices({}); setNewCategories({}); setError(null); };
+  const startAgain = () => { setText(''); setVideo(null); setReviewed(null); setReviewing(false); forgetChoices(); };
+
+  /** Opens a video's description, or, when no recipe is written in it, a box to paste one from elsewhere. */
+  const openVideo = (from: Video, description: string) => {
+    const found = readVideo(from, description).length;
+    setVideo(from);
+    setText(found ? description : '');
+    setLink(null);
+    forgetChoices();
+    setReviewed(null);
+    setReviewing(false);
+    if (found > 1) review(description, from);
+  };
+
+  const onText = (e: ChangeEvent<HTMLTextAreaElement>) => {
+    const next = e.target.value;
+    const wasPasted = pasted.current;
+    pasted.current = false;
+    if (wasPasted && isVideoLink(next)) { setLink(next.trim()); setReadNow(true); return; }
+    // Cleared, or pasted over: the next recipe isn't from this video.
+    const from = !next.trim() || (wasPasted && text.trim() && !next.includes(text.trim())) ? null : video;
+    setVideo(from);
+    setText(next);
+    setError(null);
+    // A pasted list opens its drinks at once; one being typed waits for the button.
+    if (wasPasted && readText(next, from).length > 1) review(next, from);
+    if (!next.trim()) forgetChoices();
+  };
+
   const name = nameTyped ?? read.name;
 
   const rows: Row[] = useMemo(() => (bar ? resolveLines(read.ingredients.map(ing => newLine(ing.line)), bar).map((r, i) => {
@@ -147,7 +201,7 @@ export default function RecipeImport() {
         // In the bar from now on, so saving again after a failure finds it instead of re-creating it.
         onCreated: (_, ingredient) => setBar(b => [...(b ?? []), ingredient]),
       });
-      sessionStorage.removeItem(IMPORT_TEXT_KEY);
+      clearImport();
       navigate({ pathname: `/recipes/${saved.id}`, search }, { state: { backToList: true } });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to save the recipe');
@@ -181,54 +235,65 @@ export default function RecipeImport() {
       <header className="import-head">
         <Link to={{ pathname: '/recipes', search }} state={{ backToList: true }} className="back-link">‹ Recipes</Link>
         <h1 className="page-title">{reviewing ? 'New recipes' : 'New recipe'} from something you found</h1>
-        <p className="muted">Paste one recipe or a whole list, and check it over. Nothing is saved until you say so.</p>
+        <p className="muted">Paste a recipe, a whole list or a YouTube link, and check it over. Nothing is saved until you say so.</p>
       </header>
 
       <nav className="import-tabs" aria-label="How to start">
-        <span className="import-tab" aria-current="page">Paste text</span>
-        <span className="import-tab import-tab--later" aria-disabled="true" title="Coming later">
-          Paste a link <span className="tag tag--plain">later</span>
-        </span>
+        <button type="button" className="import-tab" aria-current={link === null ? 'page' : undefined} onClick={() => setLink(null)}>Paste text</button>
+        <button type="button" className="import-tab" aria-current={link === null ? undefined : 'page'} onClick={() => { setReadNow(false); setLink(l => l ?? ''); }}>Paste a link</button>
         <Link className="import-tab" to={{ pathname: '/recipes/new', search }}>Start blank</Link>
       </nav>
 
+      {link !== null && (
+        <VideoLink link={link} onLink={setLink} readNow={readNow} onRead={openVideo} />
+      )}
+
+      {link === null && video && (
+        <div className="import-video">
+          <p>
+            From <a href={video.url} target="_blank" rel="noopener noreferrer">{video.title || video.url}</a>
+            {text.trim() ? <span className="muted">Kept as the source of what you save.</span> : (
+              <span role="status">
+                {video.title && 'There’s no recipe written in its description. '}
+                If it’s in the comments or on the screen, paste or type it here. The video stays its source.
+              </span>
+            )}
+          </p>
+          {/* The cards have their own Clear all, which asks first. */}
+          {!reviewing && <Button type="button" size="sm" onClick={startAgain}>Clear</Button>}
+        </div>
+      )}
+
       {reviewed !== null && bar && (
-        <div hidden={!reviewing}>
+        <div hidden={!reviewing || link !== null}>
           <ImportSeveral
-            key={reviewed}
-            paste={reviewed}
+            key={`${reviewed.video?.url} ${reviewed.paste}`}
+            paste={reviewed.paste}
+            video={reviewed.video}
             bar={bar}
             onIngredient={ingredient => setBar(b => [...(b ?? []), ingredient])}
-            onSaved={() => setText('')}
+            onSaved={() => { setText(''); setVideo(null); }}
             onBack={() => setReviewing(false)}
-            onMore={() => { setText(''); setReviewed(null); setReviewing(false); setNameTyped(null); setChoices({}); setNewCategories({}); }}
+            onMore={startAgain}
           />
         </div>
       )}
-      {reviewing && !bar && (loadError
+      {link === null && reviewing && !bar && (loadError
         ? <p role="alert" className="form-error">{loadError}</p>
         : <LoadingSpinner label="Loading your bar…" />)}
 
-      {!reviewing && <div className="import-grid">
+      {link === null && !reviewing && <div className={`import-grid${video && text ? ' import-grid--video' : ''}`}>
         <section className="card import-paste">
-          <label className="form-label" htmlFor="import-text">What you pasted</label>
+          <label className="form-label" htmlFor="import-text">{video ? 'Recipe text' : 'What you pasted'}</label>
           <textarea
             id="import-text"
             className="form-input import-text"
             value={text}
             onPaste={() => { pasted.current = true; }}
-            onChange={e => {
-              setText(e.target.value);
-              // A pasted list opens its drinks at once; one being typed waits for the button.
-              if (pasted.current && readRecipes(e.target.value).length > 1) review(e.target.value);
-              pasted.current = false;
-              setError(null);
-              // Cleared: the next paste is a new recipe, so forget choices made for this one.
-              if (!e.target.value.trim()) { setNameTyped(null); setChoices({}); setNewCategories({}); }
-            }}
+            onChange={onText}
             placeholder={PLACEHOLDER}
             spellCheck={false}
-            autoFocus
+            autoFocus={!video || !text}
           />
         </section>
 
@@ -253,7 +318,7 @@ export default function RecipeImport() {
                 {drinks.map((d, i) => <li key={i}>{d.name || 'No name yet'}</li>)}
               </ul>
               <div className="import-actions">
-                <Button type="button" variant="primary" onClick={() => review(text)}>Review {drinks.length} drinks</Button>
+                <Button type="button" variant="primary" onClick={() => review(text, video)}>Review {drinks.length} drinks</Button>
               </div>
             </>
           ) : !rows.length ? (

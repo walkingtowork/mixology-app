@@ -12,6 +12,11 @@ describe('which drinks start ticked', () => {
     expect(ticked([])).toEqual([true, true, false]);
     expect(ticked(['gimlet'])).toEqual([true, false, false]);
   });
+
+  it("is none of a video's", () => {
+    const cards = startCards(DRINKS, new Set(), BAR, { url: 'https://youtu.be/x', title: '' });
+    expect(cards.map(c => c.ticked)).toEqual([false, false, false]);
+  });
 });
 
 describe("what's wrong with a card", () => {
