@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { GLASSES, type CartType, type DrinkColor, type GlassType, type PictureType } from '../../types/cocktails';
+import { GLASSES, type CartType, type DrinkColor, type GarnishType, type GlassType, type PictureType } from '../../types/cocktails';
 import { drinkVar } from '../../utils/drinkColors';
 import GlassIcon from './GlassIcon';
 
@@ -113,14 +113,16 @@ const DRAWINGS: Record<CartType, ReactNode> = {
 const isGlass = (picture: PictureType): picture is GlassType => GLASSES.some(g => g.value === picture);
 
 /** An account picture: a glass, a bar cart or the shaker. Decorative, so name it beside it. */
-export default function PictureIcon({ picture, size, color }: {
+export default function PictureIcon({ picture, size, color, garnish }: {
   picture: PictureType;
   size: number;
   /** Colours the drink, a cart's paint or the shaker's metal. */
   color?: DrinkColor | '';
+  /** On a glass: as GlassIcon's. */
+  garnish?: GarnishType;
 }) {
   const tint = drinkVar(color);
-  if (isGlass(picture)) return <GlassIcon glass={picture} size={size} tooltip={false} liquid={tint} />;
+  if (isGlass(picture)) return <GlassIcon glass={picture} size={size} tooltip={false} liquid={tint} garnish={garnish} />;
   const paint = tint
     ? { '--cart-paint': tint, '--cart-paint-blue': tint, '--cart-silver': tint } as CSSProperties
     : undefined;

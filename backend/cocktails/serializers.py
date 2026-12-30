@@ -102,7 +102,7 @@ class RecipeSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Recipe
-        fields = ['id', 'name', 'description', 'notes', 'garnish', 'glass', 'color', 'source_url', 'ingredients']
+        fields = ['id', 'name', 'description', 'notes', 'garnish', 'garnish_art', 'glass', 'color', 'source_url', 'ingredients']
 
     def validate_ingredients(self, rows):
         """An ingredient appears once per recipe, as the database's unique constraint says.
@@ -143,6 +143,7 @@ class RecipeSerializer(serializers.ModelSerializer):
         instance.description = validated_data.get('description', instance.description)
         instance.notes = validated_data.get('notes', instance.notes)
         instance.garnish = validated_data.get('garnish', instance.garnish)
+        instance.garnish_art = validated_data.get('garnish_art', instance.garnish_art)
         instance.glass = validated_data.get('glass', instance.glass)
         instance.color = validated_data.get('color', instance.color)
         instance.source_url = validated_data.get('source_url', instance.source_url)

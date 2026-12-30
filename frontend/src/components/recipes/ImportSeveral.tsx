@@ -164,7 +164,7 @@ export default function ImportSeveral({ paste, video, bar, onIngredient, onSaved
             <li key={card.key} className={`several-card${card.ticked ? ' several-card--on' : ''}${owned ? ' several-card--owned' : ''}`}>
               <label className="several-top">
                 <input type="checkbox" checked={card.ticked} onChange={e => patch(card.key, { ticked: e.target.checked })} />
-                <DrinkGlass recipe={{ name: card.name, notes: card.notes, glass: card.read.glass, ingredients: measured(lines) }} size={42} tooltip />
+                <DrinkGlass recipe={{ name: card.name, notes: card.notes, garnish: card.garnish, glass: card.read.glass, ingredients: measured(lines) }} size={42} tooltip />
                 <span className="several-name">{name}</span>
               </label>
 

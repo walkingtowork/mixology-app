@@ -11,7 +11,7 @@ vi.mock('../../services/cocktailsApi');
 
 const part = (name: string) => ({ name, category: { name: 'Any' } });
 const drink = (name: string, ...parts: string[]): StarterDrink =>
-  ({ name, glass: 'rocks', ingredients: parts.map(p => ({ ingredient: part(p), amount: 1, unit: 'oz' })) });
+  ({ name, glass: 'rocks', garnish: 'Orange peel', ingredients: parts.map(p => ({ ingredient: part(p), amount: 1, unit: 'oz' })) });
 
 const negroni = drink('Negroni', 'Gin', 'Campari', 'Sweet vermouth');
 const bar: StarterBar = {

@@ -1,5 +1,5 @@
 import { createIngredient, createRecipe, updateRecipe } from '../../services/cocktailsApi';
-import type { DrinkColor, GlassType, Ingredient, Recipe, StockLevel, Unit } from '../../types/cocktails';
+import type { DrinkColor, GarnishType, GlassType, Ingredient, Recipe, StockLevel, Unit } from '../../types/cocktails';
 import type { Measured } from '../../utils/drinkColors';
 import { fold } from '../../utils/letters';
 import { optionName, type Line, type LineOption, type ResolvedLine } from './lineReader';
@@ -12,6 +12,8 @@ import { optionName, type Line, type LineOption, type ResolvedLine } from './lin
 export interface RecipeFields {
   name: string;
   garnish: string;
+  /** What it's drawn as. Blank: read from the garnish. */
+  garnishArt: GarnishType | '';
   glass: GlassType | '';
   /** Blank: worked out from the ingredients. */
   color: DrinkColor | '';
@@ -30,7 +32,7 @@ export function clearImport() {
   sessionStorage.removeItem(IMPORT_VIDEO_KEY);
 }
 
-export const EMPTY_FIELDS: RecipeFields = { name: '', garnish: '', glass: '', color: '', description: '', notes: '', sourceUrl: '' };
+export const EMPTY_FIELDS: RecipeFields = { name: '', garnish: '', garnishArt: '', glass: '', color: '', description: '', notes: '', sourceUrl: '' };
 
 /** How to create an ingredient the recipe names that the bar doesn't have yet. */
 export interface NewIngredientOptions {
@@ -100,6 +102,7 @@ export async function saveRecipe(
   const recipe: Omit<Recipe, 'id'> = {
     name: fields.name.trim(),
     garnish: fields.garnish.trim() || null,
+    garnish_art: fields.garnishArt,
     glass: fields.glass || null,
     color: fields.color,
     description: fields.description.trim() || null,

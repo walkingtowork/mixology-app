@@ -283,10 +283,9 @@ Needs a model: bottles need vision. Pasted recipes don't, after all: the built-i
 - [x] **Pick a glass automatically** (5) — built 2026-12-30 in `utils/drinkGlass.ts`: blank means Auto, which replaces
       "None" in the picker. It matches 10 of the 16 glasses the user had chosen, so it's a starting guess: don't pile
       on rules
-- [ ] **Choose a garnish for the glass** (5) — the user's idea, 2026-12-30: pick a glass and a garnish, since the
-      olive, cherry and pineapple drawn into some glasses don't suit every drink. Also cream on top (they liked it on
-      the Irish coffee), citrus, mint… Each glass would say where a garnish sits. Decide then: automatic from the
-      recipe's garnish text, like the glass and color; and whether plain is a choice
+- [x] **Choose a garnish for the glass** (5) — built 2026-12-30: fifteen pictures and None, chosen beside the Garnish
+      field, automatic from what's written there (`utils/drinkGarnish.ts`), plain when nothing is. One garnish to a
+      drink for now; no picture yet for a strawberry, a flower, ginger or a grapefruit
 - [x] **Rework the New recipe screen** (5) — built 2026-12-30, option B: write on the left, watch the drink take
       shape on the right with buttons for its glass and color (`recipes/DrinkPreview.tsx`). On a phone the drink is
       a small bar held at the top, with every field below it. Also the edit screen and the menu planner's drawer

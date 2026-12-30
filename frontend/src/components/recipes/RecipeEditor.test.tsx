@@ -198,6 +198,54 @@ describe('the drink beside the form', () => {
   });
 });
 
+describe('the garnish picture', () => {
+  const picture = () => screen.findByRole('button', { name: /^Garnish picture: / });
+
+  it('follows the garnish as it is written, and is saved as automatic', async () => {
+    const { user } = renderAt('/recipes/5/edit', editor);
+    expect(await picture()).toHaveAccessibleName('Garnish picture: Lemon peel');
+    await user.clear(screen.getByLabelText('Garnish'));
+    expect(await picture()).toHaveAccessibleName('Garnish picture: None');
+    await user.type(screen.getByLabelText('Garnish'), 'Brandied cherry');
+    expect(await picture()).toHaveAccessibleName('Garnish picture: Cherry');
+    expect(screen.getByRole('region', { name: 'Your drink' }).innerHTML).toContain('--glass-cherry');
+
+    await user.click(screen.getByRole('button', { name: /Save recipe/ }));
+    expect(api.updateRecipe).toHaveBeenCalledWith(5, expect.objectContaining({ garnish: 'Brandied cherry', garnish_art: '' }));
+  });
+
+  it('can be chosen instead, even with no garnish written', async () => {
+    vi.mocked(api.fetchRecipe).mockResolvedValue({ ...martini, garnish: null });
+    const { user } = renderAt('/recipes/5/edit', editor);
+    await user.click(await picture());
+    expect(screen.getByText('Auto goes by the garnish you write. With none, the glass is plain.')).toBeInTheDocument();
+    await user.click(within(screen.getByRole('radiogroup', { name: 'Garnish picture' })).getByRole('radio', { name: 'Olive' }));
+    expect(await picture()).toHaveAccessibleName('Garnish picture: Olive');
+    await user.click(screen.getByRole('button', { name: /Save recipe/ }));
+    expect(api.updateRecipe).toHaveBeenCalledWith(5, expect.objectContaining({ garnish: null, garnish_art: 'olive' }));
+  });
+
+  it('keeps a chosen one when the words change, until Auto is picked', async () => {
+    vi.mocked(api.fetchRecipe).mockResolvedValue({ ...martini, garnish_art: 'none' });
+    const { user } = renderAt('/recipes/5/edit', editor);
+    await user.type(await screen.findByLabelText('Garnish'), ', cherry');
+    expect(await picture()).toHaveAccessibleName('Garnish picture: None');
+    await user.click(await picture());
+    await user.click(screen.getByRole('radio', { name: 'Auto' }));
+    expect(await picture()).toHaveAccessibleName('Garnish picture: Lemon peel');
+  });
+
+  it('says so when there is no picture of what is written, and Escape closes the choice', async () => {
+    vi.mocked(api.fetchRecipe).mockResolvedValue({ ...martini, garnish: 'Candied ginger' });
+    const { user } = renderAt('/recipes/5/edit', editor);
+    await user.click(await picture());
+    expect(screen.getByText('Auto has no picture for that, so the glass is plain.')).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument();
+    expect(await picture()).toHaveFocus();
+  });
+});
+
 describe('saving', () => {
   it('saves every field and returns to the recipe with the list it came from', async () => {
     const { user } = renderAt('/recipes/5/edit?q=gin', editor);

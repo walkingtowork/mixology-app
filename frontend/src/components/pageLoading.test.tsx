@@ -53,7 +53,7 @@ describe('menu stats', () => {
     expect(screen.getByRole('button', { name: 'Refresh' })).toBeDisabled();
     expect(screen.getByText('This menu has no drinks yet')).toBeInTheDocument();
 
-    next.resolve(stats({ drinks: [{ recipe_id: 7, name: 'Negroni', notes: null, glass: 'rocks', color: '', ingredients: [], count: 0, on_menu: true }] }));
+    next.resolve(stats({ drinks: [{ recipe_id: 7, name: 'Negroni', notes: null, garnish: '', garnish_art: '', glass: 'rocks', color: '', ingredients: [], count: 0, on_menu: true }] }));
     expect(await screen.findByText('No orders yet')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Refresh' })).toBeEnabled();
     expect(api.fetchMenuStats).toHaveBeenLastCalledWith(3);

@@ -16,7 +16,7 @@ const ingredient = (id: number, name: string, stock_level: number) =>
 const gin = ingredient(1, 'Gin', 75);
 const yuzu = ingredient(2, 'Yuzu', 0);
 const recipe = (id: number, name: string, ...ings: Ingredient[]) => ({
-  id, name, description: null, notes: null, garnish: null, glass: null, color: '', source_url: null, menus: [],
+  id, name, description: null, notes: null, garnish: null, garnish_art: '', glass: null, color: '', source_url: null, menus: [],
   ingredients: ings.map(i => ({ id: id * 10 + i.id, ingredient: i, amount: 1.5, unit: 'oz' })),
 }) as LibraryRecipe;
 const martini = recipe(20, 'Martini', gin);

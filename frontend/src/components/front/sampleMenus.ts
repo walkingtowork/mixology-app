@@ -14,7 +14,9 @@ function sample(id: number, name: string, top: DecorationKey, bottom: Decoration
       id: i,
       order: i,
       recipe: {
-        id: i, name: drink, glass, color, description: null, notes: null, garnish: null, source_url: null,
+        id: i, name: drink, glass, color, description: null, notes: null, garnish_art: '', source_url: null,
+        // Only the coupes have one, as GlassIcon draws them on their own
+        garnish: glass === 'coupe' ? 'Cherry' : null,
         ingredients: ingredients.map((ingredient, n) => ({
           id: n, amount: 1, unit: 'oz',
           ingredient: { id: n, name: ingredient, category: null, is_generic: false, stock_level: 100, color: '' },

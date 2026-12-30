@@ -92,6 +92,7 @@ class Command(BaseCommand):
                 description=recipe.description,
                 notes=recipe.notes,
                 garnish=recipe.garnish,
+                garnish_art=recipe.garnish_art,
                 glass=recipe.glass,
                 color=recipe.color,
                 source_url=recipe.source_url,

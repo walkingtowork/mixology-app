@@ -218,6 +218,8 @@ class MenuViewSet(OwnerScopedMixin, viewsets.ModelViewSet):
                 # The stats page draws a glass per order. A blank glass or color is worked out from
                 # the name, method and ingredients.
                 'notes': recipe.notes,
+                'garnish': recipe.garnish,
+                'garnish_art': recipe.garnish_art,
                 'glass': recipe.glass,
                 'color': recipe.color,
                 'ingredients': RecipeIngredientSerializer(recipe.recipe_ingredients.all(), many=True).data,

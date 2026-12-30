@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { DRINK_COLOR_LABELS, GLASS_LABELS, GLASSES } from '../../types/cocktails';
 import { drinkVar, mixedColor, type Measured } from '../../utils/drinkColors';
+import { drinkGarnish } from '../../utils/drinkGarnish';
 import { autoGlass } from '../../utils/drinkGlass';
 import Button from '../ui/Button';
 import ColorPicker from '../ui/ColorPicker';
@@ -29,6 +30,7 @@ export default function DrinkPreview({ fields, poured, onChange }: {
   const color = fields.color || autoColor;
   const guess = autoGlass({ name: fields.name, notes: fields.notes, ingredients: poured });
   const glass = fields.glass || guess;
+  const garnish = drinkGarnish({ garnish: fields.garnish, garnish_art: fields.garnishArt });
 
   // Going back to the form closes the picker, which on a narrow screen lies over it.
   useEffect(() => {
@@ -63,7 +65,7 @@ export default function DrinkPreview({ fields, poured, onChange }: {
 
   return (
     <section className="preview" aria-label="Your drink" ref={box} onKeyDown={onKeyDown}>
-      <div className="preview-art"><GlassIcon glass={glass} size="100%" tooltip={false} liquid={drinkVar(color)} /></div>
+      <div className="preview-art"><GlassIcon glass={glass} size="100%" tooltip={false} liquid={drinkVar(color)} garnish={garnish} /></div>
       {/* The name and ingredients repeat what's in the form, so they aren't read out twice. */}
       <p className={`preview-name${fields.name.trim() ? '' : ' preview-name--blank'}`} aria-hidden="true">
         {fields.name.trim() || 'Your drink'}
@@ -82,8 +84,8 @@ export default function DrinkPreview({ fields, poured, onChange }: {
       {open === 'glass' && (
         <div className="preview-picker">
           <GlassPicker
-            label="Glass" options={GLASSES} value={fields.glass} onChange={g => onChange({ glass: g })} color={color}
-            none={{ label: 'Auto', art: <GlassIcon glass={guess} size={40} tooltip={false} liquid={drinkVar(color)} /> }}
+            label="Glass" options={GLASSES} value={fields.glass} onChange={g => onChange({ glass: g })} color={color} garnish={garnish}
+            none={{ label: 'Auto', art: <GlassIcon glass={guess} size={40} tooltip={false} liquid={drinkVar(color)} garnish={garnish} /> }}
           />
           <p className="editor-hint">Auto goes by the name, method and ingredients: {GLASS_LABELS[guess]}.</p>
         </div>

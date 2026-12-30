@@ -159,7 +159,7 @@ describe('guest order calls', () => {
 
 describe('recipe calls', () => {
   const recipe = {
-    name: 'Bramble', description: null, notes: null, garnish: null, glass: null, color: 'berry' as const,
+    name: 'Bramble', description: null, notes: null, garnish: null, garnish_art: 'cherry' as const, glass: null, color: 'berry' as const,
     source_url: 'https://example.com/bramble', ingredients: [],
   };
 

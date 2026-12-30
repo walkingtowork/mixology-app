@@ -56,6 +56,24 @@
   --glass-leaf: #7FA648;
   --glass-cherry: #B3243B;
 
+  /* Garnishes */
+  --garnish-orange: #F28C28;
+  --garnish-orange-flesh: #FFC27A;
+  --garnish-orange-pore: #D96E12;
+  --garnish-lemon: #F5CF3A;
+  --garnish-lemon-flesh: #FFF0A0;
+  --garnish-lemon-pore: #D9AC16;
+  --garnish-lime: #7FB23F;
+  --garnish-lime-flesh: #DDEFAE;
+  --garnish-pith: #FFF3D6;
+  --garnish-berry: #5B3A78;
+  --garnish-pimento: #D6452F;
+  --garnish-cinnamon: #A9622F;
+  --garnish-cinnamon-end: #D79A62;
+  --garnish-spice: #7A421C;
+  --garnish-spice-light: #A5632F;
+  --garnish-white: #FFFFFF; /* cream, sugar and salt */
+
   /* What's in a glass, when it isn't the plain --glass-liquid: one for each of DRINK_COLORS */
   --drink-clear: #DDECEE;
   --drink-cream: #FBEFD5;
