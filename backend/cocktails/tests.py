@@ -474,6 +474,13 @@ class RecipeAPITests(AuthenticatedAPITestCase):
         
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
+    def test_an_ingredient_can_be_counted(self):
+        """"1 egg" has no measure: it is stored as the unit "whole"."""
+        data = {'name': 'Flip', 'ingredients': [{'ingredient_id': self.gin.id, 'amount': 1, 'unit': 'whole'}]}
+        response = self.client.post('/api/recipes/', data, format='json')
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(response.data['ingredients'][0]['unit'], 'whole')
+
     def test_create_recipe_with_new_units(self):
         """Test that new unit types (tbsp, drops, spritz, rinse, pinch) work correctly."""
         url = '/api/recipes/'

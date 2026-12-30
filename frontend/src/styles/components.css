@@ -50,6 +50,7 @@
 .tag--ok { background: var(--primary-soft); color: var(--on-primary-soft); }
 .tag--info { background: var(--info-soft); color: var(--on-info-soft); }
 .tag--warm { background: var(--warm-soft); color: var(--on-warm-soft); }
+.tag--warn { background: var(--warn); color: var(--on-warn); }
 .tag--danger { background: var(--danger-soft); color: var(--on-danger-soft); }
 .tag--plain { background: var(--surface); color: var(--text); border: 2px solid var(--line); }
 

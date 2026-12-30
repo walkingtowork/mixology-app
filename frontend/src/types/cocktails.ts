@@ -1,4 +1,5 @@
-export type Unit = 'oz' | 'ml' | 'tsp' | 'tbsp' | 'barspoon' | 'dash' | 'drops' | 'spritz' | 'rinse' | 'pinch';
+/** 'whole' is something counted, not measured ("1 egg"): a word that's stored but never shown. */
+export type Unit = 'oz' | 'ml' | 'tsp' | 'tbsp' | 'barspoon' | 'dash' | 'drops' | 'spritz' | 'rinse' | 'pinch' | 'whole';
 
 /** Every glass the app knows, in display order. The one place a glass is named. */
 export const GLASSES = [
