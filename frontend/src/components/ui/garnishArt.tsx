@@ -15,24 +15,25 @@ interface Seat {
   bottom: number;
   /** How far the side leans in for each step down from the rim. */
   lean: number;
-  /** A strip of peel: its foot, its tip over the rim, how far it bows, and its width. */
+  /** A short strip of peel: its foot just under the surface, its tip a little over the rim, how far
+   *  it bows, and its width. */
   peel: [footX: number, footY: number, tipX: number, tipY: number, bow: number, width: number];
 }
 
 // A Record, so a glass added to GLASSES without a seat fails the type check.
 const SEATS: Record<GlassType, Seat> = {
-  rocks: { rim: [9, 31, 12], surface: [10.1, 29.9, 22.5], bottom: 33.4, lean: 0.08, peel: [14.6, 29, 30.4, 5, 2.6, 7.4] },
-  old_fashioned: { rim: [8, 32, 14], surface: [8.6, 31.4, 21], bottom: 29.5, lean: 0.06, peel: [14.6, 26.4, 31, 7, 2.4, 7.2] },
-  martini: { rim: [7, 33, 8], surface: [10.5, 29.5, 11.5], bottom: 21, lean: 0.97, peel: [19.6, 15.2, 31, 1.8, 0.5, 5.4] },
-  coupe: { rim: [7, 33, 12], surface: [8.3, 31.7, 14.5], bottom: 21.8, lean: 0.12, peel: [15.4, 18, 31, 4.4, 1.4, 6] },
-  nick_nora: { rim: [11.8, 28.2, 5], surface: [12.4, 27.6, 8.6], bottom: 18.4, lean: 0, peel: [17, 15, 27.2, -2, 1.2, 5.6] },
-  champagne_flute: { rim: [15, 25, 4], surface: [14.85, 25.15, 10], bottom: 22.6, lean: 0, peel: [18.6, 17.4, 24.6, -3, 0.4, 4.4] },
-  collins: { rim: [12.5, 27.5, 4], surface: [13, 27, 12], bottom: 33.4, lean: 0.04, peel: [17.4, 21.6, 27, -3, 1.4, 5.8] },
-  shot: { rim: [13, 27, 18], surface: [13.5, 26.5, 23], bottom: 29.5, lean: 0.08, peel: [17.4, 26.6, 26.6, 11.4, 1.2, 5] },
-  glencairn: { rim: [15, 25, 9], surface: [10.2, 29.8, 19.6], bottom: 28, lean: 0, peel: [16.6, 23, 24.4, 2, 1.1, 4.8] },
-  hurricane: { rim: [12.6, 27.4, 10], surface: [13.6, 26.4, 12.4], bottom: 33, lean: 0.42, peel: [18.8, 18, 26.8, 2.6, 0.2, 4.4] },
-  tiki_mug: { rim: [12.8, 27.2, 6.4], surface: [13.5, 26.5, 6.4], bottom: 36.8, lean: -0.03, peel: [17, 16, 25.6, -1.6, 1, 5.8] },
-  irish_coffee: { rim: [10.5, 24.5, 7], surface: [10.4, 24.6, 13], bottom: 27, lean: 0, peel: [14.8, 22.4, 24, 0, 1.4, 5.6] },
+  rocks: { rim: [9, 31, 12], surface: [10.1, 29.9, 22.5], bottom: 33.4, lean: 0.08, peel: [16.9, 25.5, 29, 7.2, 2, 7.4] },
+  old_fashioned: { rim: [8, 32, 14], surface: [8.6, 31.4, 21], bottom: 29.5, lean: 0.06, peel: [16.6, 24, 29.1, 9.2, 1.8, 7.2] },
+  martini: { rim: [7, 33, 8], surface: [10.5, 29.5, 11.5], bottom: 21, lean: 0.97, peel: [20.2, 14.5, 29.8, 3.2, 0.4, 5.4] },
+  coupe: { rim: [7, 33, 12], surface: [8.3, 31.7, 14.5], bottom: 21.8, lean: 0.12, peel: [16, 17.5, 27.8, 7.2, 1.1, 6] },
+  nick_nora: { rim: [11.8, 28.2, 5], surface: [12.4, 27.6, 8.6], bottom: 18.4, lean: 0, peel: [19, 11.6, 25.9, 0.2, 0.8, 5.6] },
+  champagne_flute: { rim: [15, 25, 4], surface: [14.85, 25.15, 10], bottom: 22.6, lean: 0, peel: [19.9, 13, 24, -0.8, 0.3, 4.4] },
+  collins: { rim: [12.5, 27.5, 4], surface: [13, 27, 12], bottom: 33.4, lean: 0.04, peel: [20, 15, 26.1, -0.8, 0.9, 5.8] },
+  shot: { rim: [13, 27, 18], surface: [13.5, 26.5, 23], bottom: 29.5, lean: 0.08, peel: [17.8, 26, 25.5, 13.2, 1, 5] },
+  glencairn: { rim: [15, 25, 9], surface: [10.2, 29.8, 19.6], bottom: 28, lean: 0, peel: [16.7, 22.6, 23.6, 4.2, 1, 4.8] },
+  hurricane: { rim: [12.6, 27.4, 10], surface: [13.6, 26.4, 12.4], bottom: 33, lean: 0.42, peel: [20.2, 15.4, 25.4, 5.2, 0.1, 4.4] },
+  tiki_mug: { rim: [12.8, 27.2, 6.4], surface: [13.5, 26.5, 6.4], bottom: 36.8, lean: -0.03, peel: [20.2, 9.4, 24, 1.6, 0.4, 5.8] },
+  irish_coffee: { rim: [10.5, 24.5, 7], surface: [10.4, 24.6, 13], bottom: 27, lean: 0, peel: [17.4, 16, 23.1, 2.2, 0.9, 5.6] },
 };
 
 /** Where in the drawing of a glass each part of its garnish goes. */
@@ -95,7 +96,7 @@ function peel(glass: GlassType, fruit: Citrus, id: string, pour?: Pour) {
         {/* The part under the surface, seen through the drink */}
         <g opacity=".32">{pour?.()}</g>
       </g>
-      <path d={outline} fill="none" {...ink(1.3)} />
+      <path d={outline} fill="none" {...ink(1.2)} />
     </>
   );
 }
