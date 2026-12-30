@@ -19,12 +19,15 @@ export const isVideoLink = (text: string) =>
 
 const HOW_TO_RE = /^how to (?:make|mix)\s+/i;
 /** "The perfect", "an easy". A plain "The" is only dropped after "How to make": The Last Word keeps its own. */
-const PRAISE_RE = /^(?:(?:an?|the|my)\s+)?(?:(?:perfect|best|ultimate|easy|great|proper|real)(?:\s+|$))+/i;
+const PRAISE_RE = /^(?:(?:an?|the|my)\s+)?(?:(?:perfect|best|ultimate|classic|easy|great|proper|real)(?:\s+|$))+/i;
 const ARTICLE_RE = /^(?:an?|the|my)\s+/i;
 const RECIPE_RE = /\s+(?:(?:cocktail|drink)\s+)?recipe$|\s+(?:cocktail|drink)$/i;
 const ENDING_RE = /\s+(?:the right way|at home|like a pro|in \d+ \w+)$/i;
 /** "6 Winter Cocktails", "How to Drink": a list or a channel, not a drink. */
 const NOT_A_DRINK_RE = /\b(?:cocktails|drinks|recipes)$|^how to\b/i;
+
+/** What's left of "Original Cocktail" or "A Winter Drink": what kind of drink, not which. */
+const KIND_RE = /^(?:(?:an?|the|my|our|new|original|classic|modern|favou?rite|signature|winter|spring|summer|fall|autumn|holiday|christmas|party)(?:\s+|$))+$/i;
 
 /** The drink a video's title names ("How to Make the Perfect Daiquiri | Derek's Drinks"), or null if it isn't clear. */
 export function drinkInTitle(title: string): string | null {
@@ -38,13 +41,13 @@ export function drinkInTitle(title: string): string | null {
     if (NOT_A_DRINK_RE.test(name)) return '';
     name = name.replace(RECIPE_RE, '').replace(PRAISE_RE, '');
     if (HOW_TO_RE.test(part)) name = name.replace(ARTICLE_RE, '');
-    return /\p{L}/u.test(name) && name.split(' ').length <= 6 ? name.charAt(0).toUpperCase() + name.slice(1) : '';
+    return /\p{L}/u.test(name) && !KIND_RE.test(name) && name.split(' ').length <= 6 ? name.charAt(0).toUpperCase() + name.slice(1) : '';
   };
   // The clearest first: "How to make…", then "… recipe", then a title that starts with a few words
   const likely = [
     ...parts.filter(p => HOW_TO_RE.test(p)),
     ...parts.filter(p => RECIPE_RE.test(p)),
-    ...parts.slice(0, 1).filter(p => p.split(' ').length <= 4),
+    ...parts.slice(0, KIND_RE.test(parts[0].replace(RECIPE_RE, '')) ? 2 : 1).filter(p => p.split(' ').length <= 4),
   ];
   return likely.map(nameIn).find(Boolean) ?? null;
 }

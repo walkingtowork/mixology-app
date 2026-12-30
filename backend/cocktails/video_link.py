@@ -75,7 +75,8 @@ def fetch_video(id):
         # A wrong key (400), the API not switched on or the day's quota used up (403)
         with error:
             logger.error('YouTube refused a video lookup: %s %s', error.code, error.read(600).decode(errors='replace'))
-        raise VideoUnavailable()
+        # Trying again soon wouldn't help with any of those.
+        raise VideoUnavailable("YouTube links aren't working right now. You can paste the recipe instead.")
     except (OSError, HTTPException, ValueError) as error:
         logger.warning('YouTube lookup failed: %r', error)
         raise VideoUnavailable()

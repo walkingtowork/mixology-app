@@ -41,6 +41,13 @@ describe('drinkInTitle', () => {
     ['Paper Plane Cocktail Recipe - Modern Classic', 'Paper Plane'],
     ['🍸 Clover Club 🍸 #shorts', 'Clover Club'],
     ['Espresso Martini: The Best Recipe', 'Espresso Martini'],
+    // Real titles
+    ['How to Make the Perfect Classic Daiquiri', 'Daiquiri'],
+    ['Original Cocktail: Winter Welcome', 'Winter Welcome'],
+    ["The Elk's Own - a perfect winter drink", "The Elk's Own"],
+    ['5 WINTER COCKTAILS to try this holiday season!', null],
+    ['5 Favorite Daiquiris EVERYONE should make', null],
+    ['5 Easy Gin Cocktails | Educated Barfly', null],
     ['6 Winter Cocktails', null],
     ['I tried every margarita so you don’t have to', null],
     ['', null],
