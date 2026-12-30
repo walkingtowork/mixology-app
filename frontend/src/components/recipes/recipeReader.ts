@@ -1,6 +1,6 @@
 import type { GlassType } from '../../types/cocktails';
 import { readGlass } from '../../utils/drinkGlass';
-import { readLine, type ReadLine } from './lineReader';
+import { prepNote, readLine, type ReadLine, splitPrep } from './lineReader';
 
 /*
  * Reads a whole recipe pasted from a website, a message or notes (design/redesign-spec.md,
@@ -105,6 +105,7 @@ function readTidied(lines: string[], title?: string): ReadRecipe {
   const ingredients: ReadIngredient[] = [];
   const before: string[] = [];   // lines above the first ingredient, other than the name
   const after: string[] = [];    // the method and anything else
+  const preps: string[] = [];    // what ingredient lines say about preparing them
 
   for (const line of lines) {
     if (HEADINGS.test(line)) continue;
@@ -122,7 +123,12 @@ function readTidied(lines: string[], title?: string): ReadRecipe {
 
     const read = readLine(line);
     // A line of only words isn't an ingredient, even if it starts with "a" or "one".
-    if (isIngredient(line, read)) { ingredients.push({ ...read, line }); continue; }
+    if (isIngredient(line, read)) {
+      const note = prepNote(line);
+      if (note && !preps.includes(note)) preps.push(note);
+      ingredients.push({ ...read, line: splitPrep(line).line });
+      continue;
+    }
 
     if (!name && !ingredients.length && couldBeName(line)) { name = tidyName(line); continue; }
     (ingredients.length ? after : before).push(line);
@@ -137,7 +143,7 @@ function readTidied(lines: string[], title?: string): ReadRecipe {
     glass: glass?.glass ?? null,
     glassFrom: glass?.from ?? null,
     mixed: readMixed(method),
-    notes: [...after, ...before].join('\n'),
+    notes: [...preps, ...after, ...before].join('\n'),
     sourceUrl,
   };
 }

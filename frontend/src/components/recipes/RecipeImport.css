@@ -214,15 +214,11 @@ textarea.form-input.import-text {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 18px;
+  gap: 8px;
 }
 
 .several-head .section-title {
   flex: 1;
-}
-
-.several-head .link-button {
-  min-height: 36px;
 }
 
 .several-grid {
@@ -251,6 +247,21 @@ textarea.form-input.import-text {
 
 .several-card--on {
   box-shadow: 0 0 0 3px var(--primary), var(--lip-card);
+}
+
+/* Ticked, though it's already in the library: saving makes a second copy. */
+.several-card--on.several-card--owned {
+  box-shadow: 0 0 0 3px var(--warn), var(--lip-card);
+}
+
+.several-card--owned .several-top input {
+  accent-color: var(--warn);
+}
+
+.several-save .several-again {
+  color: var(--warn);
+  font-size: 0.88rem;
+  font-weight: 800;
 }
 
 .several-top {
@@ -404,10 +415,6 @@ textarea.form-input.import-text {
 @container import (max-width: 560px) {
   .several-grid {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .several-head {
-    justify-content: space-between;
   }
 
   .several-head .section-title {

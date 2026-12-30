@@ -290,6 +290,9 @@ vision.
       olive, cherry and pineapple drawn into some glasses don't suit every drink. Also cream on top (they liked it on
       the Irish coffee), citrus, mint… Each glass would say where a garnish sits. Decide then: automatic from the
       recipe's garnish text, like the glass and color; and whether plain is a choice
+- [ ] **Rework the New recipe screen** (5) — the user, 2026-12-30: now that a drink's glass and color are picked
+      automatically, the screen can be simpler. Come back to it once PR #73 and the glasses PR are merged. Start with
+      options to look at
 - [ ] **Import from a YouTube link** (5) — agreed 2026-12-29, after the import above; turns on the "Paste a
       link" tab. The backend asks the YouTube Data API for the description (a free key, in Railway;
       YouTube's rules forbid reading the page itself). One drink opens in today's preview, several in

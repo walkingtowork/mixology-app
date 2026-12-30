@@ -197,7 +197,7 @@ export default function RecipeImport() {
             onIngredient={ingredient => setBar(b => [...(b ?? []), ingredient])}
             onSaved={() => setText('')}
             onBack={() => setReviewing(false)}
-            onMore={() => { setReviewed(null); setReviewing(false); }}
+            onMore={() => { setText(''); setReviewed(null); setReviewing(false); setNameTyped(null); setChoices({}); setNewCategories({}); }}
           />
         </div>
       )}

@@ -11,11 +11,12 @@ import { readRecipes, type ReadRecipe } from './recipeReader';
 
 export interface DrinkCard {
   key: string;
-  /** As pasted: the glass, notes and link are taken from here. */
+  /** As pasted: the glass and link are taken from here. */
   read: ReadRecipe;
   ticked: boolean;
   name: string;
   garnish: string;
+  notes: string;
   /** The last one is blank, for adding an ingredient (IngredientLines). */
   lines: Line[];
   /** Lines whose problem shows while editing. */
@@ -33,7 +34,7 @@ export function startCards(paste: string, have: ReadonlySet<string>): DrinkCard[
     const ticked = !name || !seen.has(name);
     seen.add(name);
     return {
-      key: `drink-${i}`, read, ticked, name: read.name, garnish: read.garnish,
+      key: `drink-${i}`, read, ticked, name: read.name, garnish: read.garnish, notes: read.notes,
       lines: [...read.ingredients.map(ing => newLine(ing.line)), newLine()],
       shown: new Set<string>(),
     };

@@ -161,6 +161,8 @@ Several recipes in one paste (2026-12-30, `recipes/ImportSeveral.tsx`) open as c
 desktop, two on a tablet and one on a phone, with a Save bar held at the bottom. A card shows every
 ingredient, marks new ones, and says what was pasted where it matched something looser ("Scotch for
 “blended scotch”"). Edit opens the recipe form's own ingredient lines inside the card.
+One you already have starts unticked with a solid `--warn` tag; ticking it turns its border the same
+colour instead of green, and the Save bar says it will add a second copy.
 
 ## Build order (each a PR, tested, as with the earlier work)
 

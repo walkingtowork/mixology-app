@@ -201,7 +201,7 @@ Sloe Gin Sour
     expect(await screen.findByText('3 drinks found')).toBeInTheDocument();
     expect(await box('Gold Rush')).toBeChecked();
     expect(await box('The Rum Hot Toddy')).not.toBeChecked();
-    expect(within(await card('The Rum Hot Toddy')).getByText('You have this')).toBeInTheDocument();
+    expect(within(await card('The Rum Hot Toddy')).getByText('You already have this')).toBeInTheDocument();
     const bawn = within(await card('Colleen Bawn'));
     expect(bawn.getByText(/^Egg/).closest('li')).toHaveTextContent(/^1Egg new$/);   // counted, with no unit shown
     expect(bawn.getByText('2 new')).toBeInTheDocument();
@@ -273,10 +273,44 @@ Sloe Gin Sour
   it('keeps what was ticked and fixed when you look at the paste again', async () => {
     const { user } = await pasteIn(SEVERAL);
     await user.click(await box('Gold Rush'));
-    await user.click(screen.getByRole('button', { name: 'Change what you pasted' }));
+    await user.click(screen.getByRole('button', { name: 'Edit pasted text' }));
     expect(screen.getByLabelText('What you pasted')).toHaveValue(SEVERAL);
     await user.click(screen.getByRole('button', { name: 'Review 3 drinks' }));
     expect(await box('Gold Rush')).not.toBeChecked();
+  });
+
+  it('warns before saving a second copy of one you have', async () => {
+    const { user } = await pasteIn(SEVERAL);
+    expect(await screen.findByText(/of 3 ticked/)).toBeInTheDocument();
+    expect(screen.queryByText(/saving adds a second copy/)).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Tick all' }));
+    expect(screen.getByText('1 you already have: saving adds a second copy')).toBeInTheDocument();
+  });
+
+  it('clears everything, once you say so', async () => {
+    const { user } = await pasteIn(SEVERAL);
+    await user.click(await screen.findByRole('button', { name: 'Clear all' }));
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(await box('Gold Rush')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Clear all' }));
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Clear all' }));
+    expect(screen.getByLabelText('What you pasted')).toHaveValue('');
+    expect(sessionStorage.getItem(IMPORT_TEXT_KEY)).toBeNull();
+  });
+
+  it('puts how to cut an ingredient in the notes, which can be changed before saving', async () => {
+    const { user } = await pasteIn(`${SEVERAL}\n\nBlackberry Smash\n2 oz bourbon\n4 lemon slices cut in 1/2 (remove seeds)`);
+    const smash = within(await card('Blackberry Smash'));
+    expect(smash.getByText(/Lemon slices: cut in 1\/2, remove seeds/)).toBeInTheDocument();
+    await user.click(smash.getByRole('button', { name: 'Edit Blackberry Smash' }));
+    await user.type(smash.getByLabelText('Next ingredient'), '1/2 whole lime, sliced into 8ths{Enter}');
+    expect(smash.getByLabelText('Method and notes')).toHaveValue('Lemon slices: cut in 1/2, remove seeds\nLime: sliced into 8ths');
+    await user.type(smash.getByLabelText('Method and notes'), '\nShake hard.');
+    await user.click(screen.getByRole('button', { name: 'Save 3 recipes' }));
+    await screen.findByRole('heading', { name: '3 recipes saved' });
+    const sent = vi.mocked(api.createRecipe).mock.calls.at(-1)![0];
+    expect(sent.notes).toBe('Lemon slices: cut in 1/2, remove seeds\nLime: sliced into 8ths\nShake hard.');
+    expect(sent.ingredients.slice(1)).toMatchObject([{ amount: 4, unit: 'whole' }, { amount: 0.5, unit: 'whole' }]);
   });
 
   it("still opens when it can't tell which drinks you have", async () => {

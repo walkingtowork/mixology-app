@@ -13,7 +13,7 @@ import LoadingSpinner from '../ui/LoadingSpinner';
 import IngredientLines from './IngredientLines';
 import { fold } from '../../utils/letters';
 import { formatAmount } from './library';
-import { newLine, resolveLines, writeLine, type Line } from './lineReader';
+import { addNote, newLine, resolveLines, writeLine, type Line } from './lineReader';
 import { EMPTY_FIELDS, measured, repeatedIngredient, repeatedMessage, saveRecipe, type ReadyLine, type RecipeDraft, type RecipeFields } from './recipeDraft';
 import './RecipeEditor.css';
 
@@ -249,6 +249,10 @@ export default function RecipeForm({ recipeId, draft, className = '', back, back
         onChange={setLines}
         shown={shown}
         onShownChange={setShown}
+        onNote={note => {
+          setFields(f => ({ ...f, notes: addNote(f.notes, note) }));
+          setShowDetails(true);   // so a phone shows where the words went
+        }}
       />
       {linesError && <p role="alert" className="form-error">{linesError}</p>}
     </section>

@@ -3,7 +3,7 @@ import { flushSync } from 'react-dom';
 import type { KeyboardEvent } from 'react';
 import type { Ingredient } from '../../types/cocktails';
 import { formatAmount } from './library';
-import { newLine, optionName, resolveLines, writeLine, type Line, type LineOption, type ResolvedLine } from './lineReader';
+import { newLine, optionName, prepNote, resolveLines, splitPrep, writeLine, type Line, type LineOption, type ResolvedLine } from './lineReader';
 
 interface Props {
   lines: Line[];
@@ -13,6 +13,8 @@ interface Props {
   /** Lines whose problem should show now: tried to commit, left, or tried to save. */
   shown: ReadonlySet<string>;
   onShownChange: (update: (shown: Set<string>) => Set<string>) => void;
+  /** Something typed about preparing an ingredient ("Lemon slices: cut in half"), for the recipe's notes. */
+  onNote: (note: string) => void;
 }
 
 /**
@@ -24,7 +26,7 @@ interface Props {
  * The last line is where the next ingredient is typed, and its input stays put: committing
  * it adds a row above and empties it, so focus never moves and fast typing loses nothing.
  */
-export default function IngredientLines({ lines, ingredients, onChange, shown, onShownChange }: Props) {
+export default function IngredientLines({ lines, ingredients, onChange, shown, onShownChange, onNote }: Props) {
   /** The line being edited, and how it was before, for Escape. */
   const [editing, setEditing] = useState<{ key: string; original: Line } | null>(null);
   const resolved = resolveLines(lines, ingredients);
@@ -42,7 +44,11 @@ export default function IngredientLines({ lines, ingredients, onChange, shown, o
    * blur) changes nothing.
    */
   const commit = (key: string) => {
-    const isComposer = lines.at(-1)?.key === key;
+    const at = lines.findIndex(l => l.key === key);
+    const isComposer = at === lines.length - 1;
+    // A line keeps only the ingredient, so what it says about preparing it moves to the notes.
+    const note = at >= 0 && !resolved[at].error ? prepNote(lines[at].text) : '';
+    if (note) onNote(note);
     onChange(cur => {
       const index = cur.findIndex(l => l.key === key);
       const r = index >= 0 ? resolveLines(cur, ingredients)[index] : null;
@@ -189,6 +195,7 @@ function LineEditor({ id, line, resolved: r, blank, problem, hintId, onText, onP
   const chosenIndex = r.chosen ? r.options.findIndex(o => optionName(o) === optionName(r.chosen!)) : -1;
   const others = r.options.map((o, i) => ({ o, i })).filter(({ i }) => i !== chosenIndex).slice(0, 3);
   const typing = Boolean(line.text.trim());
+  const { prep } = splitPrep(line.text);
   return (
     <div className="line-editing">
       <input
@@ -216,6 +223,7 @@ function LineEditor({ id, line, resolved: r, blank, problem, hintId, onText, onP
               {r.chosen.kind === 'new' ? `New ingredient: ${r.chosen.name}` : r.chosen.ingredient.name} ↵
             </span>
           )}
+          {prep && <span className="tag tag--plain">In the notes: {prep}</span>}
           {others.length > 0 && <span className="line-reads-or">or</span>}
           {others.map(({ o, i }) => (
             <button
