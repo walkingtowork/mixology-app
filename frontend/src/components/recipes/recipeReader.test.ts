@@ -195,3 +195,36 @@ describe('reading several recipes from one paste', () => {
     expect(readRecipes(text)).toEqual([readRecipe(text)]);
   });
 });
+
+describe('a line in the middle of a recipe that is hard to read', () => {
+  const list = (line: string) => `GOLD RUSH
+2 oz bourbon
+¾ oz lemon juice
+
+WHISKEY SMASH
+3-4 mint leaves
+${line}
+2 oz bourbon
+¾ oz simple syrup
+
+WHISKEY SOUR
+2 oz bourbon
+¾ oz lemon juice`;
+  const names = (text: string) => readRecipes(text).map(d => d.name);
+
+  it('reads an amount in words as an ingredient', () => {
+    const smash = readRecipes(list('Half a lemon (quartered)'))[1];
+    expect(smash).toMatchObject({ name: 'Whiskey Smash', notes: 'Lemon: quartered' });
+    expect(smash.ingredients.map(i => i.amount)).toEqual([3, 0.5, 2, 0.75]);
+  });
+
+  it("isn't taken for a drink's name, and is kept in the notes", () => {
+    expect(names(list('Plenty of mint'))).toEqual(['Gold Rush', 'Whiskey Smash', 'Whiskey Sour']);
+    expect(readRecipes(list('Plenty of mint'))[1].notes).toBe('Plenty of mint');
+    expect(names(list('1 oz lime juice\nPlenty of mint'))).toEqual(['Gold Rush', 'Whiskey Smash', 'Whiskey Sour']);
+  });
+
+  it('still starts a new drink where a list leaves out the blank line', () => {
+    expect(names('Gold Rush\n2 oz bourbon\n1 oz lemon juice\nDaiquiri\n2 oz rum\n1 oz lime juice')).toEqual(['Gold Rush', 'Daiquiri']);
+  });
+});

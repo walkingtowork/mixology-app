@@ -192,11 +192,23 @@ export function readRecipes(text: string): ReadRecipe[] {
     return above.find(k => !lines[k - 1] && isTitle(lines[k])) ?? null;
   };
 
+  // Most lists leave a blank line above each name, and many write the names in capitals.
+  const isCapitals = (line: string) => line === line.toUpperCase();
+  const names = lines.filter((line, i) => line && !lines[i - 1] && ingredient[i + 1] && isTitle(line));
+  const inCapitals = names.length > 1 && names.every(isCapitals);
+  /** An ingredient we couldn't read ("Plenty of mint") rather than a name: right in the middle of the
+   *  lines, and either too soon for another drink or not written like the other names. */
+  const isStray = (title: number, ingredientsSoFar: number) =>
+    title > 0 && ingredient[title - 1] && !isHeading(raw[title])
+    && (ingredientsSoFar < 2 || (inCapitals && !isCapitals(lines[title])));
+
   const drinks: { title: number | null; start: number }[] = [];
   let previous = -1;
   lines.forEach((_, i) => {
     if (!ingredient[i]) return;
-    const title = i === previous + 1 && previous >= 0 ? null : titleBetween(previous + 1, i);
+    const found = i === previous + 1 && previous >= 0 ? null : titleBetween(previous + 1, i);
+    const soFar = drinks.length ? ingredient.slice(drinks.at(-1)!.start, i).filter(Boolean).length : 0;
+    const title = found !== null && isStray(found, soFar) ? null : found;
     if (title !== null || previous < 0) drinks.push({ title, start: title ?? i });
     previous = i;
   });
