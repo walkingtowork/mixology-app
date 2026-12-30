@@ -12,7 +12,7 @@ import { drinkGlass } from '../../utils/drinkGlass';
 import { fold } from '../../utils/letters';
 import ImportSeveral from './ImportSeveral';
 import { formatAmount, formatMeasure } from './library';
-import { namesIngredient, newLine, optionName, resolveLines, writeLine, type LineOption } from './lineReader';
+import { addNote, bottleNote, namesIngredient, newLine, optionName, resolveLines, writeLine, type LineOption } from './lineReader';
 import { EMPTY_FIELDS, IMPORT_TEXT_KEY, measured, repeatedIngredient, repeatedMessage, saveRecipe, type ReadyLine, type RecipeDraft, type RecipeFields } from './recipeDraft';
 import { readRecipes, type ReadIngredient } from './recipeReader';
 import './RecipeImport.css';
@@ -114,7 +114,9 @@ export default function RecipeImport() {
   const twice = repeatedIngredient(rows);
   const poured = measured(rows.map(r => ({ ...r.read, chosen: r.chosen })));
   const color = mixedColor(poured);
-  const glass = drinkGlass({ name, notes: read.notes, glass: read.glass, ingredients: poured });
+  const bottles = rows.map(r => (r.error ? '' : bottleNote(r.chosen, r.read.rest)));
+  const notes = addNote(bottles.filter(Boolean).join('\n'), read.notes);
+  const glass = drinkGlass({ name, notes, glass: read.glass, ingredients: poured });
   const unreadable = rows.filter(r => r.error).length;
 
   const fields = (): RecipeFields => ({
@@ -122,7 +124,7 @@ export default function RecipeImport() {
     name: name.trim(),
     garnish: read.garnish,
     glass: read.glass ?? '',
-    notes: read.notes,
+    notes,
     sourceUrl: read.sourceUrl,
   });
   const newIngredient = (n: string) => ({ stock_level: 0 as const, category_id: newCategories[fold(n)] ?? null });
@@ -157,10 +159,12 @@ export default function RecipeImport() {
   const editFirst = () => {
     const draft: RecipeDraft = {
       fields: fields(),
-      lines: rows.map(r => (r.chosen && !r.error
+      lines: rows.map((r, i) => (r.chosen && !r.error
         ? {
           text: writeLine(r.read.amount!, r.read.unit!, optionName(r.chosen), formatAmount),
           pinnedId: r.chosen.kind === 'ingredient' ? r.chosen.ingredient.id : null,
+          from: { name: optionName(r.chosen), written: r.read.rest },
+          note: bottles[i],
         }
         : { text: r.read.line, pinnedId: null })),
       newIngredients: Object.fromEntries(newNames.map(n => [fold(n), newIngredient(n)])),
@@ -344,10 +348,10 @@ export default function RecipeImport() {
               )}
 
               {read.garnish && <p className="import-garnish"><span className="form-label">Garnish</span> {read.garnish}</p>}
-              {read.notes && (
+              {notes && (
                 <div className="import-notes">
                   <span className="form-label">Notes</span>
-                  <p>{read.notes}</p>
+                  <p>{notes}</p>
                 </div>
               )}
               {read.sourceUrl && <p className="import-garnish"><span className="form-label">Source</span> {read.sourceUrl}</p>}

@@ -313,6 +313,37 @@ Sloe Gin Sour
     expect(sent.ingredients.slice(1)).toMatchObject([{ amount: 4, unit: 'whole' }, { amount: 0.5, unit: 'whole' }]);
   });
 
+  it('keeps a bottle it matched to something broader in the notes, and lets you change your mind until you save', async () => {
+    const { user } = await pasteIn(`${SEVERAL}\n\nBlackberry Smash\n2 oz Elijah Craig bourbon\n1 oz lemon juice\nShake.`);
+    const smash = within(await card('Blackberry Smash'));
+    await user.click(smash.getByRole('button', { name: 'Edit Blackberry Smash' }));
+    const notes = smash.getByLabelText('Method and notes');
+    expect(notes).toHaveValue('Bourbon: Elijah Craig bourbon\nShake.');
+
+    // Clicking in and out settles on Bourbon, and the bottle can still be chosen after
+    await user.click(smash.getByRole('button', { name: 'Edit 2 oz Bourbon' }));
+    await user.click(notes);
+    await user.click(smash.getByRole('button', { name: 'Edit 2 oz Bourbon' }));
+    expect(smash.getByLabelText('Ingredient line')).toHaveValue('2 oz Bourbon');
+    await user.click(smash.getByRole('button', { name: '+ new "Elijah Craig bourbon"' }));
+    await user.click(notes);
+    expect(smash.getByRole('button', { name: 'Edit 2 oz Elijah Craig bourbon' })).toBeInTheDocument();
+    expect(notes).toHaveValue('Shake.');
+
+    // and back, and forward again
+    await user.click(smash.getByRole('button', { name: 'Edit 2 oz Elijah Craig bourbon' }));
+    await user.click(smash.getByRole('button', { name: 'Bourbon' }));
+    await user.click(notes);
+    expect(notes).toHaveValue('Shake.\nBourbon: Elijah Craig bourbon');
+    await user.click(smash.getByRole('button', { name: 'Edit 2 oz Bourbon' }));
+    await user.click(smash.getByRole('button', { name: '+ new "Elijah Craig bourbon"' }));
+
+    await user.click(screen.getByRole('button', { name: 'Save 3 recipes' }));
+    await screen.findByRole('heading', { name: '3 recipes saved' });
+    expect(api.createIngredient).toHaveBeenCalledWith('Elijah Craig bourbon', { stock_level: 0 });
+    expect(vi.mocked(api.createRecipe).mock.calls.at(-1)![0].notes).toBe('Shake.');
+  });
+
   it("still opens when it can't tell which drinks you have", async () => {
     vi.mocked(api.fetchRecipes).mockRejectedValue(new Error('500'));
     await pasteIn(SEVERAL);

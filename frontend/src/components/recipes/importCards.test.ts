@@ -8,14 +8,14 @@ const DRINKS = 'Martini\n2 oz gin\n1 oz dry vermouth\n\nThe Gimlet\n2 oz gin\n1 
 
 describe('which drinks start ticked', () => {
   it('leaves out ones you have, and a second one of the same name', () => {
-    const ticked = (have: string[]) => startCards(DRINKS, new Set(have.map(drinkName))).map(c => c.ticked);
+    const ticked = (have: string[]) => startCards(DRINKS, new Set(have.map(drinkName)), BAR).map(c => c.ticked);
     expect(ticked([])).toEqual([true, true, false]);
     expect(ticked(['gimlet'])).toEqual([true, false, false]);
   });
 });
 
 describe("what's wrong with a card", () => {
-  const [card] = startCards(DRINKS, new Set());
+  const [card] = startCards(DRINKS, new Set(), BAR);
 
   it('is nothing when every line reads', () => {
     expect(readCard(card, BAR)).toMatchObject({ newNames: ['Dry vermouth'], toCheck: 0, problem: null, note: null });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Ingredient } from '../../types/cocktails';
-import { exactIngredient, matchIngredients, newLine, optionName, prepNote, readLine, resolveLine, resolveLines, writeLine } from './lineReader';
+import { bottleNote, exactIngredient, matchIngredients, newLine, noteLine, optionName, prepNote, readLine, resolveLine, resolveLines, writeLine } from './lineReader';
 
 const ing = (id: number, name: string) => ({ id, name, category: null, is_generic: false, stock_level: 75 }) as Ingredient;
 const BAR = [
@@ -204,5 +204,27 @@ describe('how to prepare an ingredient', () => {
   ])('comes off "%s" for the notes', (line, amount, rest, note) => {
     expect(readLine(line)).toMatchObject({ amount, rest });
     expect(prepNote(line)).toBe(note);
+  });
+});
+
+describe('the bottle a recipe asked for', () => {
+  const at = (text: string) => { const line = newLine(text); return { line, resolved: resolveLines([line], BAR)[0] }; };
+  const note = (text: string) => { const { resolved } = at(text); return bottleNote(resolved.chosen, resolved.written); };
+
+  it.each([
+    ['2 oz Elijah Craig bourbon', 'Bourbon: Elijah Craig bourbon'],
+    ['2 oz fresh lime juice', ''],
+    ['2 dashes Angostura', ''],   // the bar's name says more
+    ['1 oz rich simple syrup', ''],
+    ['2 oz Campari', ''],         // new, so it keeps its own name
+  ])('"%s" notes "%s"', (text, expected) => {
+    expect(note(text)).toBe(expected);
+  });
+
+  it('is not put back once deleted from the notes, unless the line changes', () => {
+    const { line, resolved } = at('2 oz Elijah Craig bourbon');
+    const first = noteLine('Stir.', line, resolved);
+    expect(first.notes).toBe('Stir.\nBourbon: Elijah Craig bourbon');
+    expect(noteLine('Stir.', { ...line, note: first.note }, resolved).notes).toBe('Stir.');
   });
 });

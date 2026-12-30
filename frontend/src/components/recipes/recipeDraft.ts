@@ -2,7 +2,7 @@ import { createIngredient, createRecipe, updateRecipe } from '../../services/coc
 import type { DrinkColor, GlassType, Ingredient, Recipe, StockLevel, Unit } from '../../types/cocktails';
 import type { Measured } from '../../utils/drinkColors';
 import { fold } from '../../utils/letters';
-import { optionName, type LineOption, type ResolvedLine } from './lineReader';
+import { optionName, type Line, type LineOption, type ResolvedLine } from './lineReader';
 
 /*
  * Saving a recipe, shared by the editor and paste-to-import, and the draft that "Edit before
@@ -38,7 +38,7 @@ export interface NewIngredientOptions {
  */
 export interface RecipeDraft {
   fields: RecipeFields;
-  lines: { text: string; pinnedId: number | null }[];
+  lines: Pick<Line, 'text' | 'pinnedId' | 'from' | 'note'>[];
   newIngredients: Record<string, NewIngredientOptions>;
 }
 

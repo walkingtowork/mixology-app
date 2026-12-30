@@ -10,7 +10,7 @@ import LoadingSpinner from '../ui/LoadingSpinner';
 import IngredientLines from './IngredientLines';
 import { drinkName, readCard, startCards, type DrinkCard } from './importCards';
 import { formatAmount, formatMeasure } from './library';
-import { addNote, namesIngredient, optionName, type ResolvedLine } from './lineReader';
+import { namesIngredient, optionName, type ResolvedLine } from './lineReader';
 import { EMPTY_FIELDS, measured, saveRecipe, type ReadyLine } from './recipeDraft';
 
 interface Props {
@@ -49,9 +49,11 @@ export default function ImportSeveral({ paste, bar, onIngredient, onSaved, onBac
   const list = useRef<HTMLUListElement>(null);
   const doneTitle = useRef<HTMLHeadingElement>(null);
 
+  // The bar as it was when the cards opened: ingredients saved since don't start them again.
+  const startBar = useRef(bar);
   useEffect(() => {
     let ignore = false;
-    const start = (names: ReadonlySet<string>) => { setHave(names); setCards(startCards(paste, names)); };
+    const start = (names: ReadonlySet<string>) => { setHave(names); setCards(startCards(paste, names, startBar.current)); };
     fetchRecipes()
       .then(recipes => { if (!ignore) start(new Set(recipes.map(r => drinkName(r.name)))); })
       // Not knowing what's there already is no reason to stop: say so and carry on.
@@ -174,7 +176,7 @@ export default function ImportSeveral({ paste, bar, onIngredient, onSaved, onBac
                     onChange={update => patch(card.key, c => ({ lines: update(c.lines) }))}
                     shown={card.shown}
                     onShownChange={update => patch(card.key, c => ({ shown: update(c.shown) }))}
-                    onNote={note => patch(card.key, c => ({ notes: addNote(c.notes, note) }))}
+                    onNotes={update => patch(card.key, c => ({ notes: update(c.notes) }))}
                   />
                   <div className="field">
                     <label className="form-label" htmlFor={`${card.key}-garnish`}>Garnish</label>
@@ -250,14 +252,14 @@ export default function ImportSeveral({ paste, bar, onIngredient, onSaved, onBac
 function DrinkLine({ line }: { line: ResolvedLine & { text: string } }) {
   if (line.error || !line.chosen) return <li className="several-line several-line--problem"><b>?</b><span>{line.text}</span></li>;
   const isNew = line.chosen.kind === 'new';
-  const matched = line.chosen.kind === 'ingredient' && !namesIngredient(line.rest, line.chosen.ingredient);
+  const matched = line.chosen.kind === 'ingredient' && !namesIngredient(line.written, line.chosen.ingredient);
   return (
     <li className="several-line">
       <b>{line.unit ? formatMeasure(line.amount!, line.unit) : formatAmount(line.amount!)}</b>
       <span>
         {optionName(line.chosen)}
         {isNew && <small> new</small>}
-        {matched && <small> for “{line.rest}”</small>}
+        {matched && <small> for “{line.written}”</small>}
       </span>
     </li>
   );
