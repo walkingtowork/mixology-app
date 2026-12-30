@@ -197,6 +197,245 @@ textarea.form-input.import-text {
   gap: 10px;
 }
 
+/* Several drinks in one paste: a card each (ImportSeveral). */
+.import-found {
+  margin: 0;
+  padding-left: 1.2em;
+  font-weight: 700;
+}
+
+.several {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.several-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+}
+
+.several-head .section-title {
+  flex: 1;
+}
+
+.several-head .link-button {
+  min-height: 36px;
+}
+
+.several-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.several-grid[inert] {
+  opacity: 0.6;
+}
+
+.several-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px 10px;
+  border-radius: 22px;
+  background: var(--surface);
+  box-shadow: var(--lip-card);
+}
+
+.several-card--on {
+  box-shadow: 0 0 0 3px var(--primary), var(--lip-card);
+}
+
+.several-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  cursor: pointer;
+}
+
+.several-top input {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--primary);
+}
+
+.several-tile {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: var(--surface-sunken);
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.several-name {
+  min-width: 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.several-lines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.several-line {
+  display: flex;
+  gap: 10px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.several-line b {
+  flex-shrink: 0;
+  width: 66px;
+  color: var(--primary);
+  font-weight: 800;
+}
+
+.several-line span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.several-line small {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.several-line--problem,
+.several-line--problem b {
+  color: var(--on-danger-soft);
+}
+
+.several-extra {
+  font-size: 0.88rem;
+  overflow-wrap: anywhere;
+}
+
+.several-notes {
+  white-space: pre-line;
+  color: var(--text-muted);
+}
+
+.several-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  container: editor / inline-size; /* the narrow layout of the ingredient lines */
+}
+
+.several-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.several-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.several-edit-button {
+  min-height: 40px;
+  padding: 0 4px;
+}
+
+/* Held at the bottom while the cards scroll. The margin fills the page's own bottom padding. */
+.several-save {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 4px -40px -48px;
+  padding: 14px 40px 18px;
+  background: var(--surface);
+  border-top: 2px solid var(--line);
+  border-radius: var(--radius-card-sm) var(--radius-card-sm) 0 0;
+}
+
+.several-save p {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.several-save .muted {
+  font-size: 0.88rem;
+}
+
+.several-done {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.several-done h2:focus {
+  outline: none;
+}
+
+.several-saved {
+  margin: 0;
+  padding-left: 1.2em;
+  font-weight: 700;
+}
+
+@container import (max-width: 900px) {
+  .several-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container import (max-width: 560px) {
+  .several-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .several-head {
+    justify-content: space-between;
+  }
+
+  .several-head .section-title {
+    flex-basis: 100%;
+  }
+}
+
+@media (max-width: 767px) { /* PHONE_QUERY: the page's padding is smaller */
+  .several-save {
+    margin: 4px -16px -32px;
+    padding: 10px 16px 14px;
+    border-radius: 0;
+  }
+}
+
 @container import (max-width: 820px) {
   .import-grid {
     grid-template-columns: minmax(0, 1fr);

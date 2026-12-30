@@ -1,4 +1,4 @@
-import type { LibraryRecipe, RecipeIngredient } from '../../types/cocktails';
+import type { LibraryRecipe, RecipeIngredient, Unit } from '../../types/cocktails';
 import { byName, matchesWords } from '../../utils/letters';
 
 /*
@@ -96,6 +96,10 @@ const FRACTIONS: [number, string][] = [
   [0.125, '⅛'], [0.25, '¼'], [1 / 3, '⅓'], [0.375, '⅜'], [0.5, '½'], [0.625, '⅝'], [2 / 3, '⅔'], [0.75, '¾'],
   [0.875, '⅞'],
 ];
+
+/** How much of an ingredient: "¾ oz", or for something counted "1" and "3 ×" (3 × Strawberry). */
+export const formatMeasure = (amount: number | string, unit: Unit) =>
+  unit !== 'whole' ? `${formatAmount(amount)} ${unit}` : `${formatAmount(amount)}${Number(amount) > 1 ? ' ×' : ''}`;
 
 /** 0.75 → "¾", 1.5 → "1½", 0.33 → "⅓", 2 → "2". Anything else keeps up to two decimals. */
 export function formatAmount(amount: number | string): string {

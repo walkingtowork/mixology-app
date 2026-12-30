@@ -273,10 +273,31 @@ vision.
       `clone_user_data` command does the copying (guest orders aren't copied, menus get new share links).
       It copies every field, menu notes and drink colours included, and a test notices the next one
       someone forgets
-- [ ] **Import many recipes at once** (8) — raised by the user 2026-12-28: their own library came from a
-      one-off script, and nobody else has that. Agreed, to build after "Take a look inside":
-      paste or upload many recipes (text or CSV),
-      read each with `recipes/recipeReader.ts`, review them in one list, and create the ticked ones
+- [x] **Import many recipes at once** (8) — built 2026-12-30 on `/recipes/import`: paste a list, and each
+      drink is a card with every ingredient showing (`recipes/ImportSeveral.tsx`; the user chose cards over
+      a list, since new drinks need reading). Ticked ones are saved, with their new ingredients (created
+      once, even if drinks share them). Ones already in the library start unticked. Pasted text only: CSV
+      once someone has a spreadsheet to import. `parsed_recipes/demo_import.txt` is a list to try it with
+- [x] **A unit for counted things** (3) — built with the import: `1 egg` is stored as `whole`, a word nobody
+      sees, and shown as "1 Egg" and "3 × Strawberry". Anything not known to be counted still asks for a unit
+      ("2 lime juice"), or takes the word ("1 whole star fruit")
+- [ ] **Two more glasses** (2) — asked for 2026-12-30: an Irish coffee glass with a handle, and a Nick and
+      Nora. Drawings to choose from are on the import canvas. A migration (choices, for recipes and account
+      pictures); the reader's "Nick and Nora" moves off the coupe
+- [ ] **Pick a glass automatically** (5) — raised 2026-12-30, being decided. Suggested: like colours, blank means
+      automatic, worked out in the browser from the method's words, then a short list of rules, first match
+      wins. A trial matched 10 of the 16 glasses the user had chosen
+- [ ] **Import from a YouTube link** (5) — agreed 2026-12-29, after the import above; turns on the "Paste a
+      link" tab. The backend asks the YouTube Data API for the description (a free key, in Railway;
+      YouTube's rules forbid reading the page itself). One drink opens in today's preview, several in
+      the cards with none ticked, each keeping the video as its source. Nothing found: say so and
+      offer the paste box with the link filled in. Save the recipe and link, never the description:
+      the API's terms limit storing its data to 30 days, and ask for a privacy policy and a link to
+      YouTube's terms. Recheck them before any public launch
+- [ ] **A recipe library to browse** (unsized idea) — raised by the user 2026-12-29, still thinking: browse
+      ready-made recipes and add several at once, probably better than importing for people who have
+      none written down. Chosen by us is a step up from the starter bar; submitted by users needs
+      moderation
 - [ ] **Share a library or a menu with a friend** (8) — the user liked this 2026-12-28 and put it here for
       later: a friend picks some or all of your drinks and copies them into their own bar. The first
       feature where one account sees another's data, so it starts with the `owner-scoping` skill: an

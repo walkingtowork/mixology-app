@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { GLASS_LABELS, type Order } from '../../types/cocktails';
 import DrinkTile from '../menus/DrinkTile';
-import { formatAmount } from '../recipes/library';
+import { formatMeasure } from '../recipes/library';
 import Button from '../ui/Button';
 import { useOrders } from './ordersContext';
 import { batch } from './queue';
@@ -57,7 +57,7 @@ export default function DrinkOrders({ orders, inRow = false }: { orders: Order[]
       <ul className="drink-measures" aria-label={doubled ? 'Ingredients for two' : 'Ingredients'}>
         {recipe.ingredients.map(ri => (
           <li key={ri.id}>
-            <b>{formatAmount(Number(ri.amount) * (doubled ? 2 : 1))} {ri.unit}</b>
+            <b>{formatMeasure(Number(ri.amount) * (doubled ? 2 : 1), ri.unit)}</b>
             <span>{ri.ingredient.name}</span>
           </li>
         ))}

@@ -7,7 +7,7 @@ import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, v
 import { CSS } from '@dnd-kit/utilities';
 import type { MenuItem, Recipe } from '../../types/cocktails';
 import Button from '../ui/Button';
-import { formatAmount } from '../recipes/library';
+import { formatMeasure } from '../recipes/library';
 import DrinkTile from './DrinkTile';
 import { drinkStock } from './planner';
 
@@ -99,7 +99,7 @@ function Drink({ item, open, onToggle, onRemove, onEdit }: {
           {recipe.description && <p>{recipe.description}</p>}
           <ul className="planner-measures">
             {recipe.ingredients.map(ri => (
-              <li key={ri.id}><b>{formatAmount(ri.amount)} {ri.unit}</b> {ri.ingredient.name}</li>
+              <li key={ri.id}><b>{formatMeasure(ri.amount, ri.unit)}</b> {ri.ingredient.name}</li>
             ))}
           </ul>
           {recipe.garnish && <p><b>Garnish</b> {recipe.garnish}</p>}

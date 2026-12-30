@@ -97,7 +97,7 @@ const CHOSEN_STRENGTH: Record<DrinkColor, number> = {
 
 const OUNCES: Record<Unit, number> = {
   oz: 1, ml: 1 / 30, tbsp: 0.5, tsp: 1 / 6, barspoon: 1 / 6,
-  dash: 0.03, spritz: 0.02, rinse: 0.03, drops: 0.01, pinch: 0,
+  dash: 0.03, spritz: 0.02, rinse: 0.03, drops: 0.01, pinch: 0, whole: 0.5,
 };
 
 /** The parts of an ingredient its color comes from, so one not saved yet has a color too. */

@@ -156,6 +156,11 @@ don't, to keep it calm); a line with an amount but no unit is flagged "Check thi
 fixed in the editor; new ingredient names take a capital like the rest of the bar. "Paste a
 link" is shown as coming later.
 
+Several recipes in one paste (2026-12-30, `recipes/ImportSeveral.tsx`) open as cards, three across on a
+desktop, two on a tablet and one on a phone, with a Save bar held at the bottom. A card shows every
+ingredient, marks new ones, and says what was pasted where it matched something looser ("Scotch for
+“blended scotch”"). Edit opens the recipe form's own ingredient lines inside the card.
+
 ## Build order (each a PR, tested, as with the earlier work)
 
 1. Theme tokens and fonts, app shell (nav, layout grid, tab bar), and the core components

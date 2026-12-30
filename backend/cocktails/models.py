@@ -68,6 +68,8 @@ UNIT_CHOICES = [
     ('spritz', 'spritz'),
     ('rinse', 'rinse'),
     ('pinch', 'pinch'),
+    # Something counted rather than measured: "1 egg". The app never shows the word.
+    ('whole', 'whole'),
 ]
 
 def unique_name_per_owner(model_name):

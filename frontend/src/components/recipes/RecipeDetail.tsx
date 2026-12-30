@@ -7,7 +7,7 @@ import GlassIcon from '../ui/GlassIcon';
 import LoadingSpinner from '../ui/LoadingSpinner';
 import { drinkColor, drinkVar, tintStyle } from '../../utils/drinkColors';
 import { letterOf } from '../../utils/letters';
-import { formatAmount, isLow, isOut } from './library';
+import { formatMeasure, isLow, isOut } from './library';
 import type { LibraryContext } from './RecipeLibrary';
 import './RecipeDetail.css';
 
@@ -119,7 +119,7 @@ export default function RecipeDetail() {
             <ul className="recipe-ingredients">
               {recipe.ingredients.map(ri => (
                 <li key={ri.id}>
-                  <span className="recipe-measure">{formatAmount(ri.amount)} {ri.unit}</span>
+                  <span className="recipe-measure">{formatMeasure(ri.amount, ri.unit)}</span>
                   <span className="recipe-ingredient-name">{ri.ingredient.name}</span>
                   <StockTag ri={ri} />
                 </li>

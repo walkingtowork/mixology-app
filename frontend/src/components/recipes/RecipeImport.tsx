@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { fetchCategories, fetchIngredients } from '../../services/cocktailsApi';
@@ -9,10 +9,11 @@ import LoadingSpinner from '../ui/LoadingSpinner';
 import Select from '../ui/Select';
 import { drinkVar, mixedColor } from '../../utils/drinkColors';
 import { fold } from '../../utils/letters';
-import { formatAmount } from './library';
-import { namesIngredient, optionName, resolveLine, writeLine, type LineOption } from './lineReader';
+import ImportSeveral from './ImportSeveral';
+import { formatAmount, formatMeasure } from './library';
+import { namesIngredient, newLine, optionName, resolveLines, writeLine, type LineOption } from './lineReader';
 import { EMPTY_FIELDS, IMPORT_TEXT_KEY, measured, repeatedIngredient, repeatedMessage, saveRecipe, type ReadyLine, type RecipeDraft, type RecipeFields } from './recipeDraft';
-import { readRecipe, type ReadIngredient } from './recipeReader';
+import { readRecipes, type ReadIngredient } from './recipeReader';
 import './RecipeImport.css';
 
 const PLACEHOLDER = `Paper Plane
@@ -57,6 +58,7 @@ function summaryOf(rows: Row[], newCount: number): string {
 /**
  * /recipes/import: paste a recipe and see it read (design/redesign-spec.md, Paste to import).
  * Nothing is written until Save, or until the editor saves after "Edit before saving".
+ * A paste with several recipes in it opens as cards to choose from instead (ImportSeveral).
  */
 export default function RecipeImport() {
   const navigate = useNavigate();
@@ -89,11 +91,19 @@ export default function RecipeImport() {
     else sessionStorage.removeItem(IMPORT_TEXT_KEY);
   }, [text]);
 
-  const read = useMemo(() => readRecipe(text), [text]);
+  const drinks = useMemo(() => readRecipes(text), [text]);
+  const several = drinks.length > 1;
+  const read = drinks[0];
+  /** The paste whose drinks are laid out to choose from. Kept while the paste is looked at again,
+   *  so going back to unchanged text keeps what was ticked and fixed. */
+  const [reviewed, setReviewed] = useState<string | null>(() => (several ? text : null));
+  const [reviewing, setReviewing] = useState(several);
+  const pasted = useRef(false);
+  const review = (paste: string) => { setReviewed(paste); setReviewing(true); };
   const name = nameTyped ?? read.name;
 
-  const rows: Row[] = useMemo(() => (bar ? read.ingredients.map(ing => {
-    const r = resolveLine({ text: ing.line, pinnedId: null, choice: 0 }, bar, new Set());
+  const rows: Row[] = useMemo(() => (bar ? resolveLines(read.ingredients.map(ing => newLine(ing.line)), bar).map((r, i) => {
+    const ing = read.ingredients[i];
     const picked = choices[fold(ing.rest)];
     const chosen = r.options.find(o => optionKey(o) === picked) ?? r.chosen;
     return { read: ing, options: r.options, chosen, error: r.error };
@@ -156,15 +166,15 @@ export default function RecipeImport() {
   };
 
   const onKeyDown = (e: KeyboardEvent) => {
-    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && rows.length) { e.preventDefault(); void save(); }
+    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && rows.length && !several) { e.preventDefault(); void save(); }
   };
 
   return (
     <div className="page import" onKeyDown={onKeyDown}>
       <header className="import-head">
         <Link to={{ pathname: '/recipes', search }} state={{ backToList: true }} className="back-link">‹ Recipes</Link>
-        <h1 className="page-title">New recipe from something you found</h1>
-        <p className="muted">Paste the recipe and check it over. Nothing is saved until you say so.</p>
+        <h1 className="page-title">{reviewing ? 'New recipes' : 'New recipe'} from something you found</h1>
+        <p className="muted">Paste one recipe or a whole list, and check it over. Nothing is saved until you say so.</p>
       </header>
 
       <nav className="import-tabs" aria-label="How to start">
@@ -175,15 +185,36 @@ export default function RecipeImport() {
         <Link className="import-tab" to={{ pathname: '/recipes/new', search }}>Start blank</Link>
       </nav>
 
-      <div className="import-grid">
+      {reviewed !== null && bar && (
+        <div hidden={!reviewing}>
+          <ImportSeveral
+            key={reviewed}
+            paste={reviewed}
+            bar={bar}
+            onIngredient={ingredient => setBar(b => [...(b ?? []), ingredient])}
+            onSaved={() => setText('')}
+            onBack={() => setReviewing(false)}
+            onMore={() => { setReviewed(null); setReviewing(false); }}
+          />
+        </div>
+      )}
+      {reviewing && !bar && (loadError
+        ? <p role="alert" className="form-error">{loadError}</p>
+        : <LoadingSpinner label="Loading your bar…" />)}
+
+      {!reviewing && <div className="import-grid">
         <section className="card import-paste">
           <label className="form-label" htmlFor="import-text">What you pasted</label>
           <textarea
             id="import-text"
             className="form-input import-text"
             value={text}
+            onPaste={() => { pasted.current = true; }}
             onChange={e => {
               setText(e.target.value);
+              // A pasted list opens its drinks at once; one being typed waits for the button.
+              if (pasted.current && readRecipes(e.target.value).length > 1) review(e.target.value);
+              pasted.current = false;
               setError(null);
               // Cleared: the next paste is a new recipe, so forget choices made for this one.
               if (!e.target.value.trim()) { setNameTyped(null); setChoices({}); setNewCategories({}); }
@@ -198,7 +229,7 @@ export default function RecipeImport() {
           <div className="import-read-head">
             <h2 id="import-read-title" className="section-title">How it reads</h2>
             {/* A short summary for screen readers to announce, rather than the whole preview. */}
-            <p className="muted import-summary" role="status">{rows.length ? summaryOf(rows, newNames.length) : ''}</p>
+            <p className="muted import-summary" role="status">{several ? `${drinks.length} drinks found` : rows.length ? summaryOf(rows, newNames.length) : ''}</p>
           </div>
           {loadError ? (
             <p role="alert" className="form-error">{loadError}</p>
@@ -209,6 +240,15 @@ export default function RecipeImport() {
               Paste a recipe on the left: its name, the ingredient lines (amount first, like
               “¾ oz lime juice”) and the method. It reads as you paste.
             </p>
+          ) : several ? (
+            <>
+              <ul className="import-found">
+                {drinks.map((d, i) => <li key={i}>{d.name || 'No name yet'}</li>)}
+              </ul>
+              <div className="import-actions">
+                <Button type="button" variant="primary" onClick={() => review(text)}>Review {drinks.length} drinks</Button>
+              </div>
+            </>
           ) : !rows.length ? (
             <p className="muted">
               No ingredient lines found yet. Each one starts with an amount, like “¾ oz lime juice”
@@ -242,7 +282,7 @@ export default function RecipeImport() {
                   return (
                     <li key={`${i}-${row.read.line}`} className="import-row">
                       <span className="import-amount">
-                        {!row.error && row.read.amount !== null && `${formatAmount(row.read.amount)} ${row.read.unit ?? ''}`}
+                        {!row.error && row.read.amount !== null && (row.read.unit ? formatMeasure(row.read.amount, row.read.unit) : formatAmount(row.read.amount))}
                       </span>
                       <span className="import-name-cell">
                         {row.error || !row.chosen ? row.read.line : optionName(row.chosen)}
@@ -321,7 +361,7 @@ export default function RecipeImport() {
             </>
           )}
         </section>
-      </div>
+      </div>}
     </div>
   );
 }

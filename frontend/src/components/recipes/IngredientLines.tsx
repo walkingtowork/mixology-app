@@ -148,6 +148,9 @@ function StockChip({ option }: { option: LineOption }) {
   return <span className="tag tag--ok">in bar</span>;
 }
 
+/** The unit to show beside the amount: something counted has "×" above one, and never the word. */
+const shownUnit = ({ amount, unit }: ResolvedLine) => (unit === 'whole' ? (Number(amount) > 1 ? '×' : '') : unit ?? '');
+
 /** A committed line: amount, unit, ingredient and its stock. Click to edit. */
 function LineRow({ resolved: r, problem, onEdit, onRemove }: {
   resolved: ResolvedLine; problem: string | null; onEdit: () => void; onRemove: () => void;
@@ -156,9 +159,9 @@ function LineRow({ resolved: r, problem, onEdit, onRemove }: {
   return (
     <>
       <div className="line-row">
-        <button type="button" className="line-read" onClick={onEdit} aria-label={`Edit ${r.amount !== null ? formatAmount(r.amount) : ''} ${r.unit ?? ''} ${name}`.replace(/\s+/g, ' ')}>
+        <button type="button" className="line-read" onClick={onEdit} aria-label={`Edit ${r.amount !== null ? formatAmount(r.amount) : ''} ${shownUnit(r)} ${name}`.replace(/\s+/g, ' ')}>
           <span className="line-amount">{r.amount !== null ? formatAmount(r.amount) : '–'}</span>
-          <span className="line-unit">{r.unit ?? ''}</span>
+          <span className="line-unit">{shownUnit(r)}</span>
           <span className="line-name">{name}</span>
           {r.chosen && <StockChip option={r.chosen} />}
         </button>
@@ -207,7 +210,7 @@ function LineEditor({ id, line, resolved: r, blank, problem, hintId, onText, onP
         <div className="line-reads" id={hintId} aria-live="polite">
           <span className="line-reads-label">Reads as</span>
           {r.amount !== null && <span className="tag tag--info">{formatAmount(r.amount)}</span>}
-          {r.unit && <span className="tag tag--info">{r.unit}</span>}
+          {r.unit && r.unit !== 'whole' && <span className="tag tag--info">{r.unit}</span>}
           {r.chosen && (
             <span className={`tag ${r.chosen.kind === 'new' ? 'tag--warm' : 'tag--ok'}`}>
               {r.chosen.kind === 'new' ? `New ingredient: ${r.chosen.name}` : r.chosen.ingredient.name} ↵

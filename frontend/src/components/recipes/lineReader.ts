@@ -20,7 +20,7 @@ const UNIT_WORDS: Record<string, Unit> = {
   oz: 'oz', ozs: 'oz', ounce: 'oz', ounces: 'oz', 'fl oz': 'oz', 'fl. oz': 'oz', 'fl.oz': 'oz',
   ml: 'ml', millilitre: 'ml', millilitres: 'ml', milliliter: 'ml', milliliters: 'ml',
   tsp: 'tsp', teaspoon: 'tsp', teaspoons: 'tsp',
-  tbsp: 'tbsp', tablespoon: 'tbsp', tablespoons: 'tbsp',
+  tbsp: 'tbsp', tbsps: 'tbsp', tbs: 'tbsp', tablespoon: 'tbsp', tablespoons: 'tbsp',
   barspoon: 'barspoon', barspoons: 'barspoon', 'bar spoon': 'barspoon', 'bar spoons': 'barspoon', bsp: 'barspoon',
   dash: 'dash', dashes: 'dash',
   drop: 'drops', drops: 'drops',
@@ -42,6 +42,36 @@ const UNIT_PATTERN = [...Object.keys(UNIT_WORDS), ...CL_WORDS]
 const NUMBER = String.raw`(?:\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:[.,]\d+)?(?:\s*[¼½¾⅓⅔⅛⅜⅝⅞])?|[.,]\d+|[¼½¾⅓⅔⅛⅜⅝⅞])`;
 const AMOUNT_RE = new RegExp(String.raw`^(${NUMBER})(?:\s*(?:-|–|to)\s*${NUMBER})?`, 'i');
 const UNIT_RE = new RegExp(String.raw`^(${UNIT_PATTERN})\b\.?`, 'i');
+/** The rest of a range with its unit written twice: "½ oz - ¾ oz lime juice", once the "½ oz" is off. */
+const RANGE_END_RE = new RegExp(String.raw`^(?:-|–|to)\s*${NUMBER}\s*(?:${UNIT_PATTERN})\b\.?`, 'i');
+
+/** Things a recipe counts instead of measuring, by their last word: "1 egg", "2 sugar cubes".
+ *  Anything else still needs a unit, so "2 lime juice" is caught; "1 whole ..." counts anything. */
+const COUNTED = new Set([
+  'egg', 'yolk', 'cube', 'stick', 'slice', 'wedge', 'wheel', 'sprig', 'leaf', 'twist', 'peel', 'bean', 'pod', 'clove',
+  'strawberry', 'raspberry', 'blackberry', 'blueberry', 'cherry', 'olive', 'grape', 'lemon', 'lime', 'orange',
+  'grapefruit', 'apple', 'pear', 'peach', 'plum', 'fig', 'date', 'banana', 'kumquat', 'cucumber', 'jalapeno', 'chili',
+  'chile', 'onion', 'tomato', 'marshmallow', 'anise',
+]);
+const PIECE_OF_RE = /^(?:slice|piece|wedge|wheel|sprig|lea(?:f|ve)|stick|cube|twist|peel|scoop)s? of /i;
+const SIZE_RE = /^(?:(?:whole|raw|fresh|large|medium|small)\s+)+/i;
+
+/** "strawberries" → "strawberry", "mint leaves" → "mint leaf": the last word, as the bar names it. */
+const singular = (name: string) => name
+  .replace(/leaves$/i, 'leaf')
+  .replace(/ies$/i, 'y')
+  .replace(/(ch|sh|to)es$/i, '$1')
+  .replace(/([^s])s$/i, '$1');
+
+/** The name of something counted, one of them, or null if it's something that's measured. */
+function countedName(text: string): string | null {
+  if (!/^\p{L}/u.test(text)) return null;
+  // "egg white OR ¾ oz aquafaba": the first choice
+  const name = text.replace(SIZE_RE, '').replace(/\s+or\s+.*$/i, '').replace(/\s*[*†]+$/, '').trim();
+  if (PIECE_OF_RE.test(name)) return name;
+  const one = singular(name);
+  return COUNTED.has(fold(one).split(/\s+/).at(-1)!) || /\begg white$/i.test(one) ? one : null;
+}
 
 function parseNumber(text: string): number | null {
   const t = text.trim().replace(',', '.');
@@ -88,8 +118,14 @@ export function readLine(line: string): ReadLine {
     } else {
       unit = UNIT_WORDS[word];
     }
-    text = text.slice(unitMatch[0].length).trim();
+    text = text.slice(unitMatch[0].length).trim().replace(RANGE_END_RE, '').trim();
     if (amount === null) amount = 1;
+  } else if (amount !== null) {
+    const counted = countedName(text) ?? (/^whole\s+\p{L}/iu.test(text) ? singular(text.replace(SIZE_RE, '')) : null);
+    if (counted) {
+      unit = 'whole';
+      text = counted;
+    }
   }
 
   // "of" after a unit: "a barspoon of maraschino"
@@ -141,6 +177,16 @@ export function matchIngredients(written: string, ingredients: Ingredient[], exc
  */
 export const namesIngredient = (written: string, ingredient: Ingredient) => score(written, ingredient) >= 95;
 
+/** Words that make something a different ingredient, not a kind of the same one: sloe gin isn't
+ *  gin, honey ginger syrup isn't honey syrup, and an egg isn't an egg white. */
+const DIFFERENT = ['sloe', 'ginger', 'coconut', 'white', 'yolk'];
+/** "White" only counts with an egg: white rum is still rum. */
+const isDifferent = (written: string, ingredient: Ingredient) => {
+  const a = words(written);
+  const b = words(ingredient.name);
+  return DIFFERENT.some(w => a.includes(w) !== b.includes(w) && (w !== 'white' || (a.includes('egg') && b.includes('egg'))));
+};
+
 /** The ingredient written exactly (ignoring case and accents), if the bar has one. */
 export const exactIngredient = (written: string, ingredients: Ingredient[]) =>
   ingredients.find(i => fold(i.name) === fold(written.trim())) ?? null;
@@ -177,7 +223,12 @@ export function resolveLine(line: LineInput, ingredients: Ingredient[], usedElse
   const options: LineOption[] = matchIngredients(name, ingredients, usedElsewhere)
     .map(ingredient => ({ kind: 'ingredient' as const, ingredient }));
   // A new ingredient takes a capital like the rest of the bar ("Lemon juice"); the rest is as written.
-  if (name && !exact) options.push({ kind: 'new', name: name.charAt(0).toUpperCase() + name.slice(1) });
+  if (name && !exact) {
+    const asNew: LineOption = { kind: 'new', name: name.charAt(0).toUpperCase() + name.slice(1) };
+    const best = options[0];
+    if (best?.kind === 'ingredient' && isDifferent(name, best.ingredient)) options.unshift(asNew);
+    else options.push(asNew);
+  }
 
   const pinned = line.pinnedId ? ingredients.find(i => i.id === line.pinnedId) : undefined;
   const keepPin = pinned && fold(pinned.name) === fold(name) && !usedElsewhere.has(pinned.id);
@@ -190,7 +241,7 @@ export function resolveLine(line: LineInput, ingredients: Ingredient[], usedElse
   else if (!name) error = 'Name the ingredient after the amount.';
   else if (exact && usedElsewhere.has(exact.id)) error = `${exact.name} is already in this recipe.`;
   else if (read.amount === null && read.unit === null) error = 'Start with an amount and unit, like "1 oz".';
-  else if (read.unit === null) error = 'Add a unit after the amount: oz, ml, dash, barspoon…';
+  else if (read.unit === null) error = 'Add a unit after the amount: oz, ml, dash… or “whole” for something you count.';
   else if (!(read.amount !== null && read.amount > 0)) error = 'The amount has to be more than 0.';
   else if (!chosen) error = 'Choose an ingredient.';
   return { ...read, options, chosen, error };
@@ -205,19 +256,32 @@ let nextKey = 0;
 export const newLine = (text = '', pinnedId: number | null = null): Line =>
   ({ key: `line-${++nextKey}`, text, pinnedId, choice: 0 });
 
-/** Each line read, with what the recipe's other committed lines already use left out. */
+/**
+ * Each line read, with what the recipe's other lines already use left out: the committed ones,
+ * and for a loose match, any ingredient another line names outright or an earlier one matched. So
+ * "blended scotch" and "Islay scotch" don't both turn into Scotch.
+ */
 export function resolveLines(lines: Line[], ingredients: Ingredient[]): ResolvedLine[] {
-  return lines.map(line => {
-    const usedElsewhere = new Set(
-      lines.filter(other => other.key !== line.key && other.pinnedId).map(other => other.pinnedId!),
-    );
-    return resolveLine(line, ingredients, usedElsewhere);
+  const pinnedElsewhere = lines.map(line => new Set(
+    lines.filter(other => other.key !== line.key && other.pinnedId).map(other => other.pinnedId!),
+  ));
+  const resolved = lines.map((line, i) => resolveLine(line, ingredients, pinnedElsewhere[i]));
+  const outright = resolved.map((r, i) => Boolean(lines[i].pinnedId)
+    || (r.chosen?.kind === 'ingredient' && namesIngredient(r.rest, r.chosen.ingredient)));
+  const taken = new Set(resolved.flatMap((r, i) => (outright[i] && r.chosen?.kind === 'ingredient' ? [r.chosen.ingredient.id] : [])));
+  return resolved.map((r, i) => {
+    if (outright[i] || r.chosen?.kind !== 'ingredient') return r;
+    const again = taken.has(r.chosen.ingredient.id)
+      ? resolveLine(lines[i], ingredients, new Set([...pinnedElsewhere[i], ...taken])) : r;
+    if (again.chosen?.kind === 'ingredient') taken.add(again.chosen.ingredient.id);
+    return again;
   });
 }
 
 /** The name a chosen option shows. */
 export const optionName = (o: LineOption) => (o.kind === 'ingredient' ? o.ingredient.name : o.name);
 
-/** How a committed line is written back out: "¾ oz Lime juice". */
+/** How a committed line is written back out: "¾ oz Lime juice", "1 Egg". It must read back the
+ *  same, so something counted that we wouldn't know is keeps the word: "1 whole Star fruit". */
 export const writeLine = (amount: number, unit: Unit, name: string, format: (n: number) => string) =>
-  `${format(amount)} ${unit} ${name}`;
+  `${format(amount)} ${unit === 'whole' && countedName(name) === name ? '' : `${unit} `}${name}`;
