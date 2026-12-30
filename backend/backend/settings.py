@@ -233,21 +233,18 @@ YOUTUBE_API_KEY = os.getenv('YOUTUBE_API_KEY', '').strip()
 
 # The real client IP (15.6), for rate limiting and login lockout. Requests arrive as
 # browser -> Vercel rewrite -> Railway edge -> gunicorn, so REMOTE_ADDR is a Railway proxy and
-# is the same for everyone. Each proxy appends the address it saw to X-Forwarded-For, and
-# TRUSTED_PROXY_COUNT says how many entries to count in from the right to reach the one the
-# first trusted proxy (Vercel) recorded. See backend/client_ip.py.
+# is the same for everyone. TRUSTED_PROXY_COUNT says how many entries to count in from the
+# right of X-Forwarded-For to reach the client. See backend/client_ip.py.
 #
-# NOT YET VERIFIED. The default of 2 assumes Vercel sends `client` and Railway appends Vercel's
-# address, giving `client, vercel`. Nobody has looked at what production actually receives.
-# Too low and everyone looks like Vercel's IP: per-IP limits become global, and anyone could
-# lock an account out from anywhere. Too high and the client can pick its own IP by sending
-# the header. After deploying, a superuser opens /api/auth/client-ip/ from a phone on mobile
-# data and sets this so `drf_throttle_ip` is that phone's public IP.
+# Checked in production 2026-12-30, from a phone on mobile data: the header held one entry, the
+# phone's own IP. So the count is 1. If the hosting changes, check again. Too low and everyone
+# looks like a proxy's IP: per-IP limits become global, and anyone could lock an account out
+# from anywhere. Too high and a client could pick its own IP by sending the header.
 #
-# Known gap at any value: Railway's own URL is public, so a client can skip Vercel, and at a
-# count of 2 or more it then controls the left-hand entry. Closing that needs Railway to
-# accept only Vercel's traffic (the deferred shared-secret gate).
-TRUSTED_PROXY_COUNT = parse_trusted_proxy_count(os.getenv('TRUSTED_PROXY_COUNT'), default=2)
+# Known gap: Railway's own URL is public, so a client can skip Vercel, and what Railway does
+# with a forged header then hasn't been checked. Closing that needs Railway to accept only
+# Vercel's traffic (the deferred shared-secret gate).
+TRUSTED_PROXY_COUNT = parse_trusted_proxy_count(os.getenv('TRUSTED_PROXY_COUNT'), default=1)
 
 
 # Django REST Framework
@@ -285,9 +282,7 @@ REST_FRAMEWORK = {
     # (backlog.md). Login brute force is handled by django-axes, which counts in the database
     # and is exact across workers.
     #
-    # Deliberately generous until TRUSTED_PROXY_COUNT is verified in production: if it is
-    # wrong, every client looks like the same IP and a per-IP limit becomes a global one.
-    # Everyone at a party also shares one public IP (next one 2026-10-31), so the anonymous
+    # Deliberately generous: everyone at a party shares one public IP, so the anonymous
     # limits are a "no real party could reach this" ceiling against scripts, not crowd
     # control (15.8).
     'DEFAULT_THROTTLE_RATES': {
