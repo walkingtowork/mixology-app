@@ -12,8 +12,8 @@ import './FrontPage.css';
 
 const FEATURES: { title: string; text: string; picture: ReactNode }[] = [
   {
-    title: 'Add recipes without the retyping',
-    text: 'Paste a recipe, a list of them, or a YouTube link, and it fills in the parts for you.',
+    title: 'Easily add new recipes',
+    text: 'Paste a recipe, a list of them, or a YouTube link, and we fill in the parts for you.',
     picture: <>
       <GlassIcon glass="coupe" size={64} tooltip={false} liquid={drinkVar('pink')} garnish="cherry" />
       <GlassIcon glass="collins" size={64} tooltip={false} liquid={drinkVar('green')} garnish="lime_wheel" />
@@ -30,7 +30,7 @@ const FEATURES: { title: string; text: string; picture: ReactNode }[] = [
   },
   {
     title: 'A menu for the party',
-    text: 'Choose the drinks and a style, then share a link or QR code. Guests need no account.',
+    text: 'Choose the drinks and a menu style, then share a link or QR code. Guests don’t need an account.',
     picture: <>
       <GlassIcon glass="tiki_mug" size={64} tooltip={false} garnish="herb" />
       <GlassIcon glass="martini" size={64} tooltip={false} liquid={drinkVar('clear')} garnish="olive" />

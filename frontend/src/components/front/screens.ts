@@ -64,7 +64,7 @@ const looks: Screen = {
   id: 'looks',
   label: 'Looks',
   title: 'Set the mood',
-  text: 'Pick your drinks, then give the menu a look to match the night.',
+  text: 'Pick your drinks, then style the menu to match the night.',
   alt: 'The Patio Season menu and the looks to choose from, with Citrus picked',
   desktop: desktopLooks,
   phone: phoneLooks,

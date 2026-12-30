@@ -188,7 +188,7 @@ Note from the user, 2026-12-17 (Orders page):
       "Take a look inside" button, and three features underneath. Since 2026-12-30 it, the sign-in page and "Take a look
       inside" say sign-up is coming soon: take that out, or make it a link, when public signup is built. Three phones
       show sample menus, left to right: Patio Season (citrus), Taco Tuesday, Snowed In (winter). The third reads "Choose the drinks
-      and a style, then share a link or QR code. Guests need no account."
+      and a menu style, then share a link or QR code. Guests don't need an account."
 - [x] **"Take a look inside" page** (3) — built 2026-12-29 at `/look-inside` (`frontend/src/components/front/LookInside.tsx`),
       with its button on the front page, under the headline. Four screens of a made-up bar one after another; on a phone,
       five tabs that fit one screen

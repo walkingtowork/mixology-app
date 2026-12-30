@@ -1,58 +1,58 @@
-.look {
+.inside {
   /* What's inside is at most 1120px wide, while the green rows reach the window's edges. */
-  --look-edge: max(clamp(16px, 4.2vw, 60px), calc(50vw - 560px));
-  padding: 0 var(--look-edge);
+  --inside-edge: max(clamp(16px, 4.2vw, 60px), calc(50vw - 560px));
+  padding: 0 var(--inside-edge);
 }
 
-.look-head {
+.inside-head {
   padding: 22px 0 32px;
   text-align: center;
 }
 
-.look-head h1 {
+.inside-head h1 {
   font-size: clamp(2rem, 4.2vw, 3rem);
   line-height: 1.1;
 }
 
-.look-head p {
+.inside-head p {
   margin-top: 8px;
   font-size: 1.06rem;
 }
 
-.look-words h2 {
+.inside-words h2 {
   font-size: clamp(1.45rem, 2.4vw, 2rem);
   line-height: 1.15;
   text-wrap: balance;
 }
 
-.look-words p {
+.inside-words p {
   margin-top: 10px;
   font-size: 1.06rem;
 }
 
 /* ── The rows: words beside a picture, swapping sides, every other one on green ── */
-.look-row {
+.inside-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 2.1fr);
   align-items: center;
   gap: clamp(24px, 4vw, 56px);
-  padding: 48px var(--look-edge);
-  margin-inline: calc(-1 * var(--look-edge));
+  padding: 48px var(--inside-edge);
+  margin-inline: calc(-1 * var(--inside-edge));
 }
 
-.look-row:nth-of-type(odd) {
+.inside-row:nth-of-type(odd) {
   background: var(--primary-soft);
 }
 
-.look-row:nth-of-type(even) {
+.inside-row:nth-of-type(even) {
   grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr);
 }
 
-.look-row:nth-of-type(even) img {
+.inside-row:nth-of-type(even) img {
   order: -1;
 }
 
-.look-row img {
+.inside-row img {
   display: block;
   width: 100%;
   height: auto;
@@ -61,36 +61,36 @@
   box-shadow: var(--lip-card);
 }
 
-.look-end {
+.inside-end {
   padding: 40px 0 56px;
   text-align: center;
 }
 
-.look-end p:first-child {
+.inside-end p:first-child {
   margin-bottom: 14px;
   font-family: var(--font-display);
   font-size: 1.4rem;
   font-weight: 600;
 }
 
-.look-soon {
+.inside-soon {
   margin-top: 18px;
 }
 
 @media (max-width: 1099px) { /* Too narrow for the words to sit beside a picture that can be read */
-  .look-row,
-  .look-row:nth-of-type(even) {
+  .inside-row,
+  .inside-row:nth-of-type(even) {
     grid-template-columns: minmax(0, 1fr);
     text-align: center;
   }
 
-  .look-row:nth-of-type(even) img {
+  .inside-row:nth-of-type(even) img {
     order: 0;
   }
 }
 
 /* ── On a phone: exactly the screen's height, the picture running off the bottom ── */
-.look--phone {
+.inside--phone {
   display: flex;
   flex-direction: column;
   height: 100dvh;
@@ -98,43 +98,43 @@
   text-align: center;
 }
 
-.look--phone main,
-.look-panel {
+.inside--phone main,
+.inside-panel {
   display: flex;
   flex: 1;
   flex-direction: column;
   min-height: 0;
 }
 
-.look--phone .front-top {
+.inside--phone .front-top {
   padding: 10px 0;
 }
 
-.look--phone .look-head {
+.inside--phone .inside-head {
   padding: 2px 0 12px;
 }
 
-.look--phone .look-head h1 {
+.inside--phone .inside-head h1 {
   font-size: 1.65rem;
 }
 
-.look--phone .look-head p,
-.look--phone .look-words p {
+.inside--phone .inside-head p,
+.inside--phone .inside-words p {
   margin-top: 4px;
   font-size: 0.95rem;
   line-height: 1.4;
   text-wrap: balance;
 }
 
-.look--phone .look-words {
+.inside--phone .inside-words {
   padding-top: 14px;
 }
 
-.look--phone .look-words h2 {
+.inside--phone .inside-words h2 {
   font-size: 1.3rem;
 }
 
-.look-phone {
+.inside-phone {
   min-height: 0;
   width: 250px;
   margin: 14px auto 0;
@@ -144,10 +144,10 @@
   border-radius: 32px 32px 0 0;
 }
 
-.look-phone img {
+.inside-phone img {
   width: 100%;
 }
 
-.look-phone img:not([hidden]) {
+.inside-phone img:not([hidden]) {
   display: block;
 }
