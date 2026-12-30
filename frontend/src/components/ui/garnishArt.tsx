@@ -102,7 +102,7 @@ function peel(glass: GlassType, fruit: Citrus, id: string, pour?: Pour) {
 }
 
 /** A cherry sitting in the drink, its stem over the rim. */
-export const cherry = (transform: string) => (
+const cherry = (transform: string) => (
   <g transform={transform}>
     <path d="M.6 -2.4 Q1.4 -7.8 6 -9.8" fill="none" {...ink(1.5)} />
     <circle r="3" fill="var(--glass-cherry)" {...ink(1.3)} />
@@ -137,7 +137,7 @@ const olive = (
 );
 
 /** A pineapple wedge slotted onto the right of the rim: leaves, flesh, then the rind on top. */
-export const pineapple = (transform: string) => (
+const pineapple = (transform: string) => (
   <g transform={transform} stroke="var(--glass-ink)" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round">
     <path
       d="M25 4.4 Q23 3 23.2 .8 Q25 1.2 26 2.6 Q26 .8 27.4 -.4 Q28.8 .8 28.5 2.6 Q29.8 1.4 31.4 1.6 Q31 3.6 29 4.4 Z"

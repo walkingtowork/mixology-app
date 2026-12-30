@@ -47,6 +47,7 @@ function ScreenRows() {
       <div className="look-end">
         <p>Already have an account?</p>
         <Link to="/login" className="btn btn-primary">Sign in</Link>
+        <p className="look-soon muted">New here? Sign-up is coming soon.</p>
       </div>
     </>
   );

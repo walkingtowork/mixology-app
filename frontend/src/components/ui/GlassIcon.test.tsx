@@ -24,9 +24,13 @@ describe('GlassIcon', () => {
     expect(drawings.join('')).not.toMatch(/NaN|undefined/);
   });
 
-  it('has its usual garnish only as a picture of the glass alone', () => {
-    const alone = drawing(<GlassIcon glass="coupe" />);
-    expect(alone).toContain('--glass-cherry');
+  it.each([['martini', 'olive'], ['coupe', 'cherry'], ['hurricane', 'pineapple']] as const)(
+    'draws the %s alone with the same %s a drink has', (glass, garnish) => {
+      expect(drawing(<GlassIcon glass={glass} />)).toBe(drawing(<GlassIcon glass={glass} garnish={garnish} />));
+    },
+  );
+
+  it('has no garnish when a drink has none', () => {
     expect(drawing(<GlassIcon glass="coupe" garnish="none" />)).not.toContain('--glass-cherry');
     expect(drawing(<GlassIcon glass="martini" garnish="none" />)).not.toContain('--glass-garnish');
   });

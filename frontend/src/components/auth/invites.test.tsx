@@ -54,7 +54,10 @@ describe('signup page', () => {
 
   it('flags a username with symbols before submitting', async () => {
     const { user: u } = renderAt('/invite/abc123', <App />);
-    await u.type(await screen.findByLabelText('Username'), 'new.bie');
+    await screen.findByLabelText('Username');
+    expect(screen.getByText("Letters and numbers. It can't be changed later.")).toBeInTheDocument();
+    await u.type(screen.getByLabelText('Username'), 'new.bie');
+    expect(screen.queryByText(/changed later/)).not.toBeInTheDocument();
     expect(screen.getByText('Letters and numbers only.')).toBeInTheDocument();
   });
 

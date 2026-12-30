@@ -27,6 +27,10 @@
   margin-top: 22px;
 }
 
+.front-pitch .front-soon {
+  font-size: 0.95rem;
+}
+
 /* ── The phones: the middle one in front, the others leaning out from behind it ── */
 .front-phones {
   --phone-zoom: 0.6667;

@@ -1,23 +1,23 @@
 import type { FormEvent, ReactNode } from 'react';
 import { PHONE_QUERY, useMediaQuery } from '../../hooks/useMediaQuery';
-import type { GlassType } from '../../types/cocktails';
+import type { GarnishType, GlassType } from '../../types/cocktails';
 import BrandMark from '../layout/BrandMark';
 import GlassIcon from '../ui/GlassIcon';
 import './AuthPage.css';
 
 /** The back bar, one row per shelf, each glass with its drink. A phone has room for the first. */
-const SHELVES: { glass: GlassType; drink?: string }[][] = [
+const SHELVES: { glass: GlassType; drink?: string; garnish: GarnishType }[][] = [
   [
-    { glass: 'martini', drink: 'var(--drink-clear)' },
-    { glass: 'coupe', drink: 'var(--drink-pink)' },
-    { glass: 'rocks', drink: 'var(--drink-whiskey)' },
-    { glass: 'hurricane', drink: 'var(--drink-blue)' },
+    { glass: 'martini', drink: 'var(--drink-clear)', garnish: 'olive' },
+    { glass: 'coupe', drink: 'var(--drink-pink)', garnish: 'cherry' },
+    { glass: 'rocks', drink: 'var(--drink-whiskey)', garnish: 'orange_peel' },
+    { glass: 'hurricane', drink: 'var(--drink-blue)', garnish: 'pineapple' },
   ],
   [
-    { glass: 'collins', drink: 'var(--drink-green)' },
-    { glass: 'champagne_flute', drink: 'var(--drink-lemon)' },
-    { glass: 'old_fashioned', drink: 'var(--drink-red)' },
-    { glass: 'tiki_mug' },   // ceramic: no drink to see
+    { glass: 'collins', drink: 'var(--drink-green)', garnish: 'lime_wheel' },
+    { glass: 'champagne_flute', drink: 'var(--drink-lemon)', garnish: 'lemon_peel' },
+    { glass: 'old_fashioned', drink: 'var(--drink-red)', garnish: 'orange_wheel' },
+    { glass: 'tiki_mug', garnish: 'herb' },   // ceramic: no drink to see
   ],
 ];
 
@@ -43,8 +43,8 @@ export default function AuthPage({ title, greeting = 'What are we making tonight
         <div className="auth-shelves" aria-hidden="true">
           {(phone ? SHELVES.slice(0, 1) : SHELVES).map(shelf => (
             <div key={shelf[0].glass} className="auth-shelf">
-              {shelf.map(({ glass, drink }) => (
-                <GlassIcon key={glass} glass={glass} liquid={drink} size={phone ? 54 : 88} tooltip={false} />
+              {shelf.map(({ glass, drink, garnish }) => (
+                <GlassIcon key={glass} glass={glass} liquid={drink} garnish={garnish} size={phone ? 54 : 88} tooltip={false} />
               ))}
             </div>
           ))}
