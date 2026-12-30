@@ -33,7 +33,7 @@ export default function RecipeEditor() {
       backOnError={<Link to={{ pathname: '/recipes', search }}>← Recipes</Link>}
       hint={!recipeId && !draft && (
         <p className="muted">
-          Found one online? <Link to={{ pathname: '/recipes/import', search }}>Paste it in</Link> instead of typing it.
+          Have it written down already? <Link to={{ pathname: '/recipes/import', search }}>Paste it or a link instead</Link>
         </p>
       )}
       onCancel={() => leave(recipeId)}

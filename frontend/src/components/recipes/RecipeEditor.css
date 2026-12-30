@@ -29,11 +29,11 @@
 }
 
 /* The whole card opens it, so the padding is the button's. */
-.editor-details {
+.editor-more {
   padding: 0;
 }
 
-.editor-details-toggle {
+.editor-more-toggle {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -49,32 +49,28 @@
   cursor: pointer;
 }
 
-.editor-details-toggle:focus-visible {
+.editor-more-toggle:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
 }
 
-.editor-details-toggle > span:first-child {
+.editor-more-toggle > span:first-child {
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 
-.editor-details-toggle .muted {
+.editor-more-toggle .muted {
   font-size: 0.9rem;
 }
 
-.editor-details-show {
+.editor-more-show {
   color: var(--primary);
   font-weight: 800;
 }
 
-.editor-details .editor-more {
+.editor-more .editor-fields {
   padding: 4px 26px 24px;
-}
-
-.editor-ingredients {
-  scroll-margin-top: 8px;
 }
 
 .editor-actions {
@@ -96,34 +92,126 @@
   font-size: 0.9rem;
 }
 
-/* Name and garnish beside the glass picker. */
-.editor-basics {
+/* Write on the left, and the drink on the right stays in view. */
+.editor-body {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
-  gap: 24px;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
 }
 
-.editor-basics-fields,
-.editor-more {
+.editor-write {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.editor-fields {
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 
-.editor-glass,
-.editor-color {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+/* Grows with what's in it, where the browser can. */
+.editor-method {
+  field-sizing: content;
 }
 
-.editor-glass .editor-hint,
-.editor-color .editor-hint {
+/* ── The drink taking shape ── */
+.preview {
+  position: sticky;
+  top: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 24px 26px;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--lip-card);
+}
+
+.preview-art {
+  width: 150px;
+  height: 150px;
+}
+
+.preview-name {
+  max-width: 100%;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.preview-name--blank {
+  color: var(--text-placeholder);
+}
+
+.preview-changes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.preview-change[aria-expanded='true'] {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.preview-dot {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--glass-ink);
+  border-radius: 50%;
+}
+
+.preview-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-self: stretch;
+}
+
+.preview-picker .editor-hint {
   margin: 0;
 }
 
-.editor-basics .editor-color {
-  grid-column: 1 / -1;
+.preview-lines {
+  align-self: stretch;
+  text-align: center;
+}
+
+.preview-lines ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.preview-lines li {
+  display: flex;
+  gap: 12px;
+  padding: 7px 0;
+  border-bottom: 2px dotted var(--line-dotted);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.preview-lines li:last-child {
+  border-bottom: none;
+}
+
+.preview-measure {
+  flex-shrink: 0;
+  width: 84px;
+  color: var(--primary);
+  font-weight: 800;
+  text-align: right;
 }
 
 .editor .form-input[aria-invalid='true'] {
@@ -136,18 +224,15 @@
   font-weight: 700;
 }
 
-.editor-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  gap: 20px;
-  align-items: start;
-}
-
 .editor-ingredients .section-title {
   margin-bottom: 8px;
 }
 
 /* ── Ingredient lines ── */
+.lines {
+  container: lines / inline-size;
+}
+
 .lines-list {
   list-style: none;
   margin: 0;
@@ -298,10 +383,78 @@
   font-weight: 700;
 }
 
-@container editor (max-width: 900px) {
-  .editor-grid,
-  .editor-basics {
-    grid-template-columns: minmax(0, 1fr);
+/* Too narrow for two columns: the drink is a bar held at the top, from edge to edge. */
+@container editor (max-width: 759px) {
+  .editor-body {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .preview {
+    order: -1;
+    top: 0;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: 4px 14px;
+    justify-items: start;
+    margin-inline: calc(-1 * var(--page-edge));
+    padding: 8px var(--page-edge) 10px;
+    border-block: 2px solid var(--line);
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .preview-art {
+    grid-row: 1 / 3;
+    width: 56px;
+    height: 56px;
+  }
+
+  .preview-name {
+    align-self: end;
+    font-size: 1.15rem;
+    text-align: left;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .preview-changes {
+    justify-content: flex-start;
+  }
+
+  /* The lines themselves are just below. */
+  .preview-lines {
+    display: none;
+  }
+
+  /* Over the form, so opening and closing it moves nothing. */
+  .preview-picker {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    max-height: calc(100dvh - 230px);
+    overflow-y: auto;
+    padding: 14px var(--page-edge) 16px;
+    border-bottom: 2px solid var(--line);
+    background: var(--surface);
+    box-shadow: var(--shadow-popover);
+  }
+
+  /* What's scrolled to stops below the bar, not under it. */
+  .editor-write :is(input, textarea, button, section) {
+    scroll-margin-top: 110px;
+  }
+}
+
+/* A phone on its side has no height to spare. */
+@media (max-height: 480px) {
+  .preview {
+    position: relative;
+    top: 0;
   }
 }
 
@@ -314,6 +467,13 @@
     display: none;
   }
 
+  /* "Coupe" and "Orange" say enough; the buttons are still named in full. */
+  .preview-what {
+    display: none;
+  }
+}
+
+@container lines (max-width: 440px) {
   /* Too narrow for columns: amount and unit take what they need, and the name wraps. */
   .line-read {
     gap: 8px;

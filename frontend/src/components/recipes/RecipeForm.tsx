@@ -2,14 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import type { FormEvent, KeyboardEvent, ReactNode } from 'react';
 import { fetchIngredients, fetchRecipe } from '../../services/cocktailsApi';
 import { PHONE_QUERY, useMediaQuery } from '../../hooks/useMediaQuery';
-import { DRINK_COLOR_LABELS, GLASS_LABELS, GLASSES, type Ingredient, type Recipe } from '../../types/cocktails';
-import { drinkVar, mixedColor } from '../../utils/drinkColors';
-import { autoGlass } from '../../utils/drinkGlass';
+import type { Ingredient, Recipe } from '../../types/cocktails';
 import Button from '../ui/Button';
-import ColorPicker from '../ui/ColorPicker';
-import GlassIcon from '../ui/GlassIcon';
-import GlassPicker from '../ui/GlassPicker';
 import LoadingSpinner from '../ui/LoadingSpinner';
+import DrinkPreview from './DrinkPreview';
 import IngredientLines from './IngredientLines';
 import { fold } from '../../utils/letters';
 import { formatAmount } from './library';
@@ -21,8 +17,8 @@ import './RecipeEditor.css';
 const snapshot = (f: RecipeFields, lines: Line[]) =>
   JSON.stringify([f, lines.filter(l => l.text.trim()).map(l => [l.text, l.pinnedId])]);
 
-/** What a phone folds away: everything after the ingredients. */
-const hasDetails = (f: RecipeFields) => [f.garnish, f.notes, f.glass, f.color, f.description, f.sourceUrl].some(Boolean);
+/** Whether the recipe has any of what "More" folds away. */
+const hasMore = (f: RecipeFields) => Boolean(f.description || f.sourceUrl);
 
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
 
@@ -57,7 +53,8 @@ interface Props {
 }
 
 /**
- * The recipe form: the /recipes pages and the menu planner's drawer. Ingredients are typed
+ * The recipe form: the /recipes pages and the menu planner's drawer. You write on the left and the
+ * drink takes shape on the right (DrinkPreview), or above when it's narrow. Ingredients are typed
  * measure first, one per line (IngredientLines). New ingredients typed there are created when
  * the recipe is saved.
  */
@@ -67,7 +64,7 @@ export default function RecipeForm({ recipeId, draft, className = '', back, back
   const [ingredients, setIngredients] = useState<Ingredient[]>([]);
   const [fields, setFields] = useState<RecipeFields>(EMPTY_FIELDS);
   const [lines, setLines] = useState<Line[]>(() => [newLine()]);
-  const [showDetails, setShowDetails] = useState(false);   // on a phone; always shown otherwise
+  const [showMore, setShowMore] = useState(false);
   const [original, setOriginal] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [nameError, setNameError] = useState<string | null>(null);
@@ -85,7 +82,7 @@ export default function RecipeForm({ recipeId, draft, className = '', back, back
         if (draft) {
           const l = [...draft.lines.map(d => newLine(d.text, d.pinnedId, d)), newLine()];
           setFields(draft.fields);
-          setShowDetails(hasDetails(draft.fields));
+          setShowMore(hasMore(draft.fields));
           setLines(l);
           // Lines the import couldn't read in full show what's wrong straight away.
           setShown(new Set(l.filter(x => x.text.trim()).map(x => x.key)));
@@ -108,7 +105,7 @@ export default function RecipeForm({ recipeId, draft, className = '', back, back
           newLine(),
         ];
         setFields(f);
-        setShowDetails(hasDetails(f));   // never hides what the recipe already has
+        setShowMore(hasMore(f));   // never hides what the recipe already has
         setLines(l);
         setOriginal(snapshot(f, l));
       })
@@ -195,96 +192,13 @@ export default function RecipeForm({ recipeId, draft, className = '', back, back
       <kbd className="editor-kbd" aria-hidden="true">{isMac ? '⌘↵' : 'Ctrl ↵'}</kbd>
     </Button>
   );
-  const poured = measured(resolveLines(lines, ingredients));
-  const autoColor = mixedColor(poured);
-  const glassGuess = autoGlass({ name: fields.name, notes: fields.notes, ingredients: poured });
   const failed = submitError && <p role="alert" className="form-error">{submitError}</p>;
-
-  const name = (
-    <Field label="Name" htmlFor="recipe-name" error={nameError}>
-      <input
-        id="recipe-name"
-        className="form-input editor-name"
-        value={fields.name}
-        onChange={e => set('name', e.target.value)}
-        autoComplete="off"
-        autoFocus={!recipeId}
-        aria-invalid={nameError ? true : undefined}
-      />
-    </Field>
-  );
-  const garnish = (
-    <Field label="Garnish" htmlFor="recipe-garnish">
-      <input id="recipe-garnish" className="form-input" value={fields.garnish} onChange={e => set('garnish', e.target.value)} autoComplete="off" />
-    </Field>
-  );
-  const glass = (
-    <div className="editor-glass">
-      <span className="form-label" aria-hidden="true">Glass</span>
-      <GlassPicker
-        label="Glass" options={GLASSES} value={fields.glass} onChange={g => set('glass', g)} color={fields.color || autoColor}
-        none={{ label: 'Auto', art: <GlassIcon glass={glassGuess} size={40} tooltip={false} liquid={drinkVar(fields.color || autoColor)} /> }}
-      />
-      <p className="editor-hint">Auto goes by the name, method and ingredients: {GLASS_LABELS[glassGuess]}.</p>
-    </div>
-  );
-  const color = (
-    <div className="editor-color">
-      <span className="form-label" aria-hidden="true">Color</span>
-      <ColorPicker label="Color" none="Auto" noneColor={autoColor} value={fields.color} onChange={c => set('color', c)} />
-      <p className="editor-hint">
-        {autoColor
-          ? `Auto goes by the ingredients: ${DRINK_COLOR_LABELS[autoColor].toLowerCase()}.`
-          : 'Auto goes by the ingredients, once there are some.'}
-      </p>
-    </div>
-  );
-  const ingredientLines = (
-    <section className="card editor-ingredients" aria-labelledby="editor-ingredients" ref={linesBox}>
-      <h2 id="editor-ingredients" className="section-title">Ingredients</h2>
-      <p className="editor-hint">
-        One per line, the way recipes are written: <q>¾ oz lime juice</q>. Enter adds the next;
-        ↑↓ picks another match.
-      </p>
-      <IngredientLines
-        lines={lines}
-        ingredients={ingredients}
-        onChange={setLines}
-        shown={shown}
-        onShownChange={setShown}
-        onNotes={update => {
-          const notes = update(fields.notes);
-          if (notes === fields.notes) return;
-          set('notes', notes);
-          setShowDetails(true);   // so a phone shows where the words went
-        }}
-      />
-      {linesError && <p role="alert" className="form-error">{linesError}</p>}
-    </section>
-  );
-  const method = (
-    <Field label="Method and notes" htmlFor="recipe-notes">
-      <textarea id="recipe-notes" className="form-input" rows={5} value={fields.notes} onChange={e => set('notes', e.target.value)} placeholder="Shake hard, double strain…" />
-    </Field>
-  );
-  const description = (
-    <Field label="Description for guests" htmlFor="recipe-description">
-      <textarea id="recipe-description" className="form-input" rows={2} value={fields.description} onChange={e => set('description', e.target.value)} placeholder="Shown on your menus" />
-    </Field>
-  );
-  const source = (
-    <Field label="Source" htmlFor="recipe-source">
-      <input id="recipe-source" type="url" className="form-input" value={fields.sourceUrl} onChange={e => set('sourceUrl', e.target.value)} placeholder="https://…" autoComplete="off" />
-    </Field>
-  );
 
   const title = <h1 className="page-title">{recipeId ? 'Edit recipe' : 'New recipe'}</h1>;
 
-  // On a phone a recipe is jotted down in a hurry: what matters first comes first, and Save is
-  // where you finish.
-  if (phone) {
-    return (
-      <form className={`${className} editor`} onSubmit={onSubmit} onKeyDown={onKeyDown} noValidate>
+  return (
+    <form className={`${className} editor`} onSubmit={onSubmit} onKeyDown={onKeyDown} noValidate>
+      {phone ? (
         <header className="editor-head-text">
           {back}
           <div className="editor-title-row">
@@ -293,66 +207,91 @@ export default function RecipeForm({ recipeId, draft, className = '', back, back
           </div>
           {hint}
         </header>
-        <div className="card">{name}</div>
-        {ingredientLines}
-        <section className="card editor-details" aria-label="More details">
-          <button type="button" className="editor-details-toggle" aria-expanded={showDetails} onClick={() => setShowDetails(s => !s)}>
-            <span>
-              <span className="section-title">More details</span>
-              {!showDetails && <span className="muted">Garnish, method, glass, color, description, source</span>}
-            </span>
-            <span className="editor-details-show">{showDetails ? 'Hide' : 'Show'}</span>
-          </button>
-          {showDetails && (
-            <div className="editor-more">
-              {garnish}
-              {method}
-              {glass}
-              {color}
-              {description}
-              {source}
-            </div>
-          )}
-        </section>
-        {failed}
-        {saveButton}
-      </form>
-    );
-  }
+      ) : (
+        <header className="editor-head">
+          <div className="editor-head-text">
+            {back}
+            {title}
+            {hint}
+          </div>
+          <div className="editor-actions">
+            <Button type="button" variant="secondary" onClick={onCancel}>Cancel</Button>
+            {saveButton}
+          </div>
+        </header>
+      )}
 
-  return (
-    <form className={`${className} editor`} onSubmit={onSubmit} onKeyDown={onKeyDown} noValidate>
-      <header className="editor-head">
-        <div className="editor-head-text">
-          {back}
-          {title}
-          {hint}
+      {!phone && failed}
+
+      <div className="editor-body">
+        <div className="editor-write">
+          <div className="card editor-fields">
+            <Field label="Name" htmlFor="recipe-name" error={nameError}>
+              <input
+                id="recipe-name"
+                className="form-input editor-name"
+                value={fields.name}
+                onChange={e => set('name', e.target.value)}
+                autoComplete="off"
+                autoFocus={!recipeId}
+                aria-invalid={nameError ? true : undefined}
+              />
+            </Field>
+            <section className="editor-ingredients" aria-labelledby="editor-ingredients" ref={linesBox}>
+              <h2 id="editor-ingredients" className="section-title">Ingredients</h2>
+              <p className="editor-hint">
+                One per line, the way recipes are written: <q>¾ oz lime juice</q>. Enter adds the next;
+                ↑↓ picks another match.
+              </p>
+              <IngredientLines
+                lines={lines}
+                ingredients={ingredients}
+                onChange={setLines}
+                shown={shown}
+                onShownChange={setShown}
+                onNotes={update => setFields(f => ({ ...f, notes: update(f.notes) }))}
+              />
+              {linesError && <p role="alert" className="form-error">{linesError}</p>}
+            </section>
+            <Field label="Method and notes" htmlFor="recipe-notes">
+              <textarea id="recipe-notes" className="form-input editor-method" value={fields.notes} onChange={e => set('notes', e.target.value)} placeholder="Shake hard, double strain…" />
+            </Field>
+            <Field label="Garnish" htmlFor="recipe-garnish">
+              <input id="recipe-garnish" className="form-input" value={fields.garnish} onChange={e => set('garnish', e.target.value)} placeholder="Lemon twist, cherry…" autoComplete="off" />
+            </Field>
+          </div>
+
+          <section className="card editor-more" aria-label="More">
+            <button type="button" className="editor-more-toggle" aria-expanded={showMore} onClick={() => setShowMore(s => !s)}>
+              <span>
+                <span className="section-title">More</span>
+                {!showMore && <span className="muted">Description for guests, source</span>}
+              </span>
+              <span className="editor-more-show">{showMore ? 'Hide' : 'Show'}</span>
+            </button>
+            {showMore && (
+              <div className="editor-fields">
+                <Field label="Description for guests" htmlFor="recipe-description">
+                  <textarea id="recipe-description" className="form-input" rows={2} value={fields.description} onChange={e => set('description', e.target.value)} placeholder="Shown on your menus" />
+                </Field>
+                <Field label="Source" htmlFor="recipe-source">
+                  <input id="recipe-source" type="url" className="form-input" value={fields.sourceUrl} onChange={e => set('sourceUrl', e.target.value)} placeholder="https://…" autoComplete="off" />
+                </Field>
+              </div>
+            )}
+          </section>
         </div>
-        <div className="editor-actions">
-          <Button type="button" variant="secondary" onClick={onCancel}>Cancel</Button>
-          {saveButton}
-        </div>
-      </header>
 
-      {failed}
-
-      <section className="card editor-basics" aria-label="Name, glass and color">
-        <div className="editor-basics-fields">
-          {name}
-          {garnish}
-        </div>
-        {glass}
-        {color}
-      </section>
-
-      <div className="editor-grid">
-        {ingredientLines}
-        <section className="card editor-more" aria-label="Notes and source">
-          {method}
-          {description}
-          {source}
-        </section>
+        <DrinkPreview
+          fields={fields}
+          poured={measured(resolveLines(lines, ingredients))}
+          onChange={look => setFields(f => ({ ...f, ...look }))}
+        />
       </div>
+
+      {/* On a phone, Save is where you finish. */}
+      {phone && failed}
+      {phone && saveButton}
     </form>
   );
 }

@@ -108,7 +108,8 @@ input::placeholder {
   width: 100%;
   max-width: 1120px;
   margin-inline: auto;
-  padding: 32px 40px 48px;
+  --page-edge: 40px;
+  padding: 32px var(--page-edge) 48px;
 }
 
 .page--narrow {
@@ -117,7 +118,8 @@ input::placeholder {
 
 @media (max-width: 767px) { /* PHONE_QUERY in hooks/useMediaQuery.ts */
   .page {
-    padding: 20px 16px 32px;
+    --page-edge: 16px;
+    padding: 20px var(--page-edge) 32px;
   }
 }
 

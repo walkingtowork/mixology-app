@@ -287,12 +287,9 @@ Needs a model: bottles need vision. Pasted recipes don't, after all: the built-i
       olive, cherry and pineapple drawn into some glasses don't suit every drink. Also cream on top (they liked it on
       the Irish coffee), citrus, mint… Each glass would say where a garnish sits. Decide then: automatic from the
       recipe's garnish text, like the glass and color; and whether plain is a choice
-- [ ] **Rework the New recipe screen** (5) — the user, 2026-12-30: now that a drink's glass and color are picked
-      automatically, the screen can be simpler. Next up. The user chose
-      option B, 2026-12-30: write on the left (name, ingredients, method, garnish, then "More" folding description
-      and source) and watch the drink take shape on the right, with buttons to change its glass and color. On a
-      phone a small version of the drink stays at the top, and every field is there below it. Drawings:
-      https://claude.ai/artifact/6WLGBSVR9kg8EupooJEtPS (private to the user)
+- [x] **Rework the New recipe screen** (5) — built 2026-12-30, option B: write on the left, watch the drink take
+      shape on the right with buttons for its glass and color (`recipes/DrinkPreview.tsx`). On a phone the drink is
+      a small bar held at the top, with every field below it. Also the edit screen and the menu planner's drawer
 - [x] **Import from a YouTube link** (5) — built 2026-12-30: the "Paste a link" tab (`recipes/VideoLink.tsx`,
       `cocktails/video_link.py`). One drink opens in the preview, several in the cards with none ticked, each
       with the video as its source; no recipe in the description keeps the video and offers the text box.
