@@ -20,8 +20,15 @@ An **epic** is a total of its child tickets, never estimated as a single piece o
 
 ---
 
-## 1. Now — before the 2026-10-31 party
+## 1. Now
 
+- [ ] **Forgotten passwords: email the reset link** (5) — put first by the user 2026-12-30. Everything but the
+      sending is built: asking for a link, the link itself, choosing a new password, the limits. For now the page says to ask your
+      host, who makes a link in admin (Users → tick the account → "Make a password reset link").
+      The plan was Gmail with four settings, but Railway is reported to block outgoing SMTP below its Pro plan, so
+      first choose how to send: an email service with an HTTPS API (small code change; check it can send without a
+      domain of our own), or Pro. Also decide what to do about signup emails nobody has verified: a mistyped one
+      sends the link to a stranger ("Verify signup email addresses", section 10)
 - [x] **Guest order limit** (5) — merged 2026-10-15 (PR #28), and tested by the user on a
       phone in production the same day. At most two unserved orders per guest name per menu;
       serving or cancelling frees a slot. The user may do a trial run with a friend or two
@@ -352,7 +359,8 @@ throttling is deferred until there is a reason.
       `data.ingredients?.[0]` as a string, but a bad row's error is an object (a dict keyed
       by row index since DRF 3.18). Rare while the form's pickers prevent bad rows
 - [ ] **Verify signup email addresses** (5) — invites are not tied to an email, so anyone with
-      an invite can sign up with any address. Needed before public signup or real reset email
+      an invite can sign up with any address. Needed before public signup, and to be decided with
+      emailed reset links (section 1)
 - [ ] **Redis-backed throttling** (5) — `gunicorn --workers 3` with the local-memory cache
       gives each worker its own counter, so DRF limits are ~3x looser and reset on restart.
       Deferred

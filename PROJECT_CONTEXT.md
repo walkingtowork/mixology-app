@@ -267,8 +267,9 @@ record without a browser. Decided in conversation on 2026-09-21:
 - **Password reset is built in full now, but delivered by hand at first.** Django's reset is
   two separable halves — token generation/validation needs nothing external; only *delivery*
   needs email. Build the real flow, point `EMAIL_BACKEND` at the console backend, and add an
-  admin action that prints a copyable reset link. Switching to Gmail SMTP later is four env
-  vars and zero code. The trap to avoid is not building the flow and retrofitting it.
+  admin action that prints a copyable reset link. Switching to Gmail SMTP later was to be four env
+  vars and zero code, but Railway is reported to block outgoing SMTP below its Pro plan (found
+  2026-12-30), so it may need an email service's HTTPS API instead. The trap to avoid is not building the flow and retrofitting it.
 - **Invites are delivered by hand too** — generate a link in Django admin, text it over,
   or (added 2026-10-14) show a QR code from "Invite someone" in the account menu.
   - **Invites are not tied to an email** (decided 2026-10-14). A QR invite can't know the
