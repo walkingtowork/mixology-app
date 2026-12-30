@@ -36,8 +36,8 @@ are live. → `tasks/tasks-multi-user-accounts.md`, decisions in `PROJECT_CONTEX
       to one pass over all the user-account work once 16.0 is done
 - [x] **14.0 Personal Info screen** (5) — live (PRs #32 and #34)
 - [x] **14.6 Glass-icon avatars** (2) — live with 14.0
-- [x] **15.0 Rate limiting, Tier 1** (5) — live since 2026-10-20 (PR #31). Still to do: the
-      check that `TRUSTED_PROXY_COUNT` is right in production, before anyone else hosts
+- [x] **15.0 Rate limiting, Tier 1** (5) — live since 2026-10-20 (PR #31). `TRUSTED_PROXY_COUNT`
+      checked in production 2026-12-30: it is 1
 - [ ] **16.0 Documentation and skills** (3) — 16.1–16.4 done; left: `README.md` (16.5), the
       security review (16.6) and the last tidy of these files (16.7)
 

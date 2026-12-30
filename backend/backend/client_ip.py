@@ -2,9 +2,9 @@
 
 Every request reaches Django through proxies (browser -> Vercel rewrite -> Railway edge ->
 gunicorn), so REMOTE_ADDR is the last proxy's address and is the same for everyone. The
-client is somewhere in X-Forwarded-For, which each proxy appends to. Counting
-TRUSTED_PROXY_COUNT entries in from the right finds the address the first trusted proxy
-saw. Entries to the left of that are whatever the client sent and can be forged.
+client is in X-Forwarded-For. Counting TRUSTED_PROXY_COUNT entries in from the right finds
+the address the first trusted proxy saw; in production that is the only entry (see
+settings.py). Anything to the left of it is whatever the client sent and can be forged.
 
 DRF throttling and django-axes both resolve the IP through `client_ip()` below, which
 calls DRF's own lookup (`NUM_PROXIES`), so the two can never disagree about who a client is.
@@ -13,7 +13,7 @@ calls DRF's own lookup (`NUM_PROXIES`), so the two can never disagree about who 
 from django.core.exceptions import ImproperlyConfigured
 
 
-def parse_trusted_proxy_count(value, default=2):
+def parse_trusted_proxy_count(value, default=1):
     """TRUSTED_PROXY_COUNT from the environment: a whole number, 0 or more.
 
     Unset or blank means `default`. Anything else that isn't a non-negative integer stops

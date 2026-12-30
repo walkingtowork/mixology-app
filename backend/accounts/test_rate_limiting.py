@@ -28,8 +28,8 @@ fast_passwords = override_settings(
     PASSWORD_HASHERS=['django.contrib.auth.hashers.MD5PasswordHasher'],
 )
 
-# Pinned rather than read from the environment, so these tests mean the same thing everywhere.
-two_proxies = override_settings(REST_FRAMEWORK={**settings.REST_FRAMEWORK, 'NUM_PROXIES': 2})
+# As in production. Pinned rather than read from the environment, so these tests mean the same thing everywhere.
+one_proxy = override_settings(REST_FRAMEWORK={**settings.REST_FRAMEWORK, 'NUM_PROXIES': 1})
 
 
 def limit(scope):
@@ -39,7 +39,7 @@ def limit(scope):
 
 def via_vercel(ip):
     """Request kwargs for a client at `ip`, as X-Forwarded-For arrives through Vercel and Railway."""
-    return {'HTTP_X_FORWARDED_FOR': f'{ip}, 76.76.21.21', 'REMOTE_ADDR': '100.64.0.2'}
+    return {'HTTP_X_FORWARDED_FOR': ip, 'REMOTE_ADDR': '100.64.0.2'}
 
 
 class TrustedProxyCountParsingTests(SimpleTestCase):
@@ -65,20 +65,21 @@ class ClientIPTests(SimpleTestCase):
         from django.test import RequestFactory
         return RequestFactory().get('/', **meta)
 
-    @two_proxies
-    def test_counts_trusted_proxies_in_from_the_right(self):
+    @one_proxy
+    def test_reads_the_address_vercel_recorded(self):
         self.assertEqual(client_ip(self.request(**via_vercel('203.0.113.7'))), '203.0.113.7')
 
-    @two_proxies
+    @one_proxy
     def test_a_forged_entry_on_the_left_is_ignored(self):
-        request = self.request(HTTP_X_FORWARDED_FOR='6.6.6.6, 203.0.113.7, 76.76.21.21')
+        request = self.request(HTTP_X_FORWARDED_FOR='6.6.6.6, 203.0.113.7')
         self.assertEqual(client_ip(request), '203.0.113.7')
 
-    @two_proxies
-    def test_fewer_entries_than_proxies_uses_the_leftmost(self):
-        self.assertEqual(client_ip(self.request(HTTP_X_FORWARDED_FOR='203.0.113.7')), '203.0.113.7')
+    def test_a_higher_count_reads_further_in_from_the_right(self):
+        with override_settings(REST_FRAMEWORK={**settings.REST_FRAMEWORK, 'NUM_PROXIES': 2}):
+            request = self.request(HTTP_X_FORWARDED_FOR='6.6.6.6, 203.0.113.7, 76.76.21.21')
+            self.assertEqual(client_ip(request), '203.0.113.7')
 
-    @two_proxies
+    @one_proxy
     def test_no_header_falls_back_to_remote_addr(self):
         self.assertEqual(client_ip(self.request(REMOTE_ADDR='192.0.2.1')), '192.0.2.1')
 
@@ -89,7 +90,7 @@ class ClientIPTests(SimpleTestCase):
 
 
 @fast_passwords
-@two_proxies
+@one_proxy
 class LoginLockoutTests(APITestCase):
     """5 failures lock that username + IP for 30 minutes (15.7)."""
 
@@ -179,7 +180,7 @@ class LoginLockoutTests(APITestCase):
         self.assertNotIn('_auth_user_id', admin.session)
 
 
-@two_proxies
+@one_proxy
 class PasswordResetThrottleTests(APITestCase):
     def setUp(self):
         self.user = User.objects.create_user(username='alex', email='alex@example.com', password='old-password-1')
@@ -268,7 +269,7 @@ class CurrentPasswordThrottleTests(APITestCase):
         self.assertEqual(self.change_password('pw-for-sam-1').status_code, status.HTTP_204_NO_CONTENT)
 
 
-@two_proxies
+@one_proxy
 class GuestOrderThrottleTests(APITestCase):
     def setUp(self):
         owner = User.objects.create_user(username='host', email='host@example.com')
@@ -313,32 +314,3 @@ class AnonymousEndpointsAreThrottledTests(SimpleTestCase):
                     any(isinstance(t, AnonRateThrottle) for t in view.get_throttles()),
                     f'{path} has no anonymous rate limit',
                 )
-
-
-@two_proxies
-class ClientIPViewTests(APITestCase):
-    url = '/api/auth/client-ip/'
-
-    def test_signed_out_is_a_401(self):
-        self.assertEqual(self.client.get(self.url).status_code, status.HTTP_401_UNAUTHORIZED)
-
-    def test_anyone_but_a_superuser_gets_a_404(self):
-        regular = User.objects.create_user(username='sam', email='sam@example.com')
-        staff = User.objects.create_user(username='staff', email='staff@example.com', is_staff=True)
-        for user in [regular, staff]:
-            with self.subTest(user=user.username):
-                self.client.force_authenticate(user)
-                self.assertEqual(self.client.get(self.url).status_code, status.HTTP_404_NOT_FOUND)
-
-    def test_a_superuser_sees_what_each_limiter_computes(self):
-        admin = User.objects.create_superuser(username='root', email='root@example.com', password='x-pass-123')
-        self.client.force_authenticate(admin)
-        response = self.client.get(self.url, **via_vercel('203.0.113.7'))
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(response.data['remote_addr'], '100.64.0.2')
-        self.assertEqual(response.data['x_forwarded_for'], '203.0.113.7, 76.76.21.21')
-        self.assertEqual(response.data['drf_throttle_ip'], '203.0.113.7')
-        self.assertEqual(response.data['axes_ip'], '203.0.113.7')
-        self.assertEqual(response.data['trusted_proxy_count'], 2)
-        self.assertIn('no-store', response['Cache-Control'])
-        self.assertNotIn('public', response['Cache-Control'])
