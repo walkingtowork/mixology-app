@@ -190,7 +190,8 @@ picture, the back bar) keeps the garnish it always had.
 The picture is chosen beside the words: a button at the end of the Garnish field shows the drink and
 opens the tiles under it, drawn on the drink's own glass, Auto first and None last.
 
-The user's choices for the drawings: a twist is one broad strip of peel standing in the drink; cream is
+The user's choices for the drawings: a twist is one broad, short strip of peel, from just under the
+surface to a little over the rim (shortened 2026-12-30: the first one felt too bold); cream is
 a flat layer of pure white with no line over it; a salt or sugar rim is white dots that stop at the rim;
 grated spice is separate dots in one flat row.
 
