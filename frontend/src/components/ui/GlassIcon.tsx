@@ -83,6 +83,11 @@ const SHAPES: Record<GlassType, Shape> = {
     lines: ['M7 12 Q7 23 20 23 Q33 23 33 12', 'M7 12 L33 12', 'M20 23 L20 33', 'M13 34 L27 34'],
     garnish: CHERRY,
   },
+  nick_nora: {
+    // A small bowl set high on a long stem, or it reads as a wine glass.
+    liquid: 'M12.4 8.6 C12.5 14 14 18.4 20 18.4 C26 18.4 27.5 14 27.6 8.6 Z',
+    lines: ['M11.8 5 C11.4 13 12.6 19.5 20 19.5 C27.4 19.5 28.6 13 28.2 5', 'M11.8 5 L28.2 5', 'M20 19.5 L20 33.5', 'M13.5 34.5 L26.5 34.5'],
+  },
   champagne_flute: {
     liquid: 'M14.85 10 Q14.7 20 20 22.6 Q25.3 20 25.15 10 Z',
     lines: ['M15 4 Q14 20.5 20 24 Q26 20.5 25 4', 'M15 4 L25 4', 'M20 24 L20 33', 'M14.5 34 L25.5 34'],
@@ -129,6 +134,15 @@ const SHAPES: Record<GlassType, Shape> = {
         fill="var(--glass-ink)"
       />
     ),
+  },
+  irish_coffee: {
+    // Left of centre, to leave room for the handle.
+    liquid: 'M10.4 13 C9.6 15.5 9.8 18 10 20 C10.5 25.2 13 27 17.5 27 C22 27 24.5 25.2 25 20 C25.2 18 25.4 15.5 24.6 13 Z',
+    lines: [
+      'M10.5 7 C11.5 12 8.6 15 9 20 C9.5 26 12.6 28 17.5 28 C22.4 28 25.5 26 26 20 C26.4 15 23.5 12 24.5 7',
+      'M10.5 7 L24.5 7', 'M17.5 28 L17.5 33.5', 'M11 34.5 L24 34.5',
+      'M24.6 11.4 C31 8.6 34.4 12.6 33.4 17 C32.6 20.8 29.4 22 26 21',
+    ],
   },
 };
 

@@ -20,11 +20,4 @@
   justify-content: center;
   border-radius: 14px;
   background: var(--surface-sunken);
-  color: var(--text-muted);
-}
-
-.library-row-initial {
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 1.15rem;
 }

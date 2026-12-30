@@ -1,4 +1,5 @@
 import type { GlassType } from '../../types/cocktails';
+import { readGlass } from '../../utils/drinkGlass';
 import { readLine, type ReadLine } from './lineReader';
 
 /*
@@ -25,23 +26,6 @@ export interface ReadRecipe {
   sourceUrl: string;
 }
 
-/**
- * Words for each glass, most specific first. A Record, so a glass added to GLASSES without
- * words here fails the type check.
- */
-const GLASS_WORDS: Record<GlassType, string[]> = {
-  old_fashioned: ['old fashioned glass', 'old-fashioned glass', 'double old fashioned', 'lowball'],
-  rocks: ['rocks glass', 'on the rocks', 'rocks'],
-  coupe: ['coupe', 'coupette', 'nick and nora', 'nick & nora'],
-  martini: ['martini glass', 'cocktail glass'],
-  champagne_flute: ['champagne flute', 'flute'],
-  collins: ['collins', 'highball'],
-  shot: ['shot glass'],
-  glencairn: ['glencairn'],
-  hurricane: ['hurricane'],
-  tiki_mug: ['tiki mug', 'tiki'],
-};
-
 /** Section headings recipes often have, which aren't part of the recipe itself. */
 const HEADINGS = /^(ingredients?|method|directions|instructions|preparation|steps?|recipe|how to make( it)?|you will need|equipment)\s*:?$/i;
 const URL_RE = /^https?:\/\/\S+$/i;
@@ -55,30 +39,6 @@ const RULE_RE = /^[-=_*]{3,}$/;
 const TIME_RE = String.raw`\d{1,2}(?::\d{2}){1,2}`;
 const STARTS_WITH_TIME_RE = new RegExp(`^${TIME_RE}\\b`);
 const ENDS_WITH_TIME_RE = new RegExp(`\\s*\\(?${TIME_RE}\\)?$`);
-
-/** How a rocks glass is often implied without being named; used only when no glass is named. */
-const ROCKS_HINTS = ['over ice'];
-
-/** The glass a recipe's text names first (or implies), and the words it was read from. */
-export function readGlass(text: string): { glass: GlassType; from: string } | null {
-  const named = firstGlass(text, Object.entries(GLASS_WORDS) as [GlassType, string[]][]);
-  return named ?? firstGlass(text, [['rocks', ROCKS_HINTS]]);
-}
-
-function firstGlass(text: string, table: [GlassType, string[]][]): { glass: GlassType; from: string } | null {
-  const lower = text.toLowerCase();
-  let best: { glass: GlassType; from: string; at: number } | null = null;
-  for (const [glass, words] of table) {
-    for (const word of words) {
-      const re = new RegExp(String.raw`(?:\b(?:a|an|the)\s+)?(?:\b(?:chilled|frozen|cold|large|small|tall|double|fancy)\s+)?\b${word.replace(/[.*+?^${}()|[\]\\&]/g, '\\$&')}\b`, 'i');
-      const m = lower.match(re);
-      if (m && m.index !== undefined && (!best || m.index < best.at)) {
-        best = { glass, from: text.slice(m.index, m.index + m[0].length).replace(/^(a|an|the)\s+/i, ''), at: m.index };
-      }
-    }
-  }
-  return best && { glass: best.glass, from: best.from };
-}
 
 /** "Shaken" or "Stirred", whichever the method mentions first. */
 export function readMixed(text: string): 'Shaken' | 'Stirred' | null {

@@ -281,12 +281,15 @@ vision.
 - [x] **A unit for counted things** (3) — built with the import: `1 egg` is stored as `whole`, a word nobody
       sees, and shown as "1 Egg" and "3 × Strawberry". Anything not known to be counted still asks for a unit
       ("2 lime juice"), or takes the word ("1 whole star fruit")
-- [ ] **Two more glasses** (2) — asked for 2026-12-30: an Irish coffee glass with a handle, and a Nick and
-      Nora. Drawings to choose from are on the import canvas. A migration (choices, for recipes and account
-      pictures); the reader's "Nick and Nora" moves off the coupe
-- [ ] **Pick a glass automatically** (5) — raised 2026-12-30, being decided. Suggested: like colours, blank means
-      automatic, worked out in the browser from the method's words, then a short list of rules, first match
-      wins. A trial matched 10 of the 16 glasses the user had chosen
+- [x] **Two more glasses** (2) — built 2026-12-30: Nick & Nora (the bell with a longer stem) and Irish Coffee (the
+      curvy one, with a handle)
+- [x] **Pick a glass automatically** (5) — built 2026-12-30 in `utils/drinkGlass.ts`: blank means Auto, which replaces
+      "None" in the picker. It matches 10 of the 16 glasses the user had chosen, so it's a starting guess: don't pile
+      on rules
+- [ ] **Choose a garnish for the glass** (5) — the user's idea, 2026-12-30: pick a glass and a garnish, since the
+      olive, cherry and pineapple drawn into some glasses don't suit every drink. Also cream on top (they liked it on
+      the Irish coffee), citrus, mint… Each glass would say where a garnish sits. Decide then: automatic from the
+      recipe's garnish text, like the glass and color; and whether plain is a choice
 - [ ] **Import from a YouTube link** (5) — agreed 2026-12-29, after the import above; turns on the "Paste a
       link" tab. The backend asks the YouTube Data API for the description (a free key, in Railway;
       YouTube's rules forbid reading the page itself). One drink opens in today's preview, several in

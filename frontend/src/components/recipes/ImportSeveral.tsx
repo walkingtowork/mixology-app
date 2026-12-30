@@ -2,10 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { fetchRecipes } from '../../services/cocktailsApi';
 import type { Ingredient, Recipe } from '../../types/cocktails';
-import { drinkVar, mixedColor, tintStyle } from '../../utils/drinkColors';
 import { fold } from '../../utils/letters';
 import Button from '../ui/Button';
-import GlassIcon from '../ui/GlassIcon';
+import DrinkGlass from '../ui/DrinkGlass';
 import LoadingSpinner from '../ui/LoadingSpinner';
 import IngredientLines from './IngredientLines';
 import { drinkName, readCard, startCards, type DrinkCard } from './importCards';
@@ -147,16 +146,13 @@ export default function ImportSeveral({ paste, bar, onIngredient, onSaved, onBac
 
       <ul className="several-grid" ref={list} inert={saving}>
         {read.map(({ card, lines, newNames: news, toCheck, note }) => {
-          const color = mixedColor(measured(lines));
           const isEditing = editing === card.key;
           const name = card.name.trim() || 'No name yet';
           return (
             <li key={card.key} className={`several-card${card.ticked ? ' several-card--on' : ''}`}>
               <label className="several-top">
                 <input type="checkbox" checked={card.ticked} onChange={e => patch(card.key, { ticked: e.target.checked })} />
-                {card.read.glass
-                  ? <GlassIcon glass={card.read.glass} size={42} liquid={drinkVar(color)} />
-                  : <span className="several-tile" style={tintStyle(color)} aria-hidden="true">{name.replace(/^the /i, '').charAt(0).toUpperCase()}</span>}
+                <DrinkGlass recipe={{ name: card.name, notes: card.read.notes, glass: card.read.glass, ingredients: measured(lines) }} size={42} tooltip />
                 <span className="several-name">{name}</span>
               </label>
 

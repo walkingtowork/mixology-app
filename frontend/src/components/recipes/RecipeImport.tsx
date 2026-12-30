@@ -8,6 +8,7 @@ import GlassIcon from '../ui/GlassIcon';
 import LoadingSpinner from '../ui/LoadingSpinner';
 import Select from '../ui/Select';
 import { drinkVar, mixedColor } from '../../utils/drinkColors';
+import { drinkGlass } from '../../utils/drinkGlass';
 import { fold } from '../../utils/letters';
 import ImportSeveral from './ImportSeveral';
 import { formatAmount, formatMeasure } from './library';
@@ -111,7 +112,9 @@ export default function RecipeImport() {
 
   const newNames = rows.flatMap(r => (r.chosen?.kind === 'new' && !r.error ? [r.chosen.name] : []));
   const twice = repeatedIngredient(rows);
-  const color = mixedColor(measured(rows.map(r => ({ ...r.read, chosen: r.chosen }))));
+  const poured = measured(rows.map(r => ({ ...r.read, chosen: r.chosen })));
+  const color = mixedColor(poured);
+  const glass = drinkGlass({ name, notes: read.notes, glass: read.glass, ingredients: poured });
   const unreadable = rows.filter(r => r.error).length;
 
   const fields = (): RecipeFields => ({
@@ -269,11 +272,10 @@ export default function RecipeImport() {
               </div>
 
               <p className="import-meta">
-                {read.glass && <GlassIcon glass={read.glass} size={28} tooltip={false} liquid={drinkVar(color)} />}
-                {read.glass && <span>{GLASS_LABELS[read.glass]} <span className="muted">(read from “{read.glassFrom}”)</span></span>}
-                {read.glass && read.mixed && <span aria-hidden="true">·</span>}
+                <GlassIcon glass={glass} size={28} tooltip={false} liquid={drinkVar(color)} />
+                <span>{GLASS_LABELS[glass]} <span className="muted">({read.glassFrom ? `read from “${read.glassFrom}”` : 'picked automatically'})</span></span>
+                {read.mixed && <span aria-hidden="true">·</span>}
                 {read.mixed && <span>{read.mixed}</span>}
-                {!read.glass && !read.mixed && <span className="muted">No glass found in the method</span>}
               </p>
 
               <ul className="import-rows">

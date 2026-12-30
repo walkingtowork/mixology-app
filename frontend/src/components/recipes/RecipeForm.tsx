@@ -2,10 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import type { FormEvent, KeyboardEvent, ReactNode } from 'react';
 import { fetchIngredients, fetchRecipe } from '../../services/cocktailsApi';
 import { PHONE_QUERY, useMediaQuery } from '../../hooks/useMediaQuery';
-import { DRINK_COLOR_LABELS, GLASSES, type Ingredient, type Recipe } from '../../types/cocktails';
-import { mixedColor } from '../../utils/drinkColors';
+import { DRINK_COLOR_LABELS, GLASS_LABELS, GLASSES, type Ingredient, type Recipe } from '../../types/cocktails';
+import { drinkVar, mixedColor } from '../../utils/drinkColors';
+import { autoGlass } from '../../utils/drinkGlass';
 import Button from '../ui/Button';
 import ColorPicker from '../ui/ColorPicker';
+import GlassIcon from '../ui/GlassIcon';
 import GlassPicker from '../ui/GlassPicker';
 import LoadingSpinner from '../ui/LoadingSpinner';
 import IngredientLines from './IngredientLines';
@@ -190,7 +192,9 @@ export default function RecipeForm({ recipeId, draft, className = '', back, back
       <kbd className="editor-kbd" aria-hidden="true">{isMac ? '⌘↵' : 'Ctrl ↵'}</kbd>
     </Button>
   );
-  const autoColor = mixedColor(measured(resolveLines(lines, ingredients)));
+  const poured = measured(resolveLines(lines, ingredients));
+  const autoColor = mixedColor(poured);
+  const glassGuess = autoGlass({ name: fields.name, notes: fields.notes, ingredients: poured });
   const failed = submitError && <p role="alert" className="form-error">{submitError}</p>;
 
   const name = (
@@ -214,7 +218,11 @@ export default function RecipeForm({ recipeId, draft, className = '', back, back
   const glass = (
     <div className="editor-glass">
       <span className="form-label" aria-hidden="true">Glass</span>
-      <GlassPicker label="Glass" options={GLASSES} value={fields.glass} onChange={g => set('glass', g)} color={fields.color || autoColor} />
+      <GlassPicker
+        label="Glass" options={GLASSES} value={fields.glass} onChange={g => set('glass', g)} color={fields.color || autoColor}
+        none={{ label: 'Auto', art: <GlassIcon glass={glassGuess} size={40} tooltip={false} liquid={drinkVar(fields.color || autoColor)} /> }}
+      />
+      <p className="editor-hint">Auto goes by the name, method and ingredients: {GLASS_LABELS[glassGuess]}.</p>
     </div>
   );
   const color = (

@@ -1,5 +1,6 @@
+import { readGlass } from '../../utils/drinkGlass';
 import { describe, expect, it } from 'vitest';
-import { readGlass, readMixed, readRecipe, readRecipes } from './recipeReader';
+import { readMixed, readRecipe, readRecipes } from './recipeReader';
 
 const PAPER_PLANE = `PAPER PLANE
 Created by Sam Ross, 2008
@@ -86,7 +87,7 @@ describe('reading a pasted recipe', () => {
 describe('reading the glass and method', () => {
   it.each([
     ['Strain into a chilled coupe.', 'coupe', 'chilled coupe'],
-    ['Serve in a Nick and Nora glass', 'coupe', 'Nick and Nora'],
+    ['Serve in a Nick and Nora glass', 'nick_nora', 'Nick and Nora'],
     ['Pour over ice in a highball', 'collins', 'highball'],
     ['Serve on the rocks', 'rocks', 'on the rocks'],
     ['Build in a tall Collins glass', 'collins', 'tall Collins'],

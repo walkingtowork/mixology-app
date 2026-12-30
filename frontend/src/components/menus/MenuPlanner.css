@@ -201,10 +201,6 @@
   place-items: center;
   border-radius: 14px;
   background: var(--primary-soft);
-  color: var(--on-primary-soft);
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 1.1rem;
 }
 
 .planner-remove {

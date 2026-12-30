@@ -7,12 +7,14 @@ export const GLASSES = [
   { value: 'old_fashioned', label: 'Old Fashioned' },
   { value: 'martini', label: 'Martini' },
   { value: 'coupe', label: 'Coupe' },
+  { value: 'nick_nora', label: 'Nick & Nora' },
   { value: 'champagne_flute', label: 'Champagne Flute' },
   { value: 'collins', label: 'Collins' },
   { value: 'shot', label: 'Shot' },
   { value: 'glencairn', label: 'Glencairn' },
   { value: 'hurricane', label: 'Hurricane' },
   { value: 'tiki_mug', label: 'Tiki Mug' },
+  { value: 'irish_coffee', label: 'Irish Coffee' },
 ] as const;
 
 export type GlassType = (typeof GLASSES)[number]['value'];
@@ -91,7 +93,8 @@ export interface Recipe {
   description: string | null;
   notes: string | null;
   garnish: string | null;
-  glass: GlassType | null;
+  /** The glass chosen for it. Blank means it's worked out (utils/drinkGlass.ts). */
+  glass: GlassType | '' | null;
   /** The color chosen for it. Blank means it's worked out from the ingredients. */
   color: DrinkColor | '';
   source_url: string | null;
@@ -225,8 +228,9 @@ export interface BuyListItem {
 export interface DrinkStat {
   recipe_id: number;
   name: string;
+  /** With the rest down to its ingredients, what it's drawn from, as on a Recipe. */
+  notes: string | null;
   glass: GlassType | '';
-  /** With its ingredients, what its color comes from, as on a Recipe. */
   color: DrinkColor | '';
   ingredients: RecipeIngredient[];
   count: number;

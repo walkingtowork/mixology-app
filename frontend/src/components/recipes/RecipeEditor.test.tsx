@@ -139,7 +139,17 @@ describe('the glass picker', () => {
     expect(within(group).getByRole('radio', { name: 'Coupe' })).toHaveAttribute('aria-checked', 'true');
     expect(within(group).getByRole('radio', { name: 'Coupe' })).toHaveFocus();
     await user.keyboard('{Home}');
-    expect(within(group).getByRole('radio', { name: 'None' })).toHaveAttribute('aria-checked', 'true');
+    expect(within(group).getByRole('radio', { name: 'Auto' })).toHaveAttribute('aria-checked', 'true');
+  });
+
+  it('says which glass Auto is as the method is typed, and saves it as automatic', async () => {
+    const { user } = renderAt('/recipes/5/edit', editor);
+    await user.click(within(await screen.findByRole('radiogroup', { name: 'Glass' })).getByRole('radio', { name: 'Auto' }));
+    expect(screen.getByText(/^Auto goes by the name/)).toHaveTextContent('Martini.');
+    await user.type(screen.getByLabelText('Method and notes'), ' Strain into a Nick and Nora.');
+    expect(screen.getByText(/^Auto goes by the name/)).toHaveTextContent('Nick & Nora.');
+    await user.click(screen.getByRole('button', { name: /Save recipe/ }));
+    expect(api.updateRecipe).toHaveBeenCalledWith(5, expect.objectContaining({ glass: null }));
   });
 });
 

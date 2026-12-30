@@ -215,7 +215,9 @@ class MenuViewSet(OwnerScopedMixin, viewsets.ModelViewSet):
             drinks.append({
                 'recipe_id': recipe.id,
                 'name': recipe.name,
-                # The stats page draws a glass per order, coloured from the ingredients.
+                # The stats page draws a glass per order. A blank glass or color is worked out from
+                # the name, method and ingredients.
+                'notes': recipe.notes,
                 'glass': recipe.glass,
                 'color': recipe.color,
                 'ingredients': RecipeIngredientSerializer(recipe.recipe_ingredients.all(), many=True).data,
