@@ -178,12 +178,14 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # CORS Configuration
 _extra_cors = [o for o in os.getenv('CORS_ALLOWED_ORIGINS', '').split(',') if o]
-CORS_ALLOWED_ORIGINS = [
+# The development addresses only in development: production has no reason to trust them.
+_local_cors = [
     "http://localhost:3000",
     "http://127.0.0.1:3000",
     "http://localhost:5173",
     "http://127.0.0.1:5173",
-] + _extra_cors
+]
+CORS_ALLOWED_ORIGINS = (_local_cors if DEBUG else []) + _extra_cors
 
 CORS_ALLOW_CREDENTIALS = True
 

@@ -774,6 +774,19 @@ class IngredientCategoryAPITests(AuthenticatedAPITestCase):
         self.assertEqual(generic_ingredient.category.name, 'Rum')
         self.assertTrue(generic_ingredient.is_generic)
 
+    def test_renaming_a_category_renames_its_generic_ingredient(self):
+        rum = self.client.post('/api/categories/', {'name': 'Rum'}, format='json').data
+        self.client.patch(f"/api/categories/{rum['id']}/", {'name': ' Cane spirits '}, format='json')
+        self.assertEqual(Ingredient.objects.get(category_id=rum['id'], is_generic=True).name, 'Cane spirits')
+
+    def test_renaming_a_category_to_an_ingredients_name_leaves_both_ingredients_alone(self):
+        rum = self.client.post('/api/categories/', {'name': 'Rum'}, format='json').data
+        Ingredient.objects.create(owner=self.user, name='Rhum')
+        response = self.client.patch(f"/api/categories/{rum['id']}/", {'name': 'Rhum'}, format='json')
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data['name'], 'Rhum')
+        self.assertEqual(Ingredient.objects.get(category_id=rum['id'], is_generic=True).name, 'Rum')
+
     def test_create_category_without_auto_create_generic_ingredient(self):
         """Test that creating a category with create_generic_ingredient=False doesn't create generic ingredient."""
         url = '/api/categories/'
@@ -2357,6 +2370,28 @@ class AnonymousAccessTests(APITestCase):
         response = self.client.get(f'/api/public/menu/{self.menu.share_token}/')
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.data['name'], 'Friday Night')
+
+    def test_guests_are_not_sent_what_only_the_host_should_see(self):
+        self.menu.theme_notes = 'Ask Jo about candles'
+        self.menu.is_active = True
+        self.menu.save()
+        RecipeIngredient.objects.get_or_create(
+            recipe=self.recipe, ingredient=self.ingredient, defaults={'amount': 1, 'unit': 'oz'},
+        )
+        MenuItem.objects.get_or_create(menu=self.menu, recipe=self.recipe)
+        shared = f'/api/public/menu/{self.menu.share_token}/'
+        menu = self.client.get(shared).data
+        order = self.client.post(
+            f'{shared}orders/', {'recipe_id': self.recipe.id, 'guest_name': 'Sam'}, format='json',
+        ).data
+        self.assertNotIn('theme_notes', menu)
+        for recipe in [menu['items'][0]['recipe'], order['recipe']]:
+            self.assertNotIn('source_url', recipe)
+            ingredient = recipe['ingredients'][0]['ingredient']
+            # What the page shows, and what the drink's color and glass are worked out from
+            self.assertEqual(set(ingredient), {'id', 'name', 'category', 'color'})
+            if ingredient['category']:
+                self.assertEqual(set(ingredient['category']), {'id', 'name'})
 
     def test_guest_can_still_place_an_order(self):
         """Guests order without accounts, through the share-token URL of the active menu."""

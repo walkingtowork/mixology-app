@@ -34,7 +34,7 @@ from .models import Ingredient, Recipe, IngredientCategory, RecipeIngredient, Me
 from .serializers import (
     IngredientSerializer, RecipeSerializer, RecipeIngredientSerializer, LibraryRecipeSerializer, IngredientCategorySerializer,
     MenuSerializer, MenuListSerializer, MenuItemSerializer,
-    BuyListItemSerializer, OrderSerializer, GuestOrderSerializer,
+    BuyListItemSerializer, OrderSerializer, GuestMenuSerializer, GuestOrderSerializer,
 )
 
 
@@ -136,6 +136,8 @@ class IngredientCategoryViewSet(OwnerScopedMixin, viewsets.ModelViewSet):
         headers = self.get_success_headers(serializer.data)
         return Response(serializer.data, status=status.HTTP_201_CREATED, headers=headers)
 
+    # Atomic so the category and its generic ingredient are renamed together or not at all.
+    @transaction.atomic
     def update(self, request, *args, **kwargs):
         partial = kwargs.pop('partial', False)
         instance = self.get_object()
@@ -146,8 +148,11 @@ class IngredientCategoryViewSet(OwnerScopedMixin, viewsets.ModelViewSet):
             generic = Ingredient.objects.filter(
                 owner=request.user, category=instance, is_generic=True,
             ).first()
-            if generic:
-                generic.name = request.data['name']
+            # Another ingredient may already have the new name. The generic one then keeps its own:
+            # names are unique per owner, and which of the two is meant isn't ours to guess.
+            taken = Ingredient.objects.filter(owner=request.user, name=instance.name)
+            if generic and not taken.exists():
+                generic.name = instance.name
                 generic.save()
         return Response(serializer.data)
 
@@ -307,8 +312,8 @@ class MenuItemViewSet(viewsets.GenericViewSet):
 
 
 class PublicMenuView(PublicCacheMixin, generics.RetrieveAPIView):
-    queryset = Menu.objects.prefetch_related('items__recipe__recipe_ingredients__ingredient').all()
-    serializer_class = MenuSerializer
+    queryset = Menu.objects.prefetch_related('items__recipe__recipe_ingredients__ingredient__category').all()
+    serializer_class = GuestMenuSerializer
     permission_classes = [AllowAny]
     authentication_classes = []
     lookup_field = 'share_token'

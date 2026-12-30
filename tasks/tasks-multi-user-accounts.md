@@ -487,5 +487,5 @@ Each parent task 1.0–8.0 is intended to be its own PR and its own deploy.
   - [x] 16.3 Write the `safe-migration` skill, encoding the phased pattern and the fact that a failed Railway migration is an outage rather than a warning
   - [x] 16.4 Write the `frontend-test` skill now that conventions exist from 9.0
   - [ ] 16.5 Update `README.md` for signup, login and the superuser flow
-  - [ ] 16.6 Run `/security-review` against the full branch before merge
+  - [x] 16.6 Security review — done 2026-12-30 over the whole app rather than one branch: no way found into another account's data. Fixed: guests were sent stock levels, recipe sources, category notes and `theme_notes` (now the `Guest*` serializers); renaming a category to an ingredient's name was a 500 after the category had already changed; security headers on the Vercel pages; localhost CORS origins only in development; sqlparse 0.6.1. Left as they are: guests are sent a recipe's method, which its glass is worked out from; anyone with a share link can read orders under a name they type (accepted for parties); Railway's own URL is public. The key once committed as the `SECRET_KEY` fallback must not be the one in Railway
   - [ ] 16.7 Update `backlog.md` and `PROJECT_CONTEXT.md` to reflect what shipped

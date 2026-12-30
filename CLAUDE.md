@@ -49,7 +49,7 @@ When a category is created, a generic ingredient is auto-created for it (e.g., c
 - Owned models carry `owner = owner_field(...)` (`cocktails/models.py`). Child rows (`RecipeIngredient`, `MenuItem`, `Order`) have no owner column; they belong to whoever owns their parent and are scoped through it (`menu__owner=request.user`)
 - ViewSets use `OwnerScopedMixin`, which scopes `get_queryset()` and sets `owner` on create. It does **not** scope any other query you write inside an action, or ids arriving in a request body or query string. Those need `owner=request.user` by hand, and `OwnedPrimaryKeyRelatedField` in serializers
 - Someone else's object is a **404**, never a 403. Someone else's id in a request body fails validation exactly like a nonexistent one
-- The only deliberately public endpoints are keyed by a menu's unguessable `share_token` (`PublicMenuView`, the guest order views). Each sets both `permission_classes = [AllowAny]` and `authentication_classes = []`
+- The only deliberately public endpoints are keyed by a menu's unguessable `share_token` (`PublicMenuView`, the guest order views). They answer with the `Guest*` serializers, which leave out what only the host should see (stock, sources, planning notes): a field a guest needs is added there on purpose. Each sets both `permission_classes = [AllowAny]` and `authentication_classes = []`
 - Never mark owner-scoped or per-guest responses `Cache-Control: public` (`PublicCacheMixin` is for the shared menu only): Vercel sits in front of the API, and a cached private response is served to the next person
 - New names are unique per owner, not globally (`unique_name_per_owner`, `UniqueNamePerOwnerMixin`)
 

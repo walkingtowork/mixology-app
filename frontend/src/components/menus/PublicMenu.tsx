@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useParams } from 'react-router-dom';
 import { fetchPublicMenu } from '../../services/cocktailsApi';
-import type { Menu, Order } from '../../types/cocktails';
+import type { GuestMenu, GuestOrder } from '../../types/cocktails';
 import LoadingSpinner from '../ui/LoadingSpinner';
 import { ORDERED_MS, orderStatus } from './guestOrders';
 import GuestPage from './GuestPage';
@@ -21,7 +21,7 @@ type Sheet = { kind: 'orders' } | { kind: 'name'; order?: number; backToOrders?:
 /** The page behind a menu's share link: the menu in its own colours, and ordering from it. */
 export default function PublicMenu() {
   const { shareToken = '' } = useParams<{ shareToken: string }>();
-  const [menu, setMenu] = useState<Menu | null>(null);
+  const [menu, setMenu] = useState<GuestMenu | null>(null);
   const [failed, setFailed] = useState<'missing' | 'offline' | null>(null);
   const [attempt, setAttempt] = useState(0);
 
@@ -50,7 +50,7 @@ export default function PublicMenu() {
   return <LoadingSpinner />;
 }
 
-function OrderingMenu({ menu, shareToken }: { menu: Menu; shareToken: string }) {
+function OrderingMenu({ menu, shareToken }: { menu: GuestMenu; shareToken: string }) {
   const [guestName, setGuestName] = useState(() => localStorage.getItem(GUEST_NAME_KEY) || '');
   const { orders, place, cancel } = useGuestOrders(shareToken, guestName);
   const status = orderStatus(orders);
@@ -212,7 +212,7 @@ function NameSheet({ name, onClose, onSave }: { name: string; onClose: () => voi
   );
 }
 
-function OrderList({ orders, onCancel }: { orders: Order[]; onCancel: (id: number) => Promise<void> }) {
+function OrderList({ orders, onCancel }: { orders: GuestOrder[]; onCancel: (id: number) => Promise<void> }) {
   if (orders.length === 0) return <p className="guest-sheet-empty">No orders yet.</p>;
   return (
     <ul className="guest-orders" aria-label="Your orders">

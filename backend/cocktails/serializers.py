@@ -163,8 +163,8 @@ class RecipeSerializer(serializers.ModelSerializer):
 class LibraryRecipeSerializer(RecipeSerializer):
     """A recipe as its owner sees it in their library: also which of their menus it is on.
 
-    Only RecipeViewSet uses this. The public menu and guest orders embed the plain
-    RecipeSerializer, so a guest never sees the names of the host's other menus.
+    Only RecipeViewSet uses this. The public menu and guest orders embed GuestRecipeSerializer,
+    so a guest never sees the names of the host's other menus.
     """
     menus = serializers.SerializerMethodField()
 
@@ -208,6 +208,55 @@ class MenuSerializer(serializers.ModelSerializer):
         return obj.items.count()
 
 
+def without(serializer, *names):
+    """The fields a serializer lists, less some."""
+    return [f for f in serializer.Meta.fields if f not in names]
+
+
+# What a guest's phone is sent. The Guest* serializers leave out what the guest page never shows
+# and the host might not expect to share: what's in stock, category notes, where a recipe came
+# from and the menu's own planning notes. The method (`notes`) stays, because a drink's glass is
+# worked out from it.
+class GuestCategorySerializer(IngredientCategorySimpleSerializer):
+    class Meta(IngredientCategorySimpleSerializer.Meta):
+        fields = ['id', 'name']
+
+
+class GuestIngredientSerializer(IngredientSerializer):
+    category = GuestCategorySerializer(read_only=True)
+
+    class Meta(IngredientSerializer.Meta):
+        fields = ['id', 'name', 'category', 'color']
+
+
+class GuestRecipeIngredientSerializer(RecipeIngredientSerializer):
+    ingredient = GuestIngredientSerializer(read_only=True)
+
+    class Meta(RecipeIngredientSerializer.Meta):
+        fields = without(RecipeIngredientSerializer, 'ingredient_id')
+
+
+class GuestRecipeSerializer(RecipeSerializer):
+    ingredients = GuestRecipeIngredientSerializer(many=True, read_only=True, source='recipe_ingredients')
+
+    class Meta(RecipeSerializer.Meta):
+        fields = without(RecipeSerializer, 'source_url')
+
+
+class GuestMenuItemSerializer(MenuItemSerializer):
+    recipe = GuestRecipeSerializer(read_only=True)
+
+    class Meta(MenuItemSerializer.Meta):
+        fields = without(MenuItemSerializer, 'recipe_id')
+
+
+class GuestMenuSerializer(MenuSerializer):
+    items = GuestMenuItemSerializer(many=True, read_only=True)
+
+    class Meta(MenuSerializer.Meta):
+        fields = without(MenuSerializer, 'theme_notes')
+
+
 class MenuListSerializer(serializers.ModelSerializer):
     item_count = serializers.SerializerMethodField()
 
@@ -245,6 +294,7 @@ class GuestOrderSerializer(OrderSerializer):
     The recipe is looked up among that menu's own items, so a drink that is not on the menu
     fails validation exactly as a nonexistent one does. Needs `menu` in the context.
     """
+    recipe = GuestRecipeSerializer(read_only=True)
     recipe_id = serializers.PrimaryKeyRelatedField(
         queryset=Recipe.objects.none(),
         source='recipe',
