@@ -164,6 +164,16 @@ describe('editing before saving', () => {
     expect(screen.getByRole('link', { name: '‹ Back to what you pasted' })).toBeInTheDocument();
   });
 
+  it("goes back to the paste without asking, unless it's been changed", async () => {
+    const { user } = await pasteIn(PAPER_PLANE);
+    await user.click(screen.getByRole('button', { name: 'Edit before saving' }));
+    await user.click(await screen.findByRole('link', { name: '‹ Back to what you pasted' }));
+    await user.click(await screen.findByRole('button', { name: 'Edit before saving' }));
+    await user.type(await screen.findByLabelText('Name', { selector: 'input' }), '!');
+    await user.click(screen.getByRole('link', { name: '‹ Back to what you pasted' }));
+    expect(await screen.findByRole('dialog', { name: 'Leave without saving?' })).toBeInTheDocument();
+  });
+
   it('creates the new ingredients out of stock when the editor saves', async () => {
     const { user } = await pasteIn(PAPER_PLANE);
     await user.click(screen.getByRole('button', { name: 'Edit before saving' }));

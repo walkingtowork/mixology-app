@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Recipe } from '../../types/cocktails';
+import { LeaveQuestion } from '../recipes/LeaveGuard';
 import RecipeForm from '../recipes/RecipeForm';
-import ConfirmModal from '../ui/ConfirmModal';
 
 interface Props {
   /** The recipe to edit, or null for a new one. */
@@ -48,17 +48,7 @@ export default function RecipeSheet({ recipeId, onClose, onSaved }: Props) {
           onDirtyChange={setDirty}
         />
       </aside>
-      {asking && (
-        <ConfirmModal
-          title="Leave without saving?"
-          message="What you've changed in this recipe will be lost."
-          confirmLabel="Leave"
-          cancelLabel="Keep editing"
-          danger
-          onConfirm={onClose}
-          onCancel={() => setAsking(false)}
-        />
-      )}
+      {asking && <LeaveQuestion onLeave={onClose} onStay={() => setAsking(false)} />}
     </>
   );
 }

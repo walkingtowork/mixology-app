@@ -246,6 +246,47 @@ describe('the garnish picture', () => {
   });
 });
 
+describe('leaving with something unsaved', () => {
+  const question = () => screen.findByRole('dialog', { name: 'Leave without saving?' });
+  const typeName = async (user: UserEvent) => user.type(await screen.findByLabelText('Name'), ' 2');
+
+  it.each(['link', 'button'] as const)('asks first, and stays with everything still there (the %s)', async role => {
+    const { user } = renderAt('/recipes/5/edit?q=mar', editor);
+    await typeName(user);
+    await user.click(screen.getByRole(role, { name: role === 'link' ? /Back to the recipe/ : 'Cancel' }));
+    await question();
+    await user.click(screen.getByRole('button', { name: 'Keep editing' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Name')).toHaveValue('Martini 2');
+  });
+
+  it('goes where you were going once you say so', async () => {
+    const { user } = renderAt('/recipes/5/edit?q=mar', editor);
+    await typeName(user);
+    await user.click(screen.getByRole('link', { name: /Back to the recipe/ }));
+    await question();
+    await user.click(screen.getByRole('button', { name: 'Leave' }));
+    expect(await screen.findByText(/Landed on \/recipes\/5\?q=mar/)).toBeInTheDocument();
+    expect(api.updateRecipe).not.toHaveBeenCalled();
+  });
+
+  it.each(['before', 'after'])("doesn't ask with nothing to lose: %s a change is typed and undone", async when => {
+    const { user } = renderAt('/recipes/5/edit', editor);
+    await screen.findByLabelText('Name');
+    if (when === 'after') { await typeName(user); await user.keyboard('{Backspace}{Backspace}'); }
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(await screen.findByText(/Landed on \/recipes\/5/)).toBeInTheDocument();
+  });
+
+  it("doesn't ask when it's saved", async () => {
+    const { user } = renderAt('/recipes/5/edit', editor);
+    await typeName(user);
+    await user.click(screen.getByRole('button', { name: /Save recipe/ }));
+    expect(await screen.findByText(/Landed on \/recipes\/5/)).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+});
+
 describe('saving', () => {
   it('saves every field and returns to the recipe with the list it came from', async () => {
     const { user } = renderAt('/recipes/5/edit?q=gin', editor);
