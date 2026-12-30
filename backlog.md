@@ -246,6 +246,10 @@ Needs a model: bottles need vision. Pasted recipes don't, after all: the built-i
 
 ## 9. Features
 
+- [ ] **Scrollbars that match the design** (2) — the browser's own look out of place wherever part of a page
+      scrolls: the menu planner's Look choices ("Mix your own corners"), the recipe and ingredient lists and the
+      open item beside them, drawers, dropdowns. One style for all of them from the theme's tokens (thin, or shown
+      only while scrolling), rather than one per component. Hidden outright, nothing says there's more below
 - [ ] **Buy list page** (3) — the model, API and "add to buy list" (an ingredient's panel,
       the table) all exist, and the Ingredients page filters to "On buy list"; there is no
       page of its own, with notes, to shop from
