@@ -1,4 +1,4 @@
-import type { Ingredient, Recipe, LibraryRecipe, IngredientCategory, Menu, BuyListItem, StockLevel, DrinkColor, Order, DecorationKey, MenuStats, User, Invite, SignupDetails, ProfileChanges, StarterBar, VideoText } from '../types/cocktails';
+import type { Ingredient, Recipe, LibraryRecipe, IngredientCategory, Menu, BuyListItem, StockLevel, DrinkColor, Order, GuestMenu, GuestOrder, DecorationKey, MenuStats, User, Invite, SignupDetails, ProfileChanges, StarterBar, VideoText } from '../types/cocktails';
 
 // Empty by default: every path below already starts with /api, which the Vercel rewrite
 // (and the Vite dev proxy) forwards to Django, so the app is same-origin with no
@@ -391,8 +391,8 @@ export async function fetchMenu(id: number): Promise<Menu> {
   });
 }
 
-export async function fetchPublicMenu(shareToken: string): Promise<Menu> {
-  return request<Menu>(`/api/public/menu/${shareToken}/`, {
+export async function fetchPublicMenu(shareToken: string): Promise<GuestMenu> {
+  return request<GuestMenu>(`/api/public/menu/${shareToken}/`, {
     error: (res) => `Failed to fetch menu: ${res.status}`,
   });
 }
@@ -531,17 +531,17 @@ export async function cancelOrder(id: number): Promise<void> {
 // The guest's side: no session. The menu's share token is the credential, and a guest's
 // orders are the ones on that menu under the name they typed.
 
-export async function createGuestOrder(shareToken: string, recipeId: number, guestName: string): Promise<Order> {
-  return request<Order>(`/api/public/menu/${shareToken}/orders/`, {
+export async function createGuestOrder(shareToken: string, recipeId: number, guestName: string): Promise<GuestOrder> {
+  return request<GuestOrder>(`/api/public/menu/${shareToken}/orders/`, {
     method: 'POST',
     body: { recipe_id: recipeId, guest_name: guestName },
     error: (_res, body) => body.detail ?? 'Failed to place order',
   });
 }
 
-export async function fetchGuestOrders(shareToken: string, guestName: string): Promise<Order[]> {
+export async function fetchGuestOrders(shareToken: string, guestName: string): Promise<GuestOrder[]> {
   const qs = new URLSearchParams({ guest_name: guestName });
-  return request<Order[]>(`/api/public/menu/${shareToken}/orders/?${qs}`, {
+  return request<GuestOrder[]>(`/api/public/menu/${shareToken}/orders/?${qs}`, {
     error: () => 'Failed to fetch orders',
   });
 }

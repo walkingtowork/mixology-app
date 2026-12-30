@@ -98,7 +98,7 @@ each is guarded by its own token or credential. A new public endpoint must:
 
 - set **both** `permission_classes = [AllowAny]` and `authentication_classes = []`
 - look its data up by an unguessable token, never by a sequential id
-- return only what a guest needs. Owner-only fields, other menus' share tokens or another
+- return only what a guest needs, through the `Guest*` serializers in `cocktails/serializers.py`. Owner-only fields, other menus' share tokens or another
   guest's orders must not come back in the response
 - get a case in `AnonymousAccessTests`, and a rate-limiting thought (15.0)
 

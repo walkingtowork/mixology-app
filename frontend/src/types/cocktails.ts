@@ -186,6 +186,16 @@ export interface Order {
   created_at: string;
 }
 
+/** A recipe, menu and order as a guest's phone gets them, without what only the host should see
+ *  (the Guest* serializers in cocktails/serializers.py). */
+export type GuestRecipe = Omit<Recipe, 'source_url' | 'ingredients'> & {
+  ingredients: (Omit<RecipeIngredient, 'ingredient'> & {
+    ingredient: Pick<Ingredient, 'id' | 'name' | 'color'> & { category: Pick<IngredientCategory, 'id' | 'name'> | null };
+  })[];
+};
+export type GuestMenu = Omit<Menu, 'theme_notes' | 'items'> & { items: (Omit<MenuItem, 'recipe'> & { recipe: GuestRecipe })[] };
+export type GuestOrder = Omit<Order, 'recipe'> & { recipe: GuestRecipe };
+
 /** Fields the Personal Info page can change. A new email needs the current password. */
 export interface ProfileChanges {
   fullname?: string;

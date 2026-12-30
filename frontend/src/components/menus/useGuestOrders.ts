@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { cancelGuestOrder, createGuestOrder, fetchGuestOrders } from '../../services/cocktailsApi';
-import type { Order } from '../../types/cocktails';
+import type { GuestOrder } from '../../types/cocktails';
 import { CHECK_ORDERS_MS, waitingFor } from './guestOrders';
 
 /**
@@ -9,7 +9,7 @@ import { CHECK_ORDERS_MS, waitingFor } from './guestOrders';
  */
 export function useGuestOrders(shareToken: string, guestName: string) {
   // Kept with the name they belong to: a changed name has its own orders.
-  const [known, setKnown] = useState<{ name: string; list: Order[] } | null>(null);
+  const [known, setKnown] = useState<{ name: string; list: GuestOrder[] } | null>(null);
   const orders = known?.name === guestName ? known.list : null;
   // Counts every load and change, so an answer that was overtaken by a newer one is ignored.
   const latest = useRef(0);

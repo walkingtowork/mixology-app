@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { Menu, Recipe } from '../../types/cocktails';
+import type { GuestMenu, GuestRecipe } from '../../types/cocktails';
 import DrinkGlass from '../ui/DrinkGlass';
 import { DecorationSlot } from './DecorationSlot';
 import { DECORATIONS } from './decorationRegistry';
@@ -13,11 +13,11 @@ import './GuestPage.css';
  * tab's preview gives it pictures of the buttons.
  */
 export default function GuestPage({ menu, guest, action }: {
-  menu: Menu;
+  menu: GuestMenu;
   /** Who is ordering, under the menu's name. */
   guest?: ReactNode;
   /** The button on each drink. */
-  action?: (recipe: Recipe) => ReactNode;
+  action?: (recipe: GuestRecipe) => ReactNode;
 }) {
   const bottomArt = Boolean(DECORATIONS[menu.bottom_decoration]?.Art);
   return (
