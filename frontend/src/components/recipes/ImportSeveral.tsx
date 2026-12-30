@@ -5,12 +5,13 @@ import type { Ingredient, Recipe } from '../../types/cocktails';
 import { drinkVar, mixedColor, tintStyle } from '../../utils/drinkColors';
 import { fold } from '../../utils/letters';
 import Button from '../ui/Button';
+import ConfirmModal from '../ui/ConfirmModal';
 import GlassIcon from '../ui/GlassIcon';
 import LoadingSpinner from '../ui/LoadingSpinner';
 import IngredientLines from './IngredientLines';
 import { drinkName, readCard, startCards, type DrinkCard } from './importCards';
 import { formatAmount, formatMeasure } from './library';
-import { namesIngredient, optionName, type ResolvedLine } from './lineReader';
+import { addNote, namesIngredient, optionName, type ResolvedLine } from './lineReader';
 import { EMPTY_FIELDS, measured, saveRecipe, type ReadyLine } from './recipeDraft';
 
 interface Props {
@@ -22,6 +23,7 @@ interface Props {
   /** Every ticked drink is saved. */
   onSaved: () => void;
   onBack: () => void;
+  /** Forget this paste and start again. */
   onMore: () => void;
 }
 
@@ -44,6 +46,7 @@ export default function ImportSeveral({ paste, bar, onIngredient, onSaved, onBac
   const [progress, setProgress] = useState<[number, number] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
+  const [clearing, setClearing] = useState(false);
   const list = useRef<HTMLUListElement>(null);
   const doneTitle = useRef<HTMLHeadingElement>(null);
 
@@ -79,6 +82,7 @@ export default function ImportSeveral({ paste, bar, onIngredient, onSaved, onBac
   const read = cards.map(card => ({ card, ...readCard(card, bar) }));
   const ticked = read.filter(r => r.card.ticked);
   const newNames = new Set(ticked.flatMap(r => r.newNames.map(fold)));
+  const again = ticked.filter(r => have.has(drinkName(r.card.name))).length;
   const saving = progress !== null;
 
   const patch = (key: string, change: Partial<DrinkCard> | ((c: DrinkCard) => Partial<DrinkCard>)) => {
@@ -114,8 +118,8 @@ export default function ImportSeveral({ paste, bar, onIngredient, onSaved, onBac
           const made = l.chosen!.kind === 'new' && created.get(fold(l.chosen!.name));
           return { ...l, chosen: made ? { kind: 'ingredient', ingredient: made } : l.chosen } as ReadyLine;
         });
-        const { glass, notes, sourceUrl } = card.read;
-        const recipe = await saveRecipe(null, { ...EMPTY_FIELDS, name: card.name, garnish: card.garnish, glass: glass ?? '', notes, sourceUrl }, ready, {
+        const { glass, sourceUrl } = card.read;
+        const recipe = await saveRecipe(null, { ...EMPTY_FIELDS, name: card.name, garnish: card.garnish, glass: glass ?? '', notes: card.notes, sourceUrl }, ready, {
           newIngredient: () => ({ stock_level: 0 }),
           onCreated: (_, ingredient) => { created.set(fold(ingredient.name), ingredient); onIngredient(ingredient); },
         });
@@ -138,10 +142,11 @@ export default function ImportSeveral({ paste, bar, onIngredient, onSaved, onBac
     <div className="several">
       <div className="several-head">
         <h2 className="section-title" role="status">{count(cards.length, 'drink')} found</h2>
-        <button type="button" className="link-button" disabled={saving} onClick={onBack}>Change what you pasted</button>
-        <button type="button" className="link-button" disabled={saving} onClick={() => setCards(cur => cur.map(c => ({ ...c, ticked: !allTicked })))}>
+        <Button type="button" size="sm" disabled={saving} onClick={() => setCards(cur => cur.map(c => ({ ...c, ticked: !allTicked })))}>
           {allTicked ? 'Untick all' : 'Tick all'}
-        </button>
+        </Button>
+        <Button type="button" size="sm" disabled={saving} onClick={onBack}>Edit pasted text</Button>
+        <Button type="button" size="sm" className="danger-text" disabled={saving} onClick={() => setClearing(true)}>Clear all</Button>
       </div>
       {haveUnknown && <p className="muted">Couldn’t check which of these you already have.</p>}
 
@@ -149,9 +154,10 @@ export default function ImportSeveral({ paste, bar, onIngredient, onSaved, onBac
         {read.map(({ card, lines, newNames: news, toCheck, note }) => {
           const color = mixedColor(measured(lines));
           const isEditing = editing === card.key;
+          const owned = have.has(drinkName(card.name));
           const name = card.name.trim() || 'No name yet';
           return (
-            <li key={card.key} className={`several-card${card.ticked ? ' several-card--on' : ''}`}>
+            <li key={card.key} className={`several-card${card.ticked ? ' several-card--on' : ''}${owned ? ' several-card--owned' : ''}`}>
               <label className="several-top">
                 <input type="checkbox" checked={card.ticked} onChange={e => patch(card.key, { ticked: e.target.checked })} />
                 {card.read.glass
@@ -172,10 +178,15 @@ export default function ImportSeveral({ paste, bar, onIngredient, onSaved, onBac
                     onChange={update => patch(card.key, c => ({ lines: update(c.lines) }))}
                     shown={card.shown}
                     onShownChange={update => patch(card.key, c => ({ shown: update(c.shown) }))}
+                    onNote={note => patch(card.key, c => ({ notes: addNote(c.notes, note) }))}
                   />
                   <div className="field">
                     <label className="form-label" htmlFor={`${card.key}-garnish`}>Garnish</label>
                     <input id={`${card.key}-garnish`} className="form-input" value={card.garnish} autoComplete="off" onChange={e => patch(card.key, { garnish: e.target.value })} />
+                  </div>
+                  <div className="field">
+                    <label className="form-label" htmlFor={`${card.key}-notes`}>Method and notes</label>
+                    <textarea id={`${card.key}-notes`} className="form-input" rows={4} value={card.notes} onChange={e => patch(card.key, { notes: e.target.value })} />
                   </div>
                 </div>
               ) : (
@@ -184,7 +195,7 @@ export default function ImportSeveral({ paste, bar, onIngredient, onSaved, onBac
                     {lines.map((line, i) => <DrinkLine key={i} line={line} />)}
                   </ul>
                   {card.garnish && <p className="several-extra"><b>Garnish</b> {card.garnish}</p>}
-                  {card.read.notes && <p className="several-extra several-notes"><b>Notes</b> {card.read.notes}</p>}
+                  {card.notes && <p className="several-extra several-notes"><b>Notes</b> {card.notes}</p>}
                 </>
               )}
 
@@ -194,7 +205,7 @@ export default function ImportSeveral({ paste, bar, onIngredient, onSaved, onBac
                 <span className="several-tags">
                   {toCheck > 0 && <span className="tag tag--danger">{toCheck} to check</span>}
                   {news.length > 0 && <span className="tag tag--warm">{news.length} new</span>}
-                  {have.has(drinkName(card.name)) && <span className="tag tag--info">You have this</span>}
+                  {owned && <span className="tag tag--warn">You already have this</span>}
                 </span>
                 <button
                   type="button"
@@ -216,6 +227,7 @@ export default function ImportSeveral({ paste, bar, onIngredient, onSaved, onBac
           : (
             <p>
               <b>{ticked.length} of {cards.length} ticked</b>
+              {again > 0 && <span className="several-again">{again} you already have: saving adds a second copy</span>}
               {newNames.size > 0 && <span className="muted">{count(newNames.size, 'new ingredient')}, added as out of stock</span>}
             </p>
           )}
@@ -223,6 +235,17 @@ export default function ImportSeveral({ paste, bar, onIngredient, onSaved, onBac
           {progress ? `Saving ${progress[0]} of ${progress[1]}…` : `Save ${count(ticked.length, 'recipe')}`}
         </Button>
       </div>
+
+      {clearing && (
+        <ConfirmModal
+          title="Clear all?"
+          message={`This clears the ${count(cards.length, 'drink')} here and what you pasted. ${saved.length ? 'The ones already saved stay in your recipes.' : 'Nothing has been saved.'}`}
+          confirmLabel="Clear all"
+          danger
+          onConfirm={onMore}
+          onCancel={() => setClearing(false)}
+        />
+      )}
     </div>
   );
 }

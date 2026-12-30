@@ -287,6 +287,9 @@ vision.
 - [ ] **Pick a glass automatically** (5) — raised 2026-12-30, being decided. Suggested: like colours, blank means
       automatic, worked out in the browser from the method's words, then a short list of rules, first match
       wins. A trial matched 10 of the 16 glasses the user had chosen
+- [ ] **Rework the New recipe screen** (5) — the user, 2026-12-30: now that a drink's glass and color are picked
+      automatically, the screen can be simpler. Come back to it once PR #73 and the glasses PR are merged. Start with
+      options to look at
 - [ ] **Import from a YouTube link** (5) — agreed 2026-12-29, after the import above; turns on the "Paste a
       link" tab. The backend asks the YouTube Data API for the description (a free key, in Railway;
       YouTube's rules forbid reading the page itself). One drink opens in today's preview, several in

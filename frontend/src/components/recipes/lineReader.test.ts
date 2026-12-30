@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Ingredient } from '../../types/cocktails';
-import { exactIngredient, matchIngredients, newLine, optionName, readLine, resolveLine, resolveLines, writeLine } from './lineReader';
+import { exactIngredient, matchIngredients, newLine, optionName, prepNote, readLine, resolveLine, resolveLines, writeLine } from './lineReader';
 
 const ing = (id: number, name: string) => ({ id, name, category: null, is_generic: false, stock_level: 75 }) as Ingredient;
 const BAR = [
@@ -171,15 +171,38 @@ describe('two lines of one recipe that match the same ingredient', () => {
 });
 
 describe('a word that makes it a different ingredient', () => {
-  const bar = ['Gin', 'Honey syrup', 'Egg white', 'Rum'].map((name, i) => ({ id: i + 1, name, category: null, stock_level: 100 }) as Ingredient);
+  const bar = ['Gin', 'Honey syrup', 'Egg white', 'Rum', 'Lemon', 'Mint leaves', 'Honey ginger liqueur', 'Lime juice'].map((name, i) => ({ id: i + 1, name, category: null, stock_level: 100 }) as Ingredient);
   const options = (text: string) => resolveLines([newLine(text)], bar)[0].options.map(optionName);
 
   it.each([
     ['1 oz Plymouth sloe gin', ['Plymouth sloe gin', 'Gin']],
     ['1 oz honey ginger syrup', ['Honey ginger syrup', 'Honey syrup']],
     ['1 egg', ['Egg', 'Egg white']],
+    ['4 lemon slices', ['Lemon slice', 'Lemon']],
+    ['8 mint leaves', ['Mint leaves', 'Mint leaf']],   // the bar's own name for it
+    ['1/2 whole lime', ['Lime', 'Lime juice']],
+    ['1 oz lime', ['Lime juice', 'Lime']],   // measured, so the juice
+    ['1 oz honey gi', ['Honey ginger liqueur', 'Honey gi']],   // still being typed
     ['1 oz white rum', ['Rum', 'White rum']],   // still rum
   ])('reads "%s" with the likelier choice first, the other still offered', (text, names) => {
     expect(options(text)).toEqual(names);
+  });
+});
+
+describe('how to prepare an ingredient', () => {
+  it.each<[string, number, string, string]>([
+    ['4 lemon slices cut in 1/2 (remove seeds)', 4, 'lemon slice', 'Lemon slices: cut in 1/2, remove seeds'],
+    ['1/2 whole lemon, sliced into 8ths', 0.5, 'lemon', 'Lemon: sliced into 8ths'],
+    ['1/2 lemon sliced into 8ths', 0.5, 'lemon', 'Lemon: sliced into 8ths'],
+    ['1 small ripe peach (cut into pieces)', 1, 'peach', 'Peach: cut into pieces'],
+    ['3 strawberries, thinly sliced', 3, 'strawberry', 'Strawberries: thinly sliced'],
+    ['1/2 oz. (15 ml) rich Demerara syrup (2:1 sugar:water)', 0.5, 'rich Demerara syrup', 'Rich Demerara syrup: 2:1 sugar:water'],
+    ['1 oz lime juice (about 30 ml)', 1, 'lime juice', ''],
+    ['4 oz black tea (120-150 ml)', 4, 'black tea', ''],
+    ['1 oz fresh sliced ginger', 1, 'fresh sliced ginger', ''],
+    ['2 pitted cherries', 2, 'pitted cherry', ''],
+  ])('comes off "%s" for the notes', (line, amount, rest, note) => {
+    expect(readLine(line)).toMatchObject({ amount, rest });
+    expect(prepNote(line)).toBe(note);
   });
 });

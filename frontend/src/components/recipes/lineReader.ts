@@ -54,7 +54,7 @@ const COUNTED = new Set([
   'chile', 'onion', 'tomato', 'marshmallow', 'anise',
 ]);
 const PIECE_OF_RE = /^(?:slice|piece|wedge|wheel|sprig|lea(?:f|ve)|stick|cube|twist|peel|scoop)s? of /i;
-const SIZE_RE = /^(?:(?:whole|raw|fresh|large|medium|small)\s+)+/i;
+const SIZE_RE = /^(?:(?:whole|raw|ripe|fresh|large|medium|small)\s+)+/i;
 
 /** "strawberries" → "strawberry", "mint leaves" → "mint leaf": the last word, as the bar names it. */
 const singular = (name: string) => name
@@ -85,6 +85,36 @@ function parseNumber(text: string): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
+/** How to prepare it, after its name: "lemon slices cut in 1/2", "½ lemon, sliced into 8ths". Without
+ *  a comma it has to read as an instruction, so "fresh sliced ginger" is still a name. */
+const PREP_WORDS = '(?:cut|sliced|halved|quartered|peeled|pitted|seeded|deseeded|hulled|muddled|torn|chopped|diced|crushed|smashed|trimmed)';
+const PREP_RE = new RegExp(String.raw`(?:\s*,\s*(?:(?:thinly|finely|roughly|lightly|gently)\s+)?${PREP_WORDS}\b|\s+${PREP_WORDS}(?=\s*(?:$|,|(?:in|into|and|with|thin|thinly|lengthwise|crosswise)\b))|[\s,]+(?:(?:with\s+)?(?:the\s+)?seeds?\s+removed|(?:and\s+)?remove\s+(?:the\s+)?seeds?)\b).*$`, 'i');
+/** The same amount again in another unit, "(60 ml)" or "(about 22 ml)", or a link: nothing to keep. */
+const SAME_AMOUNT_RE = new RegExp(String.raw`^\s*(?:about|approx\.?|roughly|~|≈)?\s*${NUMBER}(?:\s*(?:-|–|to)\s*${NUMBER})?\s*(?:${UNIT_PATTERN}|g|grams?)\b|^\s*(?:about|approx(?:imately|\.)?)\s*$|https?:`, 'i');
+
+/** A line without what it says about preparing the ingredient, and those words. */
+export function splitPrep(line: string): { line: string; prep: string } {
+  const asides: string[] = [];
+  const bare = line.replace(/\(([^)]*)\)/g, (_, aside: string) => {
+    if (aside.trim() && !SAME_AMOUNT_RE.test(aside)) asides.push(aside.trim());
+    return ' ';
+  }).replace(/\s+/g, ' ').trim();
+  const at = bare.search(PREP_RE);
+  if (at <= 0) return { line: bare, prep: asides.join(', ') };
+  return { line: bare.slice(0, at), prep: [bare.slice(at).replace(/^[\s,]+/, ''), ...asides].join(', ') };
+}
+
+/** Those words as a line for the recipe's notes, "Lemon slices: cut in 1/2, remove seeds", or ''. */
+export function prepNote(text: string): string {
+  const { line, prep } = splitPrep(text);
+  const name = line.replace(/^\s*(?:[-*•·]|\d+[.)])\s+/, '').replace(AMOUNT_RE, '').trim().replace(UNIT_RE, '').replace(/^\s*of\s+/i, '').replace(SIZE_RE, '').trim();
+  return prep && name ? `${name.charAt(0).toUpperCase()}${name.slice(1)}: ${prep}` : '';
+}
+
+/** Notes with a line added, unless they already say it. */
+export const addNote = (notes: string, note: string) =>
+  (!note || notes.includes(note) ? notes : [notes.trimEnd(), note].filter(Boolean).join('\n'));
+
 export interface ReadLine {
   /** null when the line doesn't start with one. A unit with no amount ("rinse absinthe") reads as 1. */
   amount: number | null;
@@ -95,10 +125,8 @@ export interface ReadLine {
 
 /** Splits a line into amount, unit and the ingredient's name as written. */
 export function readLine(line: string): ReadLine {
-  let text = line
+  let text = splitPrep(line).line
     .replace(/^\s*(?:[-*•·]|\d+[.)])\s+/, '')   // a bullet or list number
-    .replace(/\([^)]*\)/g, ' ')                 // "(about 22 ml)", "(optional)"
-    .replace(/\s+/g, ' ')
     .trim();
 
   let amount: number | null = null;
@@ -136,7 +164,7 @@ export function readLine(line: string): ReadLine {
 /** Words that describe an ingredient without naming it: "fresh lime juice" is "Lime juice". */
 const FILLER = new Set(['fresh', 'freshly', 'squeezed', 'chilled', 'good', 'quality', 'good-quality', 'premium', 'your', 'favorite', 'favourite', 'preferred', 'homemade', 'house', 'a', 'an', 'the', 'of']);
 
-const words = (s: string) => fold(s).split(/[^\p{L}\p{N}]+/u).filter(w => w && !FILLER.has(w));
+const words = (s: string) => fold(s).split(/[^\p{L}\p{N}]+/u).filter(w => w && !FILLER.has(w)).map(singular);
 
 /** How well a written name matches an ingredient: higher is better, 0 is no match. */
 function score(written: string, ingredient: Ingredient): number {
@@ -178,14 +206,24 @@ export function matchIngredients(written: string, ingredients: Ingredient[], exc
 export const namesIngredient = (written: string, ingredient: Ingredient) => score(written, ingredient) >= 95;
 
 /** Words that make something a different ingredient, not a kind of the same one: sloe gin isn't
- *  gin, honey ginger syrup isn't honey syrup, and an egg isn't an egg white. */
-const DIFFERENT = ['sloe', 'ginger', 'coconut', 'white', 'yolk'];
+ *  gin, honey ginger syrup isn't honey syrup, an egg isn't an egg white, and four slices of lemon
+ *  aren't four lemons. */
+const DIFFERENT = [
+  'sloe', 'ginger', 'coconut', 'white', 'yolk',
+  'slice', 'wedge', 'wheel', 'sprig', 'leaf', 'twist', 'peel', 'stick', 'cube', 'bean', 'pod', 'clove',
+];
 /** "White" only counts with an egg: white rum is still rum. */
 const isDifferent = (written: string, ingredient: Ingredient) => {
+  // Stopped inside a word, it's still being typed: "honey gi" on its way to "Honey ginger syrup".
+  const [typed, whole] = [fold(written.trim()), fold(ingredient.name)];
+  if (whole.startsWith(typed) && /^\p{L}/u.test(whole.slice(typed.length))) return false;
   const a = words(written);
   const b = words(ingredient.name);
   return DIFFERENT.some(w => a.includes(w) !== b.includes(w) && (w !== 'white' || (a.includes('egg') && b.includes('egg'))));
 };
+
+/** Poured, never counted: half a lime isn't half a lime juice. */
+const POURED_RE = /\b(juice|syrup|liqueur|cordial|bitters|puree|soda|water)\b/i;
 
 /** The ingredient written exactly (ignoring case and accents), if the bar has one. */
 export const exactIngredient = (written: string, ingredients: Ingredient[]) =>
@@ -226,7 +264,8 @@ export function resolveLine(line: LineInput, ingredients: Ingredient[], usedElse
   if (name && !exact) {
     const asNew: LineOption = { kind: 'new', name: name.charAt(0).toUpperCase() + name.slice(1) };
     const best = options[0];
-    if (best?.kind === 'ingredient' && isDifferent(name, best.ingredient)) options.unshift(asNew);
+    if (best?.kind === 'ingredient' && (isDifferent(name, best.ingredient)
+      || (read.unit === 'whole' && POURED_RE.test(best.ingredient.name) && !POURED_RE.test(name)))) options.unshift(asNew);
     else options.push(asNew);
   }
 
